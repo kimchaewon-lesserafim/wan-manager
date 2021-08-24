@@ -1,0 +1,89 @@
+name: wan-manager
+short_description: "WAN Manager"
+long_description: ""
+
+type: plugin
+category: amx
+
+urls:
+  proprietary: "https://gitlab.com/soft.at.home/plugins/wan-manager"
+  opensource: "https://gitlab.com/soft.at.home/plugins/wan-manager"
+
+licenses:
+  - name: "BSD-2-Clause-Patent"
+
+configs:
+  CONFIG_SAH_AMX_WAN_MANAGER:
+    super: True
+    default: y
+    type: bool
+    description: "Build a tr181 compatible time plugin"
+  CONFIG_SAH_AMX_WAN_MANAGER_ORDER:
+    depends: SAH_AMX_WAN_MANAGER
+    default: 80
+    type: int
+    description: "WAN manager plugin start up order"
+
+makefiles:
+  compile:
+    - directory: "src"
+  clean:
+    - directory: "src"
+  test:
+    - directory: "test"
+      target: "run"
+    - directory: "test"
+      target: "coverage"
+
+artifacts:
+  - source: "odl/$(COMPONENT).odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT).odl"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_definition.odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_WAN_definition.odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_WAN_definition.odl"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_WAN_Intf_definition.odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_WAN_Intf_definition.odl"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_defaults.odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl"
+    permissions: "0644"
+  - source: "output/$(MACHINE)/$(COMPONENT).so"
+    destination: "/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so"
+    permissions: "0755"
+    version: False
+  - source: "$(BINDIR)/amxrt"
+    destination: "$(BINDIR)/$(COMPONENT)"
+    symbolic: "True"
+  - source: "scripts/$(COMPONENT).sh"
+    destination: "$(INITDIR)/$(COMPONENT)"
+    permissions: "0755"
+    debug:
+      order: $(CONFIG_SAH_AMX_WAN_MANAGER_ORDER)
+    init:
+      start: $(CONFIG_SAH_AMX_WAN_MANAGER_ORDER)
+      stop: $(CONFIG_SAH_AMX_WAN_MANAGER_ORDER)
+
+dependencies:
+  compile:
+    - name: "libamxc"
+      min: "*"
+    - name: "libamxp"
+      min: "*"
+    - name: "libamxd"
+      min: "*"
+    - name: "libamxb"
+      min: "*"
+    - name: "libamxo"
+      min: "*"
+
+  runtime:
+    - name: "libamxc"
+    - name: "libamxp"
+    - name: "libamxd"
+    - name: "libamxb"
+    - name: "libamxo"
+    - name: "amxrt"
