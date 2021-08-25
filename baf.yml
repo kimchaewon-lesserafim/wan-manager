@@ -79,6 +79,9 @@ dependencies:
       min: "*"
     - name: "libamxo"
       min: "*"
+    - name: "libsahtrace"
+      min: "*"
+
 
   runtime:
     - name: "libamxc"
@@ -87,3 +90,5 @@ dependencies:
     - name: "libamxb"
     - name: "libamxo"
     - name: "amxrt"
+    - name: "libsahtrace"
+
