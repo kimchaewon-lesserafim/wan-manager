@@ -1,51 +1,199 @@
 %define {
-   select '${prefix_}WANManager'  {
+   %persistent object '${prefix_}WANAutoSensing'  {
 
      /**
       *
-      * WAN mode definition
+      * WWAN AutoSensing data model
       * @version 1.0
       */
-      %persistent object WAN[] {
+
+      /**
+       * Status of the plug-in and auto sensing feature.
+       * - Disabled : AutoSensing is disabled 
+       * - Error : Operational error occurred 
+       * - Error_misconfigured : Misconfiguration 
+       * - Sensing : Plug-in is sensing for a WANMode 
+       * - Enabled : A WANMode has been selected and an IP address was received
+       * @version 1.0
+       */
+      %read-only string Status {
+        constraint enum ["Disabled", "Error", "Error_misconfigured", "Sensing", "Selected"];
+        default "Disabled";
+      }
+
+      /**
+       * Enable/disable WAN AutoSensing plug-in.
+       * @version 1.0
+       */
+      %persistent bool Enable = false;
+
+      /**
+       * Operation mode. Allowed values ["Auto","Mono","Multi"]
+       * @version 1.0
+       */
+      %persistent string Mode {
+        constraint enum ["Auto", "Mono", "Multi"];
+        default "Auto";
+      }
+
+      /**
+       * Policy to use with regard to selecting a WANMode.
+       * - AtBoot : Detect WanMode at boot only 
+       * - OnlyOnce : Detect WanMode after a hard reset only 
+       * - Continuous : Keep detecting for a higher priority WanMode and switch if found 
+       * - Sticky : Only switch to higher priority WanMode if current goes down
+       * @version 1.0
+       */
+      %persistent string Policy {
+        constraint enum ["AtBoot", "OnlyOnce", "Continuous", "Sticky"];
+        default "AtBoot";
+      }
+
+      /**
+       * Move unused WAN Ports to the bridge of the LAN
+       * @version 1.0
+       */
+      %persistent bool WANPortToLAN = false;
+      
+      /**
+       * Current potential candidates in a comma-separated priority-ordered list
+       * @version 1.0
+       */
+      %read-only string Candidates = "";
+
+      /**
+       * Currently active WANMode
+       * @version 1.0
+       */
+      %read-only string Active = "";
+
+      /**
+       * Saved WANMode to be re-used after reboot.Parameter to be filled in by the plug-in with the 'OnlyOnce' Policy
+       * @version 1.0
+       */
+      %persistent %read-only string SavedWANMode = "";
+
+      /**
+       * Instance counter for: Detect
+       * @version 1.0
+       */
+      %read-only uint32 DetectNumberOfEntries;
+
+      /**
+       * Instance counter for: WANMode
+       * @version 1.0
+       */
+      %read-only uint32 WANModeNumberOfEntries;
+
+      /**
+       * List of interfaces that need to be monitored and for which the Physical and Sub Type must be detected
+       * @version 1.0
+       */
+      %persistent object Detect[]{
+
+        on action add-instance call increase_counter "${prefix_}WANAutoSensing.DetectNumberOfEntries";
+        on action del-instance call decrease_counter "${prefix_}WANAutoSensing.DetectNumberOfEntries";
 
         /**
-         * A non-volatile unique key used to reference this instance (as defined in TR181)
+         * Enable detecting of this interface
          * @version 1.0
-         */
-        %persistent %unique %key string Alias {
-            on action validate call check_maximum_length 64;
-        }
-
+        */
+        %persistent bool Enable = false;
+        
         /**
-         * The textual name of the WANMode, used as a reference
+         * Indicates whether this interface is a WAN Port to be moved to the LAN
          * @version 1.0
-         */
-        %persistent string Name {
-            on action validate call check_maximum_length 64;
-            default "";
-        }
+        */
+        %persistent bool IsWANPort = false;
 
         /**
-          * Physical interface type of the WAN mode.
-          * @version 1.0
-          */
-        %persistent string PhysicalType  {
-            constraint enum ["Ethernet", "ADSL", "VDSL", "SFP", "GPON", "GFAST", "Bridge", "WWAN"];
-            default "Ethernet";
-        }
-
-        /**
-         * Status parameter to indicate the WAN Mode is active, in error state or disabled
+         * Indicates whether the interface was moved to the LAN
          * @version 1.0
-         */
-         %read-only string Status {
-            constraint enum ["Enabled", "Disabled", "Error"];
-            default "Disabled";
-         }
+        */
+        %read-only bool WANPortInLAN = false;
+
+        /**
+         * Indicates whether the interface and its types have been detected successfully
+         * @version 1.0
+        */
+        %read-only bool Detected = false;
+
+        /**
+         * The detected Physical Type for the interface.- ETH - DSL - GPON - SFP_ETH - SFP_DSL - SFP_GPON
+         * @version 1.0
+        */
+        %read-only string DetectedPhysicalType = "";
+
+        /**
+         * The detected Sub Type with regard to the Physical Type.For ETH - 10M - 100M - 1G - 10G For DSL - ADSL - VDSL - G.Fast
+         * @version 1.0
+        */
+        %read-only string DetectedSubType = "";
+      }
+
+      /**
+       * List of WANModes that can be set by the AutoSensing plug-in
+       * @version 1.0
+       */
+      %persistent object WANMode[]{
+
+        on action add-instance call increase_counter "${prefix_}WANAutoSensing.WANModeNumberOfEntries";
+        on action del-instance call decrease_counter "${prefix_}WANAutoSensing.WANModeNumberOfEntries";
+
+        /**
+         * Enable the use of this WANMode
+         * @version 1.0
+        */
+        %persistent bool Enable = false;
+
+        /**
+         * Status of the WANMode
+         * - Disabled : WANMode disabled 
+         * - Error : Operational error occurred 
+         * - Error_misconfigured : Misconfiguration 
+         * - Waiting : Waiting for PT and ST to become available 
+         * - Candidate : Added to list of potential candidates 
+         * - Skipped : Tried to acquire IP address, but failed 
+         * - Active : Currently active WANMode
+         * @version 1.0
+        */
+        %read-only string Status {
+          constraint enum ["Disabled", "Error", "Error_misconfigured", "Waiting", "Candidate", "Skipped", "Active"];
+          default "Disabled";
+        }
+        
+        /**
+         * WANMode to select, as available by NetMaster, to be set through NMC
+         * @version 1.0
+        */
+        %persistent string NetMasterWANMode = "";
+
+        /**
+         * Priority of this WANMode, lower number is better priority
+         * @version 1.0
+        */
+        %persistent uint32 Priority = 0;
+
+        /**
+         * Comma-separated list of detected physical types allowed for this WANMode
+         * @version 1.0
+        */
+        %persistent string PhysicalType = "";
+
+        /**
+         * Comma-separated list of detected sub types allowed for this WANMode.An empty string means any type
+         * @version 1.0
+        */
+        %persistent string SubType = "";    
+
+        /**
+         * Timeout before acquiring IP address using this WANMode is deemed to have failed.A value of zero means no timeout
+         * @version 1.0
+        */
+        %persistent uint32 LogicalTimeout = 30;            
       }
    }
 }
 
-%populate {
-    on event "*" call print_event;
+%populate {    
 }
