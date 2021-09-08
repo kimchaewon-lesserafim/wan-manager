@@ -91,8 +91,8 @@
        */
       %persistent object Detect[]{
 
-        on action add-instance call increase_counter "${prefix_}WANAutoSensing.DetectNumberOfEntries";
-        on action del-instance call decrease_counter "${prefix_}WANAutoSensing.DetectNumberOfEntries";
+        on action add-inst call increase_counter "${prefix_}WANAutoSensing.DetectNumberOfEntries";
+        on action del-inst call decrease_counter "${prefix_}WANAutoSensing.DetectNumberOfEntries";
 
         /**
          * Enable detecting of this interface
@@ -137,8 +137,8 @@
        */
       %persistent object WANMode[]{
 
-        on action add-instance call increase_counter "${prefix_}WANAutoSensing.WANModeNumberOfEntries";
-        on action del-instance call decrease_counter "${prefix_}WANAutoSensing.WANModeNumberOfEntries";
+        on action add-inst call increase_counter "${prefix_}WANAutoSensing.WANModeNumberOfEntries";
+        on action del-inst call decrease_counter "${prefix_}WANAutoSensing.WANModeNumberOfEntries";
 
         /**
          * Enable the use of this WANMode
