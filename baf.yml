@@ -1,5 +1,5 @@
 name: wan-manager
-short_description: "WAN Manager"
+short_description: "TR-181 compatible plugin for advanced WAN mode configuration"
 long_description: ""
 
 type: plugin
