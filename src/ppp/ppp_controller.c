@@ -82,34 +82,22 @@
 
 #define str_not_empty(x) (((x) != NULL) && ((x)[0] != 0))
 
-static const char* ppp_get_client(UNUSED bool ipv4,
-                                  UNUSED const char* intf_path,
-                                  UNUSED const char* intf_alias) {
-    SAH_TRACEZ_IN(ME);
-    // For now a fixed path to the first instance is used, in the future it should be possible to get a specific instance
-    SAH_TRACEZ_OUT(ME);
-    return DEVICE_PATH PPP_PATH "Interface.1.";
-}
-
 static amxd_status_t ppp_enable_lower(mode_ctrl_t mode,
                                       amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     int ipmode = mode & (MASK_IPv4 | MASK_IPv6) & MASK_PPP;
     int ip_version = ((ipmode & MASK_IPv4) != 0) ? 4 : 6;
     amxd_status_t rc = amxd_status_unknown_error;
-    const char* ppp_path = NULL;
     const char* intf_alias = GET_CHAR(parameters, "Alias");
     const char* lower_layer = GET_CHAR(parameters, "LowerLayer");
     const char* intf_path = ip_version == 4 ? GET_CHAR(parameters, "IPv4Reference") : GET_CHAR(parameters, "IPv6Reference");
+    const char* ppp_path = ip_version == 4 ? GET_CHAR(parameters, "PPPv4Reference") : GET_CHAR(parameters, "PPPv6Reference");
     const char* username = GET_CHAR(parameters, "UserName");
     const char* password = GET_CHAR(parameters, "Password");
 
     SAH_TRACEZ_INFO(ME, "Enabling PPP%d", ip_version);
     when_str_empty_trace(intf_alias, exit, ERROR, "No IP interface alias found");
     when_str_empty_trace(intf_path, exit, ERROR, "No IP interface path found");
-
-    // Get the matching PPP client
-    ppp_path = ppp_get_client(true, intf_path, intf_alias);
     when_str_empty_trace(ppp_path, exit, ERROR, "Failed to get PPP instance path");
 
     // Set LowerLayer in PPP-manager
@@ -208,7 +196,7 @@ static amxd_status_t ppp_disable_lower(mode_ctrl_t mode,
     int ipmode = mode & (MASK_IPv4 | MASK_IPv6) & MASK_PPP;
     int ip_version = ((ipmode & MASK_IPv4) != 0) ? 4 : 6;
     const char* intf_path = ip_version == 4 ? GET_CHAR(parameters, "IPv4Reference") : GET_CHAR(parameters, "IPv6Reference");
-    const char* ppp_path = ppp_get_client(true, intf_path, NULL);
+    const char* ppp_path = ip_version == 4 ? GET_CHAR(parameters, "PPPv4Reference") : GET_CHAR(parameters, "PPPv6Reference");
 
     SAH_TRACEZ_INFO(ME, "Disabling PPP%d", ip_version);
     when_str_empty_trace(intf_path, exit, ERROR, "No IP interface path found");

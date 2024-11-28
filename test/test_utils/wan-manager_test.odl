@@ -106,6 +106,7 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
             parameter DeferredIPv6Instances = "Device.IP.Interface.3.,Device.IP.Interface.4.,Device.IP.Interface.5.";
             parameter DHCPv4Reference = "Device.DHCPv4.Client.1.";
             parameter DHCPv6Reference = "Device.DHCPv6.Client.1.";
+            parameter PPPv4Reference = "Device.PPP.Interface.1.";
         }
     }
 
@@ -152,6 +153,7 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
             parameter DeferredIPv6Instances = "Device.IP.Interface.3.,Device.IP.Interface.4.,Device.IP.Interface.5.";
             parameter DHCPv4Reference = "Device.DHCPv4.Client.1.";
             parameter DHCPv6Reference = "Device.DHCPv6.Client.1.";
+            parameter PPPv6Reference = "Device.PPP.Interface.1.";
         }
     }
 
