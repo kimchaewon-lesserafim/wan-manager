@@ -87,8 +87,8 @@ static amxd_status_t dslite_enable(UNUSED mode_ctrl_t mode,
                                    amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    const char* ipv4_path = GET_CHAR(parameters, "IPv4Reference");
-    const char* dhcpv6_path = GET_CHAR(parameters, "DHCPv6Reference");
+    const char* ipv4_path = GET_CHAR(parameters, IPV4_REFERENCE_PATH);
+    const char* dhcpv6_path = GET_CHAR(parameters, DHCPV6_REFERENCE_PATH);
     const char* dslite_wan_if = NULL;
     amxc_var_t wan_if;
 
@@ -111,7 +111,7 @@ static amxd_status_t dslite_enable(UNUSED mode_ctrl_t mode,
     when_str_empty_trace(dslite_wan_if, exit, ERROR, "Failed to get DSLite WANInterface parameter");
 
     rc = component_set_str_param(dhcpv6_path, dhcpv6_get_context(), "Interface", dslite_wan_if);
-    when_failed_trace(rc, exit, ERROR, "Failed to set DHCPv6Reference Interface to '%s'", dslite_wan_if);
+    when_failed_trace(rc, exit, ERROR, "Failed to set " DHCPV6_REFERENCE_PATH " Interface to '%s'", dslite_wan_if);
     component_set_enable(dhcpv6_path, dhcpv6_get_context(), true);
 
 exit:
@@ -124,13 +124,13 @@ static amxd_status_t dslite_disable(UNUSED mode_ctrl_t mode,
                                     amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    const char* dhcpv6_path = GET_CHAR(parameters, "DHCPv6Reference");
+    const char* dhcpv6_path = GET_CHAR(parameters, DHCPV6_REFERENCE_PATH);
 
     // Disable DHCPv6 Client
     when_str_empty_trace(dhcpv6_path, exit, ERROR, "Failed to get DHCPv6 client instance path");
     component_set_enable(dhcpv6_path, dhcpv6_get_context(), false);
     rc = component_set_str_param(dhcpv6_path, dhcpv6_get_context(), "Interface", "");
-    when_failed_trace(rc, exit, ERROR, "Failed to clear DHCPv6Reference Interface");
+    when_failed_trace(rc, exit, ERROR, "Failed to clear " DHCPV6_REFERENCE_PATH " Interface");
 
     // Disable DSLite
     rc = component_set_enable(DSLITE_DEVICE_PATH, dslite_get_context(), false);

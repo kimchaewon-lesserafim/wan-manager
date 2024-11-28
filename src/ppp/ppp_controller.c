@@ -90,8 +90,8 @@ static amxd_status_t ppp_enable_lower(mode_ctrl_t mode,
     amxd_status_t rc = amxd_status_unknown_error;
     const char* intf_alias = GET_CHAR(parameters, "Alias");
     const char* lower_layer = GET_CHAR(parameters, "LowerLayer");
-    const char* intf_path = ip_version == 4 ? GET_CHAR(parameters, "IPv4Reference") : GET_CHAR(parameters, "IPv6Reference");
-    const char* ppp_path = ip_version == 4 ? GET_CHAR(parameters, "PPPv4Reference") : GET_CHAR(parameters, "PPPv6Reference");
+    const char* intf_path = ip_version == 4 ? GET_CHAR(parameters, IPV4_REFERENCE_PATH) : GET_CHAR(parameters, IPV6_REFERENCE_PATH);
+    const char* ppp_path = ip_version == 4 ? GET_CHAR(parameters, PPPV4_REFERENCE_PATH) : GET_CHAR(parameters, PPPV6_REFERENCE_PATH);
     const char* username = GET_CHAR(parameters, "UserName");
     const char* password = GET_CHAR(parameters, "Password");
 
@@ -153,9 +153,9 @@ static amxd_status_t ppp_enable_upper(mode_ctrl_t mode,
     char* route_path = NULL;
 
     if((mode & MASK_IPv6) != 0) {
-        const char* intf_path = GET_CHAR(parameters, "IPv6Reference");
+        const char* intf_path = GET_CHAR(parameters, IPV6_REFERENCE_PATH);
         const char* router_info = DEVICE_PATH "Routing.RouteInformation.";
-        const char* dhcpv6_path = GET_CHAR(parameters, "DHCPv6Reference");
+        const char* dhcpv6_path = GET_CHAR(parameters, DHCPV6_REFERENCE_PATH);
 
         when_str_empty_trace(intf_path, exit, ERROR, "No IP interface path found");
 
@@ -174,7 +174,7 @@ static amxd_status_t ppp_enable_upper(mode_ctrl_t mode,
         // Enable the DHCPv6 Client
         when_str_empty_trace(dhcpv6_path, exit, ERROR, "Failed to get DHCPv6 client instance path");
         rc = component_set_str_param(dhcpv6_path, dhcpv6_get_context(), "Interface", intf_path);
-        when_failed_trace(rc, exit, ERROR, "Failed to set DHCPv6Reference Interface to '%s'", intf_path);
+        when_failed_trace(rc, exit, ERROR, "Failed to set " DHCPV6_REFERENCE_PATH " Interface to '%s'", intf_path);
         rc = component_set_bool(dhcpv6_path, dhcpv6_get_context(), "RequestPrefixes", true);
         when_failed_trace(rc, exit, ERROR, "Failed to configure DHCPv6 IA_PD");
         rc = component_set_enable(dhcpv6_path, dhcpv6_get_context(), true);
@@ -195,8 +195,8 @@ static amxd_status_t ppp_disable_lower(mode_ctrl_t mode,
     amxd_status_t rc = amxd_status_unknown_error;
     int ipmode = mode & (MASK_IPv4 | MASK_IPv6) & MASK_PPP;
     int ip_version = ((ipmode & MASK_IPv4) != 0) ? 4 : 6;
-    const char* intf_path = ip_version == 4 ? GET_CHAR(parameters, "IPv4Reference") : GET_CHAR(parameters, "IPv6Reference");
-    const char* ppp_path = ip_version == 4 ? GET_CHAR(parameters, "PPPv4Reference") : GET_CHAR(parameters, "PPPv6Reference");
+    const char* intf_path = ip_version == 4 ? GET_CHAR(parameters, IPV4_REFERENCE_PATH) : GET_CHAR(parameters, IPV6_REFERENCE_PATH);
+    const char* ppp_path = ip_version == 4 ? GET_CHAR(parameters, PPPV4_REFERENCE_PATH) : GET_CHAR(parameters, PPPV6_REFERENCE_PATH);
 
     SAH_TRACEZ_INFO(ME, "Disabling PPP%d", ip_version);
     when_str_empty_trace(intf_path, exit, ERROR, "No IP interface path found");
@@ -235,8 +235,8 @@ static amxd_status_t ppp_disable_upper(mode_ctrl_t mode,
     char* nd_path = NULL;
 
     if((mode & MASK_IPv6) != 0) {
-        const char* dhcpv6_path = GET_CHAR(parameters, "DHCPv6Reference");
-        const char* intf_path = GET_CHAR(parameters, "IPv6Reference");
+        const char* dhcpv6_path = GET_CHAR(parameters, DHCPV6_REFERENCE_PATH);
+        const char* intf_path = GET_CHAR(parameters, IPV6_REFERENCE_PATH);
         when_str_empty_trace(intf_path, exit, ERROR, "No IP interface path found");
 
         // Disable NeighborDiscovery for the wan
@@ -249,7 +249,7 @@ static amxd_status_t ppp_disable_upper(mode_ctrl_t mode,
         rc = component_set_enable(dhcpv6_path, dhcpv6_get_context(), false);
         when_failed_trace(rc, exit, ERROR, "Failed to disable the DHCPv6 Client");
         rc = component_set_str_param(dhcpv6_path, dhcpv6_get_context(), "Interface", "");
-        when_failed_trace(rc, exit, ERROR, "Failed to clear DHCPv6Reference Interface");
+        when_failed_trace(rc, exit, ERROR, "Failed to clear " DHCPV6_REFERENCE_PATH " Interface");
 
         // Disable the RouteInformation instance
         rc = component_set_enable(router_info, routing_get_context(), false);

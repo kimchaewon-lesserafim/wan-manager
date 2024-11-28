@@ -129,7 +129,7 @@ static amxd_status_t ipv4_set_config(mode_ctrl_t mode,
                                      const amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    const char* intf_path = GET_CHAR(parameters, "IPv4Reference");
+    const char* intf_path = GET_CHAR(parameters, IPV4_REFERENCE_PATH);
     const char* lower_layer = GET_CHAR(parameters, "LowerLayersV4Override"); // Some modes might have a LowerLayers override, example ppp
     const char* addr_type = get_addressing_v4_type(mode);
     amxc_var_t* ipv4_params = GET_ARG(parameters, "ipv4");
@@ -162,7 +162,7 @@ static amxd_status_t ipv4_clear_config(mode_ctrl_t mode,
                                        const amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    const char* intf_path = GET_CHAR(parameters, "IPv4Reference");
+    const char* intf_path = GET_CHAR(parameters, IPV4_REFERENCE_PATH);
     const char* addr_type = get_addressing_v4_type(mode);
 
     rc = component_set_bool(intf_path, ip_get_context(), "IPv4Enable", false);
@@ -172,7 +172,7 @@ static amxd_status_t ipv4_clear_config(mode_ctrl_t mode,
     when_failed_trace(rc, exit, ERROR, "Failed to disable the IPv4 address %s", intf_path);
 
     rc = component_set_str_param(intf_path, ip_get_context(), "LowerLayers", "");
-    when_failed_trace(rc, exit, ERROR, "Failed to clear IPv4Reference LowerLayers");
+    when_failed_trace(rc, exit, ERROR, "Failed to clear " IPV4_REFERENCE_PATH " LowerLayers");
 
 exit:
     SAH_TRACEZ_OUT(ME);
@@ -188,9 +188,9 @@ static amxd_status_t ipv6_set_config(mode_ctrl_t mode,
                                      const amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    const char* intf_path = GET_CHAR(parameters, "IPv6Reference");
+    const char* intf_path = GET_CHAR(parameters, IPV6_REFERENCE_PATH);
     const char* lower_layer = GET_CHAR(parameters, "LowerLayersV6Override");
-    const char* old_intf_path = GETP_CHAR(parameters, "old_interface_parameters.IPv6Reference");
+    const char* old_intf_path = GETP_CHAR(parameters, "old_interface_parameters." IPV6_REFERENCE_PATH);
     const char* deferred_ipv6_instances = GET_CHAR(parameters, "DeferredIPv6Instances");
     const char* ipv6_address_delegate = GET_CHAR(parameters, "IPv6AddressDelegate");
 
@@ -244,7 +244,7 @@ static amxd_status_t ipv6_clear_config(mode_ctrl_t mode,
                                        const amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    const char* intf_path = GET_CHAR(parameters, "IPv6Reference");
+    const char* intf_path = GET_CHAR(parameters, IPV6_REFERENCE_PATH);
 
     rc = component_set_enable(intf_path, ip_get_context(), false);
     when_failed_trace(rc, exit, ERROR, "Failed to disable the IP interface %s", intf_path);
@@ -271,7 +271,7 @@ static amxd_status_t ipv6_clear_config(mode_ctrl_t mode,
     when_failed_trace(rc, exit, ERROR, "Failed to disable AutoConf");
 
     rc = component_set_str_param(intf_path, ip_get_context(), "LowerLayers", "");
-    when_failed_trace(rc, exit, ERROR, "Failed to clear IPv6Reference LowerLayers");
+    when_failed_trace(rc, exit, ERROR, "Failed to clear " IPV6_REFERENCE_PATH " LowerLayers");
 
 exit:
     SAH_TRACEZ_OUT(ME);
@@ -334,7 +334,7 @@ amxd_status_t ip_enable(mode_ctrl_t mode,
                         bool enable) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    const char* intf_path = ((mode & MASK_IPv4) != 0) ? GET_CHAR(parameters, "IPv4Reference") : GET_CHAR(parameters, "IPv6Reference");
+    const char* intf_path = ((mode & MASK_IPv4) != 0) ? GET_CHAR(parameters, IPV4_REFERENCE_PATH) : GET_CHAR(parameters, IPV6_REFERENCE_PATH);
 
     rc = component_set_enable(intf_path, ip_get_context(), enable);
     when_failed_trace(rc, exit, ERROR, "Failed to '%s' '%s'", enable ? "enable" : "disable", intf_path);
@@ -359,7 +359,7 @@ amxd_status_t logical_layer(mode_ctrl_t mode,
     int ipmode = mode & (MASK_IPv4 | MASK_IPv6);
     int ip_version = ((ipmode & MASK_IPv4) != 0) ? 4 : 6;
     amxc_var_t* ipv4 = GET_ARG(parameters, "ipv4");
-    const char* intf_path = ip_version == 4 ? GET_CHAR(parameters, "IPv4Reference") : GET_CHAR(parameters, "IPv6Reference");
+    const char* intf_path = ip_version == 4 ? GET_CHAR(parameters, IPV4_REFERENCE_PATH) : GET_CHAR(parameters, IPV6_REFERENCE_PATH);
     const char* name = GET_CHAR(parameters, "Name");
     const char* default_route_reference = GET_CHAR(parameters, "DefaultRouteReference");
     const char* default_router = GET_CHAR(ipv4, "DefaultRouter");

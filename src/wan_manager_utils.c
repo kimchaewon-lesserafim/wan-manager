@@ -442,9 +442,9 @@ int ip_parent_prefix_toggle(const char* interfaces, const char* old_reference_pa
     int rv = -1;
     amxc_var_init(&ret);
 
-    when_str_empty_trace(new_reference_path, exit, ERROR, "New IPv6Reference not provided");
+    when_str_empty_trace(new_reference_path, exit, ERROR, "New " IPV6_REFERENCE_PATH " not provided");
     rv = 0;
-    when_str_empty_trace(old_reference_path, exit, INFO, "No old IPv6Reference provided");
+    when_str_empty_trace(old_reference_path, exit, INFO, "No old " IPV6_REFERENCE_PATH " provided");
     when_str_empty_trace(interfaces, exit, INFO, "No deferred interfaces");
 
     if(strcmp(old_reference_path, new_reference_path) != 0) {

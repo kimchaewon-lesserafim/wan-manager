@@ -86,7 +86,7 @@ static amxd_status_t static_enable(UNUSED mode_ctrl_t mode,
                                    const amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    const char* intf_path = GET_CHAR(parameters, "IPv6Reference");
+    const char* intf_path = GET_CHAR(parameters, IPV6_REFERENCE_PATH);
     const char* name = GET_CHAR(parameters, "Name");
     bool ipv6 = (mode & MASK_IPv6) != 0;
 
@@ -116,7 +116,7 @@ static amxd_status_t static_disable(UNUSED mode_ctrl_t mode,
                                     const amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    const char* intf_path = GET_CHAR(parameters, "IPv6Reference");
+    const char* intf_path = GET_CHAR(parameters, IPV6_REFERENCE_PATH);
     bool ipv6 = (mode & MASK_IPv6) != 0;
 
     when_false_status(ipv6, exit, rc = amxd_status_ok); // We have nothing to do for IPv4

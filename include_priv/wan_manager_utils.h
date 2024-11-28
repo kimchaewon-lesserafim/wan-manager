@@ -93,6 +93,13 @@ extern "C" {
 #define PPP_PATH "PPP."
 #define DSLITE_PATH "DSLite."
 
+#define IPV4_REFERENCE_PATH "IPv4Reference"
+#define IPV6_REFERENCE_PATH "IPv6Reference"
+#define DHCPV4_REFERENCE_PATH "DHCPv4Reference"
+#define DHCPV6_REFERENCE_PATH "DHCPv6Reference"
+#define PPPV4_REFERENCE_PATH "PPPv4Reference"
+#define PPPV6_REFERENCE_PATH "PPPv6Reference"
+
 #define NEIGH_DISCOVERY_INTF "wan"
 #define STATIC_CONF_INTF_ALIAS "lan"
 #define STATIC_CONF_PREFIX_ALIAS "GUA_STATIC"

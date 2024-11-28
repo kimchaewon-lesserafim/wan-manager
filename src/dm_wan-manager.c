@@ -259,7 +259,7 @@ amxd_status_t _getCurrentWANModeStatus(UNUSED amxd_object_t* object,
     if(!str_empty(bridge_reference)) {
         mode_active = netmodel_isUp(bridge_reference, "", netmodel_traverse_this);
     } else {
-        ip_reference = object_const_string(wan_intf_obj, "IPv4Reference");
+        ip_reference = object_const_string(wan_intf_obj, IPV4_REFERENCE_PATH);
         when_str_empty(ip_reference, exit);     // When the ip_reference is empty the mode is not active
         mode_active = netmodel_isUp(ip_reference, "ipv4-up", netmodel_traverse_this);
     }
