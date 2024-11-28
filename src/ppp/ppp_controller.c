@@ -88,16 +88,18 @@ static amxd_status_t ppp_enable_lower(mode_ctrl_t mode,
     int ipmode = mode & (MASK_IPv4 | MASK_IPv6) & MASK_PPP;
     int ip_version = ((ipmode & MASK_IPv4) != 0) ? 4 : 6;
     amxd_status_t rc = amxd_status_unknown_error;
-    const char* intf_alias = GET_CHAR(parameters, "Alias");
     const char* lower_layer = GET_CHAR(parameters, "LowerLayer");
-    const char* intf_path = ip_version == 4 ? GET_CHAR(parameters, IPV4_REFERENCE_PATH) : GET_CHAR(parameters, IPV6_REFERENCE_PATH);
-    const char* ppp_path = ip_version == 4 ? GET_CHAR(parameters, PPPV4_REFERENCE_PATH) : GET_CHAR(parameters, PPPV6_REFERENCE_PATH);
+    char* intf_path = NULL;
+    char* ppp_path = NULL;
     const char* username = GET_CHAR(parameters, "UserName");
     const char* password = GET_CHAR(parameters, "Password");
 
     SAH_TRACEZ_INFO(ME, "Enabling PPP%d", ip_version);
-    when_str_empty_trace(intf_alias, exit, ERROR, "No IP interface alias found");
-    when_str_empty_trace(intf_path, exit, ERROR, "No IP interface path found");
+
+    intf_path = get_ip_path(parameters, ip_version);
+    when_str_empty_trace(intf_path, exit, ERROR, "Failed to get IP interface path");
+
+    ppp_path = get_ppp_path(parameters, ip_version);
     when_str_empty_trace(ppp_path, exit, ERROR, "Failed to get PPP instance path");
 
     // Set LowerLayer in PPP-manager
@@ -142,6 +144,8 @@ static amxd_status_t ppp_enable_lower(mode_ctrl_t mode,
     when_failed_trace(rc, exit, ERROR, "Failed to enable PPP instance '%s'", ppp_path);
 
 exit:
+    free(ppp_path);
+    free(intf_path);
     SAH_TRACEZ_OUT(ME);
     return rc;
 }
@@ -150,41 +154,45 @@ static amxd_status_t ppp_enable_upper(mode_ctrl_t mode,
                                       const amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
+    char* intf_path = NULL;
+    const char* router_info = DEVICE_PATH "Routing.RouteInformation.";
+    char* dhcpv6_path = NULL;
     char* route_path = NULL;
 
-    if((mode & MASK_IPv6) != 0) {
-        const char* intf_path = GET_CHAR(parameters, IPV6_REFERENCE_PATH);
-        const char* router_info = DEVICE_PATH "Routing.RouteInformation.";
-        const char* dhcpv6_path = GET_CHAR(parameters, DHCPV6_REFERENCE_PATH);
+    when_true_status(mode & (MASK_IPv6 == 0), exit, rc = amxd_status_ok);
 
-        when_str_empty_trace(intf_path, exit, ERROR, "No IP interface path found");
+    intf_path = get_ip_path(parameters, 6);
+    when_str_empty_trace(intf_path, exit, ERROR, "Failed to get IP interface path");
 
-        route_path = routing_get_interfacesetting(intf_path);
-        rc = component_set_str_param(route_path, routing_get_context(), "Interface", intf_path);
-        when_failed_trace(rc, exit, ERROR, "Failed to set the routing interface to %s'", intf_path);
+    route_path = routing_get_interfacesetting(intf_path);
+    rc = component_set_str_param(route_path, routing_get_context(), "Interface", intf_path);
+    when_failed_trace(rc, exit, ERROR, "Failed to set the routing interface to %s'", intf_path);
 
-        // Enable the RouteInformation instance
-        rc = component_set_enable(router_info, routing_get_context(), true);
-        when_failed_trace(rc, exit, ERROR, "Failed to enable the Routing manager's RoutingInformation");
+    // Enable the RouteInformation instance
+    rc = component_set_enable(router_info, routing_get_context(), true);
+    when_failed_trace(rc, exit, ERROR, "Failed to enable the Routing manager's RoutingInformation");
 
-        // Enable NeighborDiscovery for the wan
-        rc = nd_interface_setting_toggle(NEIGH_DISCOVERY_INTF, "Enable", true);
-        when_failed_trace(rc, exit, ERROR, "Failed to enable NeighborDiscovery");
+    // Enable NeighborDiscovery for the wan
+    rc = nd_interface_setting_toggle(NEIGH_DISCOVERY_INTF, "Enable", true);
+    when_failed_trace(rc, exit, ERROR, "Failed to enable NeighborDiscovery");
 
-        // Enable the DHCPv6 Client
-        when_str_empty_trace(dhcpv6_path, exit, ERROR, "Failed to get DHCPv6 client instance path");
-        rc = component_set_str_param(dhcpv6_path, dhcpv6_get_context(), "Interface", intf_path);
-        when_failed_trace(rc, exit, ERROR, "Failed to set " DHCPV6_REFERENCE_PATH " Interface to '%s'", intf_path);
-        rc = component_set_bool(dhcpv6_path, dhcpv6_get_context(), "RequestPrefixes", true);
-        when_failed_trace(rc, exit, ERROR, "Failed to configure DHCPv6 IA_PD");
-        rc = component_set_enable(dhcpv6_path, dhcpv6_get_context(), true);
-        when_failed_trace(rc, exit, ERROR, "Failed to enable the DHCPv6 Client");
-    }
+    // Enable the DHCPv6 Client
+    dhcpv6_path = get_dhcp_path(parameters, 6);
+    when_str_empty_trace(dhcpv6_path, exit, ERROR, "Failed to get DHCPv6 client instance path");
+    rc = component_set_str_param(dhcpv6_path, dhcpv6_get_context(), "Interface", intf_path);
+    when_failed_trace(rc, exit, ERROR, "Failed to set " DHCPV6_REFERENCE_PATH " Interface to '%s'", intf_path);
+    rc = component_set_bool(dhcpv6_path, dhcpv6_get_context(), "RequestPrefixes", true);
+    when_failed_trace(rc, exit, ERROR, "Failed to configure DHCPv6 IA_PD");
+    rc = component_set_enable(dhcpv6_path, dhcpv6_get_context(), true);
+    when_failed_trace(rc, exit, ERROR, "Failed to enable the DHCPv6 Client");
+
 
     rc = amxd_status_ok;
 
 exit:
     free(route_path);
+    free(dhcpv6_path);
+    free(intf_path);
     SAH_TRACEZ_OUT(ME);
     return rc;
 }
@@ -195,12 +203,12 @@ static amxd_status_t ppp_disable_lower(mode_ctrl_t mode,
     amxd_status_t rc = amxd_status_unknown_error;
     int ipmode = mode & (MASK_IPv4 | MASK_IPv6) & MASK_PPP;
     int ip_version = ((ipmode & MASK_IPv4) != 0) ? 4 : 6;
-    const char* intf_path = ip_version == 4 ? GET_CHAR(parameters, IPV4_REFERENCE_PATH) : GET_CHAR(parameters, IPV6_REFERENCE_PATH);
-    const char* ppp_path = ip_version == 4 ? GET_CHAR(parameters, PPPV4_REFERENCE_PATH) : GET_CHAR(parameters, PPPV6_REFERENCE_PATH);
+    char* intf_path = get_ip_path(parameters, ip_version);
+    char* ppp_path = get_ppp_path(parameters, ip_version);
 
     SAH_TRACEZ_INFO(ME, "Disabling PPP%d", ip_version);
-    when_str_empty_trace(intf_path, exit, ERROR, "No IP interface path found");
-    when_str_empty_trace(ppp_path, exit, ERROR, "No PPP interface path found");
+    when_str_empty_trace(intf_path, exit, ERROR, "Failed to get IP interface path");
+    when_str_empty_trace(ppp_path, exit, ERROR, "Failed to get PPP instance path");
 
     // Disable the PPP interface
     rc = component_set_enable(ppp_path, ppp_get_context(), false);
@@ -221,6 +229,8 @@ static amxd_status_t ppp_disable_lower(mode_ctrl_t mode,
     when_failed_trace(rc, exit, ERROR, "Failed to clear '%s.LowerLayers'", ppp_path);
 
 exit:
+    free(ppp_path);
+    free(intf_path);
     SAH_TRACEZ_OUT(ME);
     return rc;
 }
@@ -230,40 +240,37 @@ static amxd_status_t ppp_disable_upper(mode_ctrl_t mode,
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
     const char* router_info = DEVICE_PATH "Routing.RouteInformation.";
-    char* logical_path = NULL;
+    char* dhcpv6_path = get_dhcp_path(parameters, 6);
+    char* intf_path = get_ip_path(parameters, 6);
     char* route_path = NULL;
-    char* nd_path = NULL;
 
-    if((mode & MASK_IPv6) != 0) {
-        const char* dhcpv6_path = GET_CHAR(parameters, DHCPV6_REFERENCE_PATH);
-        const char* intf_path = GET_CHAR(parameters, IPV6_REFERENCE_PATH);
-        when_str_empty_trace(intf_path, exit, ERROR, "No IP interface path found");
+    when_true_status(mode & (MASK_IPv6 == 0), exit, rc = amxd_status_ok);
+    when_str_empty_trace(intf_path, exit, ERROR, "No IP interface path found");
 
-        // Disable NeighborDiscovery for the wan
-        rc = nd_interface_setting_toggle(NEIGH_DISCOVERY_INTF, "Enable", false);
-        when_failed_trace(rc, exit, ERROR, "Failed to disable NeighborDiscovery");
+    // Disable NeighborDiscovery for the wan
+    rc = nd_interface_setting_toggle(NEIGH_DISCOVERY_INTF, "Enable", false);
+    when_failed_trace(rc, exit, ERROR, "Failed to disable NeighborDiscovery");
 
-        // Disable the DHCPv6 Client
-        when_str_empty_trace(dhcpv6_path, exit, ERROR, "Failed to get DHCPv6 client instance path");
-        SAH_TRACEZ_INFO(ME, "DHCPv6 path for %s -> %s", intf_path, dhcpv6_path);
-        rc = component_set_enable(dhcpv6_path, dhcpv6_get_context(), false);
-        when_failed_trace(rc, exit, ERROR, "Failed to disable the DHCPv6 Client");
-        rc = component_set_str_param(dhcpv6_path, dhcpv6_get_context(), "Interface", "");
-        when_failed_trace(rc, exit, ERROR, "Failed to clear " DHCPV6_REFERENCE_PATH " Interface");
+    // Disable the DHCPv6 Client
+    when_str_empty_trace(dhcpv6_path, exit, ERROR, "Failed to get DHCPv6 client instance path");
+    SAH_TRACEZ_INFO(ME, "DHCPv6 path for %s -> %s", intf_path, dhcpv6_path);
+    rc = component_set_enable(dhcpv6_path, dhcpv6_get_context(), false);
+    when_failed_trace(rc, exit, ERROR, "Failed to disable the DHCPv6 Client");
+    rc = component_set_str_param(dhcpv6_path, dhcpv6_get_context(), "Interface", "");
+    when_failed_trace(rc, exit, ERROR, "Failed to clear " DHCPV6_REFERENCE_PATH " Interface");
 
-        // Disable the RouteInformation instance
-        rc = component_set_enable(router_info, routing_get_context(), false);
-        when_failed_trace(rc, exit, ERROR, "Failed to disable the Routing manager's RoutingInformation");
+    // Disable the RouteInformation instance
+    rc = component_set_enable(router_info, routing_get_context(), false);
+    when_failed_trace(rc, exit, ERROR, "Failed to disable the Routing manager's RoutingInformation");
 
-        route_path = routing_get_interfacesetting(intf_path);
-        rc = component_set_str_param(route_path, routing_get_context(), "Interface", "");
-        when_failed_trace(rc, exit, ERROR, "Failed to remove the routing interface");
-    }
+    route_path = routing_get_interfacesetting(intf_path);
+    rc = component_set_str_param(route_path, routing_get_context(), "Interface", "");
+    when_failed_trace(rc, exit, ERROR, "Failed to remove the routing interface");
 
 exit:
-    free(nd_path);
     free(route_path);
-    free(logical_path);
+    free(intf_path);
+    free(dhcpv6_path);
     SAH_TRACEZ_OUT(ME);
     return rc;
 }

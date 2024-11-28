@@ -83,19 +83,23 @@ static amxd_status_t dhcpc4_enable(UNUSED mode_ctrl_t mode,
                                    const amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    const char* dhcpv4_path = GET_CHAR(parameters, DHCPV4_REFERENCE_PATH);
-    const char* intf_path = GET_CHAR(parameters, IPV4_REFERENCE_PATH);
+    char* dhcpv4_path = NULL;
+    char* intf_path = NULL;
 
     SAH_TRACEZ_INFO(ME, "Enabling DHCPv4");
+    intf_path = get_ip_path(parameters, 4);
     when_str_empty_trace(intf_path, exit, ERROR, "No IP interface path found");
 
     // Enable the DHCPv4 Client
+    dhcpv4_path = get_dhcp_path(parameters, 4);
     when_str_empty_trace(dhcpv4_path, exit, ERROR, "No DHCPv4 client found with Interface='%s'", intf_path);
     rc = component_set_str_param(dhcpv4_path, dhcpv4_get_context(), "Interface", intf_path);
     when_failed_trace(rc, exit, ERROR, "Failed to set " DHCPV4_REFERENCE_PATH " Interface to '%s'", intf_path);
     rc = component_set_enable(dhcpv4_path, dhcpv4_get_context(), true);
 
 exit:
+    free(intf_path);
+    free(dhcpv4_path);
     SAH_TRACEZ_OUT(ME);
     return rc;
 }
@@ -104,8 +108,8 @@ static amxd_status_t dhcpc4_disable(UNUSED mode_ctrl_t mode,
                                     const amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    const char* intf_path = GET_CHAR(parameters, IPV4_REFERENCE_PATH);
-    const char* dhcpv4_path = GET_CHAR(parameters, DHCPV4_REFERENCE_PATH);
+    char* intf_path = get_ip_path(parameters, 4);
+    char* dhcpv4_path = get_dhcp_path(parameters, 4);
 
     SAH_TRACEZ_INFO(ME, "Disabling DHCPv4");
     when_str_empty(intf_path, exit);
@@ -122,6 +126,8 @@ static amxd_status_t dhcpc4_disable(UNUSED mode_ctrl_t mode,
     }
 
 exit:
+    free(dhcpv4_path);
+    free(intf_path);
     SAH_TRACEZ_OUT(ME);
     return rc;
 }
@@ -144,9 +150,9 @@ static amxd_status_t dhcpc6_enable(UNUSED mode_ctrl_t mode,
                                    const amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    const char* dhcpv6_path = GET_CHAR(parameters, DHCPV6_REFERENCE_PATH);
     const char* intf_alias = GET_CHAR(parameters, "Alias");
-    const char* intf_path = GET_CHAR(parameters, IPV6_REFERENCE_PATH);
+    char* dhcpv6_path = get_dhcp_path(parameters, 6);
+    char* intf_path = get_ip_path(parameters, 6);
     char* route_path = routing_get_interfacesetting(intf_path);
     const char* name = GET_CHAR(parameters, "Name");
     const char* router_info = DEVICE_PATH "Routing.RouteInformation.";
@@ -180,6 +186,8 @@ static amxd_status_t dhcpc6_enable(UNUSED mode_ctrl_t mode,
 
 exit:
     free(route_path);
+    free(intf_path);
+    free(dhcpv6_path);
     SAH_TRACEZ_OUT(ME);
     return rc;
 }
@@ -188,8 +196,8 @@ static amxd_status_t dhcpc6_disable(UNUSED mode_ctrl_t mode,
                                     const amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    const char* intf_path = GET_CHAR(parameters, IPV6_REFERENCE_PATH);
-    const char* dhcpv6_path = GET_CHAR(parameters, DHCPV6_REFERENCE_PATH);
+    char* intf_path = get_ip_path(parameters, 6);
+    char* dhcpv6_path = get_dhcp_path(parameters, 6);
     char* route_path = routing_get_interfacesetting(intf_path);
     const char* router_info = DEVICE_PATH "Routing.RouteInformation.";
     const char* name = GET_CHAR(parameters, "Name");
@@ -222,6 +230,8 @@ static amxd_status_t dhcpc6_disable(UNUSED mode_ctrl_t mode,
     when_failed_trace(rc, exit, ERROR, "Failed to empty the Routing manager's interface");
 
 exit:
+    free(intf_path);
+    free(dhcpv6_path);
     free(route_path);
     SAH_TRACEZ_OUT(ME);
     return rc;

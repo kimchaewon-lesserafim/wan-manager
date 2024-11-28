@@ -109,6 +109,7 @@ extern "C" {
 amxb_bus_ctx_t* ip_get_context(void);
 amxb_bus_ctx_t* dhcpv4_get_context(void);
 amxb_bus_ctx_t* dhcpv6_get_context(void);
+amxb_bus_ctx_t* dhcp_get_context(int ip_version);
 amxb_bus_ctx_t* ppp_get_context(void);
 amxb_bus_ctx_t* routing_get_context(void);
 amxb_bus_ctx_t* dns_get_context(void);
@@ -118,6 +119,10 @@ amxb_bus_ctx_t* logical_get_context(void);
 amxb_bus_ctx_t* neighbor_discovery_get_context(void);
 amxb_bus_ctx_t* pcp_get_context(void);
 amxb_bus_ctx_t* xpon_get_context(void);
+
+char* get_ip_path(const amxc_var_t* const parameters, int ip_version);
+char* get_ppp_path(const amxc_var_t* const parameters, int ip_version);
+char* get_dhcp_path(const amxc_var_t* const parameters, int ip_version);
 
 amxd_status_t ipv6_addr_toggle(const char* intf_path, amxc_var_t* ip_addr, const char* addr_type, bool enable);
 amxd_status_t ipv4_addr_toggle(const char* intf_path, amxc_var_t* ip_addr, const char* addr_type, bool enable);

@@ -94,6 +94,10 @@ amxb_bus_ctx_t* dhcpv6_get_context(void) {
     return amxb_be_who_has(DHCPV6_PATH);
 }
 
+amxb_bus_ctx_t* dhcp_get_context(int ip_version) {
+    return ip_version == 4 ? dhcpv4_get_context() : dhcpv6_get_context();
+}
+
 amxb_bus_ctx_t* ppp_get_context(void) {
     return amxb_be_who_has(PPP_PATH);
 }
@@ -128,6 +132,80 @@ amxb_bus_ctx_t* pcp_get_context(void) {
 
 amxb_bus_ctx_t* xpon_get_context(void) {
     return amxb_be_who_has("XPON.");
+}
+
+static amxd_status_t update_dm_reference_path(const char* wan_manager_path, const char* parameter, const char* value) {
+    amxd_status_t rc = amxd_status_object_not_found;
+    amxd_object_t* interface_obj = amxd_dm_findf(wan_get_dm(), "%s", wan_manager_path);
+
+    when_null(interface_obj, exit);
+    when_str_empty_status(parameter, exit, rc = amxd_status_invalid_name);
+    when_str_empty_status(value, exit, rc = amxd_status_invalid_arg);
+    rc = amxd_object_set_cstring_t(interface_obj, parameter, value);
+
+exit:
+    return rc;
+}
+
+static char* get_path(const amxc_var_t* const parameters, const char* parameter_name, const char* base_path, amxb_bus_ctx_t* ctx) {
+    amxc_string_t buffer;
+    const char* parameter_value = NULL;
+    char* path = NULL;
+
+    amxc_string_init(&buffer, 0);
+
+    parameter_value = GET_CHAR(parameters, parameter_name);
+    if(str_empty(parameter_value)) {
+        const char* alias = GET_CHAR(parameters, "Alias");
+
+        when_str_empty_trace(alias, exit, ERROR, "No Alias found");
+        amxc_string_setf(&buffer, "[Alias == \"%s\"].", alias);
+        path = component_get_or_create_path_instance(ctx, base_path, amxc_string_get(&buffer, 0));
+        when_str_empty(path, exit);
+
+        // Prepend Device. when not set
+        if(strncmp(path, DEVICE_PATH, strlen(DEVICE_PATH)) != 0) {
+            amxc_string_reset(&buffer);
+            amxc_string_setf(&buffer, "%s", path);
+            if(strstr(base_path, "DHCP") == NULL) {
+                amxc_string_prependf(&buffer, "%s", DEVICE_PATH);
+            } else {
+                amxc_string_replace(&buffer, "DHCPv4Client.", "Device.DHCPv4.", UINT32_MAX);
+                amxc_string_replace(&buffer, "DHCPv6Client.", "Device.DHCPv6.", UINT32_MAX);
+            }
+
+            free(path);
+            path = amxc_string_take_buffer(&buffer);
+        }
+        update_dm_reference_path(GET_CHAR(parameters, "intf_obj_path"), parameter_name, path);
+    } else {
+        path = strdup(parameter_value);
+    }
+
+exit:
+    amxc_string_clean(&buffer);
+    return path;
+}
+
+char* get_ip_path(const amxc_var_t* const parameters, int ip_version) {
+    return get_path(parameters, ip_version == 4 ? IPV4_REFERENCE_PATH : IPV6_REFERENCE_PATH, DEVICE_PATH "IP.Interface.", ip_get_context());
+}
+
+char* get_ppp_path(const amxc_var_t* const parameters, int ip_version) {
+    return get_path(parameters, ip_version == 4 ? PPPV4_REFERENCE_PATH : PPPV6_REFERENCE_PATH, DEVICE_PATH "PPP.Interface.", ppp_get_context());
+}
+
+char* get_dhcp_path(const amxc_var_t* const parameters, int ip_version) {
+    char* dhcp_path = NULL;
+    amxc_string_t base_path;
+
+    amxc_string_init(&base_path, 0);
+    amxc_string_setf(&base_path, DEVICE_PATH "DHCPv%d.Client.", ip_version);
+
+    dhcp_path = get_path(parameters, ip_version == 4 ? DHCPV4_REFERENCE_PATH : DHCPV6_REFERENCE_PATH, amxc_string_get(&base_path, 0), dhcp_get_context(ip_version));
+
+    amxc_string_clean(&base_path);
+    return dhcp_path;
 }
 
 amxd_status_t ipv6_prefix_lan_toggle(const char* intf_alias, const char* prefix_alias, bool enable) {

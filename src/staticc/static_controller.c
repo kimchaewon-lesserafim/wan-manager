@@ -86,7 +86,7 @@ static amxd_status_t static_enable(UNUSED mode_ctrl_t mode,
                                    const amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    const char* intf_path = GET_CHAR(parameters, IPV6_REFERENCE_PATH);
+    char* intf_path = get_ip_path(parameters, 6);
     const char* name = GET_CHAR(parameters, "Name");
     bool ipv6 = (mode & MASK_IPv6) != 0;
 
@@ -108,6 +108,7 @@ static amxd_status_t static_enable(UNUSED mode_ctrl_t mode,
     rc = amxd_status_ok;
 
 exit:
+    free(intf_path);
     SAH_TRACEZ_OUT(ME);
     return rc;
 }
@@ -116,7 +117,7 @@ static amxd_status_t static_disable(UNUSED mode_ctrl_t mode,
                                     const amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    const char* intf_path = GET_CHAR(parameters, IPV6_REFERENCE_PATH);
+    char* intf_path = get_ip_path(parameters, 6);
     bool ipv6 = (mode & MASK_IPv6) != 0;
 
     when_false_status(ipv6, exit, rc = amxd_status_ok); // We have nothing to do for IPv4
@@ -126,6 +127,7 @@ static amxd_status_t static_disable(UNUSED mode_ctrl_t mode,
     when_failed_trace(rc, exit, ERROR, "Failed to remove the default route");
 
 exit:
+    free(intf_path);
     SAH_TRACEZ_OUT(ME);
     return rc;
 }
