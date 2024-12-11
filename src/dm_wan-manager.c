@@ -85,9 +85,11 @@
 #include "autosensing/autosensing.h"
 #include "netmodel/nm_query.h"
 #include "wan_manager_utils.h"
+#include "network-selector/network_selector.h"
 
 #define ME "wan-man"
 
+amxm_shared_object_t* module_so[CONTROLLER_NUM];
 static wan_manager_app_t app;
 
 amxd_dm_t* PRIVATE wan_get_dm(void) {
@@ -113,12 +115,20 @@ int _wan_manager_main(int reason,
         netmodel_initialize();
         wan_mode_init();
         autosensing_init();
+        mod_network_selector_init();
         break;
     case 1:
         nm_query_ll_cleanup();
         nm_close_sensing_queries();
         netmodel_cleanup();
         amxm_close_all();
+        //closing the so files
+        int controller_idx = 0;
+        for(controller_idx = 0; controller_idx < CONTROLLER_NUM;
+                controller_idx++) {
+            amxm_so_close(&module_so[controller_idx]);
+        }
+
         wan_mode_cleanup();
         app.dm = NULL;
         app.parser = NULL;
