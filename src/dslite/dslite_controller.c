@@ -93,7 +93,7 @@ static amxd_status_t dslite_enable(UNUSED mode_ctrl_t mode,
     amxc_var_t wan_if;
 
     amxc_var_init(&wan_if);
-    ipv4_path = get_ip_path(parameters, 4);
+    ipv4_path = get_ip_path(parameters, IPv4);
     when_str_empty_trace(ipv4_path, exit, ERROR, "No IPv4 interface path found");
 
     // Enable DSLite
@@ -105,7 +105,7 @@ static amxd_status_t dslite_enable(UNUSED mode_ctrl_t mode,
     when_failed_trace(rc, exit, ERROR, "Failed to enable PCP");
 
     // Enable DHCPv6 Client
-    dhcpv6_path = get_dhcp_path(parameters, 6);
+    dhcpv6_path = get_dhcp_path(parameters, IPv6);
     when_str_empty_trace(dhcpv6_path, exit, ERROR, "Failed to get DHCPv6 client instance path");
 
     component_get_param(&wan_if, DSLITE_IF_PATH, dslite_get_context(), "WANInterface");
@@ -128,7 +128,7 @@ static amxd_status_t dslite_disable(UNUSED mode_ctrl_t mode,
                                     amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    char* dhcpv6_path = get_dhcp_path(parameters, 6);
+    char* dhcpv6_path = get_dhcp_path(parameters, IPv6);
 
     // Disable DHCPv6 Client
     when_str_empty_trace(dhcpv6_path, exit, ERROR, "Failed to get DHCPv6 client instance path");

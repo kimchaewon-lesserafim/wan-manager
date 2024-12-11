@@ -66,6 +66,7 @@
 extern "C" {
 #endif
 
+#include <amxb/amxb.h>
 #include <amxc/amxc.h>
 #include <amxc/amxc_macros.h>
 #include <amxp/amxp.h>
@@ -106,10 +107,18 @@ extern "C" {
 
 #define str_empty(txt) ((txt == NULL) || (*txt == 0))
 
+typedef enum  {
+    IPv4 = 4,
+    IPv6 = 6,
+    IPvInvalid = 100,
+} ipversion_t;
+
+bool ipversion_valid(const ipversion_t ip_version);
+
 amxb_bus_ctx_t* ip_get_context(void);
 amxb_bus_ctx_t* dhcpv4_get_context(void);
 amxb_bus_ctx_t* dhcpv6_get_context(void);
-amxb_bus_ctx_t* dhcp_get_context(int ip_version);
+amxb_bus_ctx_t* dhcp_get_context(const ipversion_t ip_version);
 amxb_bus_ctx_t* ppp_get_context(void);
 amxb_bus_ctx_t* routing_get_context(void);
 amxb_bus_ctx_t* dns_get_context(void);
@@ -120,9 +129,9 @@ amxb_bus_ctx_t* neighbor_discovery_get_context(void);
 amxb_bus_ctx_t* pcp_get_context(void);
 amxb_bus_ctx_t* xpon_get_context(void);
 
-char* get_ip_path(const amxc_var_t* const parameters, int ip_version);
-char* get_ppp_path(const amxc_var_t* const parameters, int ip_version);
-char* get_dhcp_path(const amxc_var_t* const parameters, int ip_version);
+char* get_ip_path(const amxc_var_t* const parameters, const ipversion_t ip_version);
+char* get_ppp_path(const amxc_var_t* const parameters, const ipversion_t ip_version);
+char* get_dhcp_path(const amxc_var_t* const parameters, const ipversion_t ip_version);
 
 amxd_status_t ipv6_addr_toggle(const char* intf_path, amxc_var_t* ip_addr, const char* addr_type, bool enable);
 amxd_status_t ipv4_addr_toggle(const char* intf_path, amxc_var_t* ip_addr, const char* addr_type, bool enable);

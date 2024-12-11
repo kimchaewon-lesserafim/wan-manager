@@ -138,7 +138,7 @@ static amxd_status_t ipv4_set_config(mode_ctrl_t mode,
         lower_layer = GET_CHAR(parameters, "LowerLayer"); // If no Override was provided by an earlier layer, use lowerlayer
     }
 
-    intf_path = get_ip_path(parameters, 4);
+    intf_path = get_ip_path(parameters, IPv4);
     rc = component_set_str_param(intf_path, ip_get_context(), "LowerLayers", lower_layer);
     when_failed_trace(rc, exit, ERROR, "Failed to set '%s' LowerLayers to '%s'", intf_path, lower_layer);
 
@@ -164,7 +164,7 @@ static amxd_status_t ipv4_clear_config(mode_ctrl_t mode,
                                        const amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    char* intf_path = get_ip_path(parameters, 4);
+    char* intf_path = get_ip_path(parameters, IPv4);
     const char* addr_type = get_addressing_v4_type(mode);
 
     rc = component_set_bool(intf_path, ip_get_context(), "IPv4Enable", false);
@@ -201,7 +201,7 @@ static amxd_status_t ipv6_set_config(mode_ctrl_t mode,
         lower_layer = GET_CHAR(parameters, "LowerLayer");
     }
 
-    intf_path = get_ip_path(parameters, 6);
+    intf_path = get_ip_path(parameters, IPv6);
     rc = component_set_str_param(intf_path, ip_get_context(), "LowerLayers", lower_layer);
     when_failed_trace(rc, exit, ERROR, "Failed to set '%s' LowerLayers to '%s'", intf_path, lower_layer);
 
@@ -249,7 +249,7 @@ static amxd_status_t ipv6_clear_config(mode_ctrl_t mode,
                                        const amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    char* intf_path = get_ip_path(parameters, 6);
+    char* intf_path = get_ip_path(parameters, IPv6);
 
     rc = component_set_enable(intf_path, ip_get_context(), false);
     when_failed_trace(rc, exit, ERROR, "Failed to disable the IP interface %s", intf_path);
@@ -339,9 +339,13 @@ amxd_status_t ip_enable(mode_ctrl_t mode,
                         amxc_var_t* const parameters,
                         bool enable) {
     SAH_TRACEZ_IN(ME);
+    ipversion_t ip_version = get_ipversion(mode);
     amxd_status_t rc = amxd_status_unknown_error;
-    char* intf_path = get_ip_path(parameters, (mode & MASK_IPv4) != 0 ? 4 : 6);
+    char* intf_path = NULL;
 
+    when_false(ipversion_valid(ip_version), exit);
+
+    intf_path = get_ip_path(parameters, ip_version);
     rc = component_set_enable(intf_path, ip_get_context(), enable);
     when_failed_trace(rc, exit, ERROR, "Failed to '%s' '%s'", enable ? "enable" : "disable", intf_path);
 
@@ -363,17 +367,20 @@ amxd_status_t logical_layer(mode_ctrl_t mode,
                             bool enable) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    int ipmode = mode & (MASK_IPv4 | MASK_IPv6);
-    int ip_version = ((ipmode & MASK_IPv4) != 0) ? 4 : 6;
+    const ipversion_t ip_version = get_ipversion(mode & (MASK_IPv4 | MASK_IPv6));
     amxc_var_t* ipv4 = GET_ARG(parameters, "ipv4");
     const char* name = GET_CHAR(parameters, "Name");
     const char* default_route_reference = GET_CHAR(parameters, "DefaultRouteReference");
     const char* default_router = GET_CHAR(ipv4, "DefaultRouter");
-    char* intf_path = get_ip_path(parameters, ip_version);
+    char* intf_path = NULL;
     char* logical_path = NULL;
 
+    when_false(ipversion_valid(ip_version), exit);
+
+    intf_path = get_ip_path(parameters, ip_version);
+
     // Set the default route origin
-    if(enable && (ip_version == 4) && !str_empty(default_route_reference)) {
+    if(enable && (ip_version == IPv4) && !str_empty(default_route_reference)) {
         const char* routing_origin = get_routing_v4_origin(mode);
         rc = routing_default_route_set_origin(default_route_reference, intf_path, routing_origin, default_router);
         when_failed_trace(rc, exit, ERROR, "Failed to configure default IPv4 route");

@@ -80,13 +80,14 @@
 
 #define ME "ppp-ctrl"
 
+#define MASK_PPP_IPvX ((MASK_IPv4 | MASK_IPv6) & MASK_PPP)
+
 #define str_not_empty(x) (((x) != NULL) && ((x)[0] != 0))
 
 static amxd_status_t ppp_enable_lower(mode_ctrl_t mode,
                                       amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
-    int ipmode = mode & (MASK_IPv4 | MASK_IPv6) & MASK_PPP;
-    int ip_version = ((ipmode & MASK_IPv4) != 0) ? 4 : 6;
+    const ipversion_t ip_version = get_ipversion(mode & MASK_PPP_IPvX);
     amxd_status_t rc = amxd_status_unknown_error;
     const char* lower_layer = GET_CHAR(parameters, "LowerLayer");
     char* intf_path = NULL;
@@ -94,6 +95,7 @@ static amxd_status_t ppp_enable_lower(mode_ctrl_t mode,
     const char* username = GET_CHAR(parameters, "UserName");
     const char* password = GET_CHAR(parameters, "Password");
 
+    when_false(ipversion_valid(ip_version), exit);
     SAH_TRACEZ_INFO(ME, "Enabling PPP%d", ip_version);
 
     intf_path = get_ip_path(parameters, ip_version);
@@ -116,7 +118,7 @@ static amxd_status_t ppp_enable_lower(mode_ctrl_t mode,
         when_failed(rc, exit);
     }
 
-    if(ip_version == 4) {
+    if(ip_version == IPv4) {
         amxc_var_add_key(cstring_t, parameters, "LowerLayersV4Override", ppp_path);
 
         // Enable PPPv4
@@ -153,15 +155,17 @@ exit:
 static amxd_status_t ppp_enable_upper(mode_ctrl_t mode,
                                       const amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
+    const ipversion_t ip_version = get_ipversion(mode & MASK_PPP_IPvX);
     amxd_status_t rc = amxd_status_unknown_error;
     char* intf_path = NULL;
     const char* router_info = DEVICE_PATH "Routing.RouteInformation.";
     char* dhcpv6_path = NULL;
     char* route_path = NULL;
 
-    when_true_status(mode & (MASK_IPv6 == 0), exit, rc = amxd_status_ok);
+    when_false(ipversion_valid(ip_version), exit);
+    when_false_status(ip_version == IPv6, exit, rc = amxd_status_ok);
 
-    intf_path = get_ip_path(parameters, 6);
+    intf_path = get_ip_path(parameters, IPv6);
     when_str_empty_trace(intf_path, exit, ERROR, "Failed to get IP interface path");
 
     route_path = routing_get_interfacesetting(intf_path);
@@ -177,7 +181,7 @@ static amxd_status_t ppp_enable_upper(mode_ctrl_t mode,
     when_failed_trace(rc, exit, ERROR, "Failed to enable NeighborDiscovery");
 
     // Enable the DHCPv6 Client
-    dhcpv6_path = get_dhcp_path(parameters, 6);
+    dhcpv6_path = get_dhcp_path(parameters, IPv6);
     when_str_empty_trace(dhcpv6_path, exit, ERROR, "Failed to get DHCPv6 client instance path");
     rc = component_set_str_param(dhcpv6_path, dhcpv6_get_context(), "Interface", intf_path);
     when_failed_trace(rc, exit, ERROR, "Failed to set " DHCPV6_REFERENCE_PATH " Interface to '%s'", intf_path);
@@ -185,7 +189,6 @@ static amxd_status_t ppp_enable_upper(mode_ctrl_t mode,
     when_failed_trace(rc, exit, ERROR, "Failed to configure DHCPv6 IA_PD");
     rc = component_set_enable(dhcpv6_path, dhcpv6_get_context(), true);
     when_failed_trace(rc, exit, ERROR, "Failed to enable the DHCPv6 Client");
-
 
     rc = amxd_status_ok;
 
@@ -201,12 +204,15 @@ static amxd_status_t ppp_disable_lower(mode_ctrl_t mode,
                                        const amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    int ipmode = mode & (MASK_IPv4 | MASK_IPv6) & MASK_PPP;
-    int ip_version = ((ipmode & MASK_IPv4) != 0) ? 4 : 6;
-    char* intf_path = get_ip_path(parameters, ip_version);
-    char* ppp_path = get_ppp_path(parameters, ip_version);
+    const ipversion_t ip_version = get_ipversion(mode & MASK_PPP_IPvX);
+    char* intf_path = NULL;
+    char* ppp_path = NULL;
 
+    when_false(ipversion_valid(ip_version), exit);
     SAH_TRACEZ_INFO(ME, "Disabling PPP%d", ip_version);
+
+    intf_path = get_ip_path(parameters, ip_version);
+    ppp_path = get_ppp_path(parameters, ip_version);
     when_str_empty_trace(intf_path, exit, ERROR, "Failed to get IP interface path");
     when_str_empty_trace(ppp_path, exit, ERROR, "Failed to get PPP instance path");
 
@@ -214,7 +220,7 @@ static amxd_status_t ppp_disable_lower(mode_ctrl_t mode,
     rc = component_set_enable(ppp_path, ppp_get_context(), false);
     when_failed_trace(rc, exit, ERROR, "Failed to disable PPP instance '%s'", ppp_path);
 
-    if(ip_version == 4) {
+    if(ip_version == IPv4) {
         // Disable PPPv4
         rc = component_set_bool(ppp_path, ppp_get_context(), "IPCPEnable", false);
         when_failed(rc, exit);
@@ -239,12 +245,16 @@ static amxd_status_t ppp_disable_upper(mode_ctrl_t mode,
                                        const amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
+    const ipversion_t ip_version = get_ipversion(mode & MASK_PPP_IPvX);
     const char* router_info = DEVICE_PATH "Routing.RouteInformation.";
-    char* dhcpv6_path = get_dhcp_path(parameters, 6);
-    char* intf_path = get_ip_path(parameters, 6);
+    char* dhcpv6_path = NULL;
+    char* intf_path = NULL;
     char* route_path = NULL;
 
-    when_true_status(mode & (MASK_IPv6 == 0), exit, rc = amxd_status_ok);
+    when_false(ipversion_valid(ip_version), exit);
+    when_false_status(ip_version == IPv6, exit, rc = amxd_status_ok);
+
+    intf_path = get_ip_path(parameters, IPv6);
     when_str_empty_trace(intf_path, exit, ERROR, "No IP interface path found");
 
     // Disable NeighborDiscovery for the wan
@@ -252,6 +262,7 @@ static amxd_status_t ppp_disable_upper(mode_ctrl_t mode,
     when_failed_trace(rc, exit, ERROR, "Failed to disable NeighborDiscovery");
 
     // Disable the DHCPv6 Client
+    dhcpv6_path = get_dhcp_path(parameters, IPv6);
     when_str_empty_trace(dhcpv6_path, exit, ERROR, "Failed to get DHCPv6 client instance path");
     SAH_TRACEZ_INFO(ME, "DHCPv6 path for %s -> %s", intf_path, dhcpv6_path);
     rc = component_set_enable(dhcpv6_path, dhcpv6_get_context(), false);

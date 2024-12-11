@@ -82,6 +82,22 @@
 #include "wan_manager_utils.h"
 #define ME "wan-man"
 
+bool ipversion_valid(const ipversion_t ip_version) {
+    return ip_version != IPvInvalid && (ip_version == IPv4 || ip_version == IPv6);
+}
+
+ipversion_t get_ipversion(const mode_ctrl_t ipmode) {
+    ipversion_t ipversion = IPvInvalid;
+
+    if((ipmode & MASK_IPv4) != 0) {
+        ipversion = IPv4;
+    } else if((ipmode & MASK_IPv6) != 0) {
+        ipversion = IPv6;
+    }
+
+    return ipversion;
+}
+
 amxb_bus_ctx_t* ip_get_context(void) {
     return amxb_be_who_has("IP.");
 }
@@ -94,8 +110,15 @@ amxb_bus_ctx_t* dhcpv6_get_context(void) {
     return amxb_be_who_has(DHCPV6_PATH);
 }
 
-amxb_bus_ctx_t* dhcp_get_context(int ip_version) {
-    return ip_version == 4 ? dhcpv4_get_context() : dhcpv6_get_context();
+amxb_bus_ctx_t* dhcp_get_context(const ipversion_t ip_version) {
+    amxb_bus_ctx_t* ctx = NULL;
+
+    when_false(ipversion_valid(ip_version), exit);
+
+    ctx = ip_version == IPv4 ? dhcpv4_get_context() : dhcpv6_get_context();
+
+exit:
+    return ctx;
 }
 
 amxb_bus_ctx_t* ppp_get_context(void) {
@@ -187,23 +210,38 @@ exit:
     return path;
 }
 
-char* get_ip_path(const amxc_var_t* const parameters, int ip_version) {
-    return get_path(parameters, ip_version == 4 ? IPV4_REFERENCE_PATH : IPV6_REFERENCE_PATH, DEVICE_PATH "IP.Interface.", ip_get_context());
+char* get_ip_path(const amxc_var_t* const parameters, const ipversion_t ip_version) {
+    char* path = NULL;
+
+    when_false(ipversion_valid(ip_version), exit);
+    path = get_path(parameters, ip_version == IPv4 ? IPV4_REFERENCE_PATH : IPV6_REFERENCE_PATH, DEVICE_PATH "IP.Interface.", ip_get_context());
+
+exit:
+    return path;
 }
 
-char* get_ppp_path(const amxc_var_t* const parameters, int ip_version) {
-    return get_path(parameters, ip_version == 4 ? PPPV4_REFERENCE_PATH : PPPV6_REFERENCE_PATH, DEVICE_PATH "PPP.Interface.", ppp_get_context());
+char* get_ppp_path(const amxc_var_t* const parameters, const ipversion_t ip_version) {
+    char* path = NULL;
+
+    when_false(ipversion_valid(ip_version), exit);
+    path = get_path(parameters, ip_version == IPv4 ? PPPV4_REFERENCE_PATH : PPPV6_REFERENCE_PATH, DEVICE_PATH "PPP.Interface.", ppp_get_context());
+
+exit:
+    return path;
 }
 
-char* get_dhcp_path(const amxc_var_t* const parameters, int ip_version) {
+char* get_dhcp_path(const amxc_var_t* const parameters, const ipversion_t ip_version) {
     char* dhcp_path = NULL;
     amxc_string_t base_path;
 
     amxc_string_init(&base_path, 0);
+
+    when_false(ipversion_valid(ip_version), exit);
     amxc_string_setf(&base_path, DEVICE_PATH "DHCPv%d.Client.", ip_version);
 
-    dhcp_path = get_path(parameters, ip_version == 4 ? DHCPV4_REFERENCE_PATH : DHCPV6_REFERENCE_PATH, amxc_string_get(&base_path, 0), dhcp_get_context(ip_version));
+    dhcp_path = get_path(parameters, ip_version == IPv4 ? DHCPV4_REFERENCE_PATH : DHCPV6_REFERENCE_PATH, amxc_string_get(&base_path, 0), dhcp_get_context(ip_version));
 
+exit:
     amxc_string_clean(&base_path);
     return dhcp_path;
 }
@@ -551,6 +589,7 @@ amxd_status_t routing_default_route_set_origin(const char* route_path, const cha
 
     when_str_empty_trace(route_path, exit, ERROR, "No forwarding instance specified for default route");
     when_str_empty_trace(routing_origin, exit, ERROR, "Routing Origin parameter empty");
+    when_str_empty_trace(ip_path, exit, ERROR, "IP Path parameter empty");
 
     amxc_var_set_type(&params, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &params, "Origin", routing_origin);
