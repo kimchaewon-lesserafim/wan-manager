@@ -87,6 +87,7 @@
 #include "upstream_intf.h"
 #include "ethernet/ethernet.h"
 #include "bridge_mode.h"
+#include "network-selector/network_selector.h"
 
 #define ME "wan-man"
 
@@ -165,38 +166,39 @@ exit:
 
 void wan_mode_init(void) {
     SAH_TRACEZ_IN(ME);
-    amxc_var_t lextension_modules;
+    amxc_var_t lcontrollers;
     amxc_string_t mod_path;
-    const amxc_var_t* modules = NULL;
-    const char* const mod_dir = GET_CHAR(&(wan_get_parser())->config, "external-mod-dir");
+    const amxc_var_t* controllers = NULL;
+    amxo_parser_t* parser = wan_get_parser();
+    const char* const mod_dir = GET_CHAR(&parser->config, "external-mod-dir");
+    int rv = -1;
+    const char* name = NULL;
+    amxm_shared_object_t* module_so = NULL;
 
-    amxc_var_init(&lextension_modules);
+    amxc_var_init(&lcontrollers);
     amxc_string_init(&mod_path, 0);
 
     wan_manager = amxd_dm_findf(wan_get_dm(), "WANManager");
     when_null_trace(wan_manager, exit, ERROR, "Failed to find the WANManager instance");
 
-    modules = amxd_object_get_param_value(wan_manager, "ExtensionModules");
-    when_null_trace(modules, exit, ERROR, "Failed to get the ExtensionModules");
+    controllers = amxd_object_get_param_value(wan_manager, "ExtensionModules");
+    when_null_trace(controllers, exit, ERROR, "Failed to get the ExtensionModules");
     when_str_empty_trace(mod_dir, exit, ERROR, "'external-mod-dir' is NULL or empty");
 
-    amxc_var_convert(&lextension_modules, modules, AMXC_VAR_ID_LIST);
-    amxc_var_for_each(module, &lextension_modules) {
-        amxm_shared_object_t* module_so = NULL;
-        const char* name = GET_CHAR(module, NULL);
-        int rv = -1;
-
-        when_null_trace(name, exit, ERROR, "Failed to get module name, NULL value return");
+    amxc_var_convert(&lcontrollers, controllers, AMXC_VAR_ID_LIST);
+    amxc_var_for_each(controller, &lcontrollers) {
+        name = GET_CHAR(controller, NULL);
+        when_null_trace(name, exit, ERROR, "Failed to get controller name, NULL value return");
         amxc_string_setf(&mod_path, "%s/%s.so", mod_dir, name);
 
         rv = amxm_so_open(&module_so, name, amxc_string_get(&mod_path, 0));
-        SAH_TRACEZ_INFO(ME, "Loading module '%s' %s", name, rv ? "failed" : "successful");
+        SAH_TRACEZ_INFO(ME, "Loading controller '%s' %s", name, rv ? "failed" : "successful");
         when_failed(rv, exit);
     }
 
 exit:
     amxc_string_clean(&mod_path);
-    amxc_var_clean(&lextension_modules);
+    amxc_var_clean(&lcontrollers);
     SAH_TRACEZ_OUT(ME);
 }
 

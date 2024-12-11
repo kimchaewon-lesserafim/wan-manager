@@ -12,6 +12,7 @@ DNS_INT_SRC = $(realpath ../../src/dns)
 DSLITE_SRCDIR = $(realpath ../../src/dslite)
 CELLULAR_SRCDIR = $(realpath ../../src/cellular)
 LINK_SRCDIR = $(realpath ../../src/link)
+NETWORK_SELECTOR_SRCDIR = $(realpath ../../src/network-selector)
 HOOK_SRCDIR = $(realpath ../../src/hooks)
 
 OBJDIR = $(realpath ../../output/$(MACHINE)/coverage)
@@ -30,8 +31,8 @@ SOURCES += $(wildcard $(DSLITE_SRCDIR)/*.c)
 SOURCES += $(wildcard $(CELLULAR_SRCDIR)/*.c)
 SOURCES += $(wildcard $(STATICC_SRCDIR)/*.c)
 SOURCES += $(wildcard $(LINK_SRCDIR)/*.c)
+SOURCES += $(wildcard $(NETWORK_SELECTOR_SRCDIR)/*.c)
 SOURCES += $(wildcard $(HOOK_SRCDIR)/*.c)
-
 
 CFLAGS += -Werror -Wall -Wextra -Wno-attributes\
           --std=gnu99 -g3 -Wmissing-declarations \
