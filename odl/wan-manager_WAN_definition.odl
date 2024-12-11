@@ -102,6 +102,32 @@
                 default "Dynamic";
                 userflags %upc;
             }
+
+            /**
+            * Indicates the SFP type that is detected.
+            * Enumeration of :
+            *   XGSPON
+            *   GPON
+            *   AE
+            *   10G-T
+            *   Defaults to empty string indicates no SFP inserted
+            */
+            %persistent %read-only string SFPType {
+                default "";
+            }
+
+            /**
+             * Only SFP types that are added to this comma separated list can be configured
+             * in the SFPType parameter.
+             * Supported SFPType could be :
+             *   XGSPON
+             *   GPON
+             *   AE
+             *   10G-T
+             */
+            %persistent %protected %read-only string SupportedSFP_Types {
+                default "";
+            }
         }
     }
 }
@@ -116,6 +142,8 @@
         filter 'path matches "WANManager\.WAN\.[0-9]+\.$" && (
             (contains("parameters.SensingPriority"))
         )';
+    on event "dm:object-changed" call update_network_selector
+        filter 'path matches "WANManager." and contains("parameters.SFPType")';
     on event "dm:instance-added" call dm_wan_manager_wan_added
         filter 'path matches "WANManager\.WAN\.$"';
 }

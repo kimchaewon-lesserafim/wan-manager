@@ -84,11 +84,11 @@ int network_selector_start(void) {
     amxd_object_t* wan_obj = amxd_object_findf(wanm_obj, "WAN.");
     when_null_trace(wan_obj, exit, ERROR, "Could not find wan mode object");
 
-    current_operation_mode = object_const_string ( get_wan_manager_obj() , "OperationMode" );
+    current_operation_mode = object_const_string(get_wan_manager_obj(), "OperationMode");
     when_str_empty_trace(current_operation_mode, exit, ERROR, "Could not get current operation mode");
     if((strcmp(current_operation_mode, "Automatic") != 0)) {
         goto exit;
-     }
+    }
 
     amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
     modes = amxc_var_add_key(amxc_llist_t, &data, "modes", NULL);
@@ -111,7 +111,7 @@ int network_selector_start(void) {
                                    &data,
                                    &rv);
 
-     // Check if the function execution was successful
+    // Check if the function execution was successful
     if(status != amxd_status_ok) {
         SAH_TRACEZ_ERROR(ME, "Failed to call detect-network from mod-network-selector");
     }
@@ -167,7 +167,7 @@ static int network_selector_set_wan_mode(UNUSED const char* function_name,
     when_null_trace(wanmanager_obj, exit, ERROR, "Could not find WANManager object");
 
     const char* next_wan_mode_str = GET_CHAR(args, "Alias");
-    const char* physical_type      = GET_CHAR(args, "PhysicalType");
+    const char* physical_type = GET_CHAR(args, "PhysicalType");
     const char* current_wan_mode_str = get_current_wan_mode_str();
 
     amxd_trans_t trans;
