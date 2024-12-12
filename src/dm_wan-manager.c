@@ -116,6 +116,7 @@ int _wan_manager_main(int reason,
                       amxd_dm_t* dm,
                       amxo_parser_t* parser) {
     SAH_TRACEZ_IN(ME);
+    int controller_idx = 0;
     switch(reason) {
     case 0:
         app.dm = dm;
@@ -130,7 +131,6 @@ int _wan_manager_main(int reason,
         netmodel_cleanup();
         amxm_close_all();
         //closing the so files
-        int controller_idx = 0;
         for(controller_idx = 0; controller_idx < CONTROLLER_NUM;
                 controller_idx++) {
             amxm_so_close(&module_so[controller_idx]);
