@@ -191,16 +191,16 @@ void wan_mode_init(void) {
     amxc_string_init(&mod_path, 0);
     int rv = -1;
     int so_index = 0;
-    amxd_object_t* wanm_obj = get_wan_manager_obj();
-    amxo_parser_t* parser = wan_get_parser();
-    const amxc_var_t* controllers = amxd_object_get_param_value(wanm_obj, "SupportedControllers");
-    const char* const mod_dir = GET_CHAR(&parser->config, "external-mod-dir");
     const char* name = NULL;
 
     wan_manager = amxd_dm_findf(wan_get_dm(), "WANManager");
     when_null_trace(wan_manager, exit, ERROR, "Failed to find the WANManager instance");
+    amxd_object_t* wanm_obj = get_wan_manager_obj();
     when_null_trace(wanm_obj, exit, ERROR, "Failed to get the WANManager object");
+    amxo_parser_t* parser = wan_get_parser();
+    const amxc_var_t* controllers = amxd_object_get_param_value(wanm_obj, "SupportedControllers");
     when_null_trace(controllers, exit, ERROR, "Failed to get the supported controllers");
+    const char* const mod_dir = GET_CHAR(&parser->config, "external-mod-dir");
     when_str_empty_trace(mod_dir, exit, ERROR, "'external-mod-dir' is NULL or empty");
 
     amxc_var_convert(&lcontrollers, controllers, AMXC_VAR_ID_LIST);
