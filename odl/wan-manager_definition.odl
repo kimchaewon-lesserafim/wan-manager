@@ -7,7 +7,7 @@
         *
         * @version 1.0
         */
-        %read-only %protected csv_string SupportedControllers = "mod-autosensing,mod-network-selector";
+        %read-only %protected csv_string SupportedControllers = "mod-autosensing,mod-network-selector,mod-wanmgr-sfp";
 
         /**
         * Configures the module that should be used for autosensing.
