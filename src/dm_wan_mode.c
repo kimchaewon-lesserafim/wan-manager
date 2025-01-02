@@ -352,6 +352,10 @@ amxd_status_t wan_mode_set(const char* wan_mode_to_set, const char* active_wan_m
     amxd_status_t rc = amxd_status_unknown_error;
     amxd_object_t* active_wan_mode_obj = NULL;
     amxd_object_t* new_wan_mode_obj = NULL;
+    amxc_var_t data;
+    amxc_var_t ret;
+    amxc_var_init(&data);
+    amxc_var_init(&ret);
 
     when_str_empty_status(active_wan_mode, exit, rc = amxd_status_ok);
     SAH_TRACEZ_INFO(ME, "Change mode: [From = %s, To = %s]", active_wan_mode, wan_mode_to_set);
@@ -369,13 +373,23 @@ amxd_status_t wan_mode_set(const char* wan_mode_to_set, const char* active_wan_m
     when_failed_trace(rc, exit, WARNING, "Failed to enable '%s' as WANMode", wan_mode_to_set);
 
     if(wan_mode_different_physical_type(active_wan_mode_obj, new_wan_mode_obj)) {
-        rc = restart();
+        // Vendor specific function can be added in future.
+        rc = amxm_execute_function(MOD_WAN_SYS_NAME,
+                                   MOD_WAN_SYS_CTRL,
+                                   MOD_WAN_SYS_FUNC,
+                                   &data,
+                                   &ret);
+        if(rc != 0) {
+           SAH_TRACEZ_ERROR(ME, "Request system update failed, rc = %d", rc);
+        }
     }
 
 exit:
     if(rc != amxd_status_ok) {
         wan_mode_set_status(new_wan_mode_obj, WAN_Mode_Error);
-    }
+	}
+	amxc_var_clean(&data);
+    amxc_var_clean(&ret);
     SAH_TRACEZ_OUT(ME);
     return rc;
 }

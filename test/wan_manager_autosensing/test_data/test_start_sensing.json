@@ -4,7 +4,7 @@
     "OperationMode" : "Manual",
     "SensingPolicy" : "AtBoot",
     "SensingTimeout" : 8,
-    "SupportedControllers" : "mod-autosensing,mod-network-selector,mod-wanmgr-sfp",
+    "SupportedControllers" : "mod-autosensing,mod-network-selector,mod-wanmgr-sfp,mod-wanmgr-system",
     "WANMode" : "test_mode",
     "modes" : [
         {
