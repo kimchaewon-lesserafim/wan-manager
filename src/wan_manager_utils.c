@@ -728,3 +728,20 @@ char* trim_final_dot(const char* path) {
 exit:
     return amxc_string_take_buffer(&trimmed_path);
 }
+
+char* ip_to_prefix(const char* addr, const char* prefix_len) {
+    amxc_string_t ip;
+    char* prefix = NULL;
+
+    when_str_empty(addr, exit);
+    when_str_empty(prefix_len, exit);
+
+    amxc_string_init(&ip, 0);
+    amxc_string_setf(&ip, "%s/%s", addr, prefix_len);
+
+    prefix = ipat_text_to_subnet(amxc_string_get(&ip, 0));
+
+    amxc_string_clean(&ip);
+exit:
+    return prefix;
+}

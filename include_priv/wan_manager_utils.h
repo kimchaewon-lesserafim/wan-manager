@@ -129,6 +129,8 @@ amxd_status_t nd_interface_setting_toggle(const char* intf_alias, const char* pa
 const char* object_const_string(amxd_object_t* object, const char* name);
 char* trim_final_dot(const char* path);
 
+char* ip_to_prefix(const char* addr, const char* prefix_len);
+
 #ifdef __cplusplus
 }
 #endif
