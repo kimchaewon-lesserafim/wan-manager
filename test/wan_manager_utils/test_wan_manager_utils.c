@@ -83,6 +83,7 @@
 #include "test_utils.h"
 #include "ethernet/ethernet.h"
 #include "test_wan_manager_utils.h"
+#include "wan_manager_utils.h"
 
 void test_ethernet_vlan_set_enable(UNUSED void** state) {
     amxd_object_t* vlan_obj = NULL;
@@ -125,4 +126,23 @@ void test_ethernet_vlan_set_enable(UNUSED void** state) {
     assert_string_equal(GETP_CHAR(&ret, "0.0.Alias"), "TestMode_vlan300");
     amxc_var_clean(&ret);
     amxc_var_delete(&parameters);
+}
+
+void test_ip_to_prefix(UNUSED void** state) {
+    const char* addr = "2a02:1802:94:4081::7";
+    const char* prefix_len = "60";
+    char* prefix = NULL;
+
+    prefix = ip_to_prefix(addr, prefix_len);
+    assert_string_equal(prefix, "2a02:1802:94:4080::/60");
+    free(prefix);
+
+    prefix_len = "56";
+    prefix = ip_to_prefix(addr, prefix_len);
+    assert_string_equal(prefix, "2a02:1802:94:4000::/56");
+    free(prefix);
+
+    addr = "invalid_addr";
+    prefix = ip_to_prefix(addr, prefix_len);
+    assert_null(prefix);
 }

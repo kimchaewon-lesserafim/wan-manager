@@ -73,6 +73,7 @@
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_ethernet_vlan_set_enable),
+        cmocka_unit_test(test_ip_to_prefix),
     };
     return cmocka_run_group_tests(tests, test_wan_manager_setup, test_wan_manager_teardown);
 }

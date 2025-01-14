@@ -79,5 +79,6 @@
 #include <amxo/amxo_save.h>
 
 void test_ethernet_vlan_set_enable(void** state);
+void test_ip_to_prefix(void** state);
 
 #endif //__TEST_WAN_MANAGER_UTILS_H__
