@@ -101,7 +101,7 @@ static amxd_status_t static_enable(UNUSED mode_ctrl_t mode,
         rc = routing_default_ipv6_route_mod_inst(ROUTING_ORIGIN_STATIC, GETP_CHAR(parameters, "ipv6.DefaultRouter"), intf_path, true);
         when_failed_trace(rc, exit, ERROR, "Failed to set the static default IPv6 route");
 
-        // Add blackhole route if prefix lenght < 64
+        // Add blackhole route if prefix length < 64
         if(prefix_len < 64) {
             prefix = ip_to_prefix(addr, prefix_len);
             routing_add_static_blackhole_route(prefix);

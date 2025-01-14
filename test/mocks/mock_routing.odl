@@ -33,6 +33,7 @@
                 string Interface;
                 string NextHop;
                 string Origin;
+                string Type;
             }
         }
     }

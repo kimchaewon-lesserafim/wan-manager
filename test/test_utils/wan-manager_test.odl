@@ -1,6 +1,8 @@
 %config {
     name = "wan-manager";
     import-dbg = false;
+
+    ip_intf_lo = "Device.IP.Interface.1.";
 }
 
 include "../../odl/${name}_definition.odl";
@@ -271,6 +273,7 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
         instance add("ipv6"){
             parameter DefaultRouter = "fe80::5014:93ff:fe4d:7cf";
             parameter IPv6Address = "2a02:1802:94:3200:10:18ff:fe01:cc01";
+            parameter PrefixLength = "60";
         }
     }
 

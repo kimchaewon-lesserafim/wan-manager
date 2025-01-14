@@ -130,14 +130,14 @@ void test_ethernet_vlan_set_enable(UNUSED void** state) {
 
 void test_ip_to_prefix(UNUSED void** state) {
     const char* addr = "2a02:1802:94:4081::7";
-    const char* prefix_len = "60";
+    uint32_t prefix_len = 60;
     char* prefix = NULL;
 
     prefix = ip_to_prefix(addr, prefix_len);
     assert_string_equal(prefix, "2a02:1802:94:4080::/60");
     free(prefix);
 
-    prefix_len = "56";
+    prefix_len = 56;
     prefix = ip_to_prefix(addr, prefix_len);
     assert_string_equal(prefix, "2a02:1802:94:4000::/56");
     free(prefix);

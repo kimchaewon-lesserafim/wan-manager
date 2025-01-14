@@ -373,7 +373,9 @@ void test_wan_manager_set_static_ip(UNUSED void** state) {
     const char* wan_mode_str = NULL;
     amxd_object_t* wan_mode = amxd_dm_findf(test_get_dm(), "WANManager.");
     amxd_object_t* ip_dm = amxd_dm_findf(test_get_dm(), "IP.Interface.2.");
+    amxd_object_t* router_obj = amxd_dm_findf(test_get_dm(), "Routing.Router.1.");
     amxd_object_t* ip_addr = NULL;
+    amxd_object_t* blackhole_route = NULL;
     int reset_counter = 0;
 
     assert_non_null(ip_dm);
@@ -407,6 +409,9 @@ void test_wan_manager_set_static_ip(UNUSED void** state) {
     ip_addr = amxd_object_findf(ip_dm, "IPv6Address.[Origin == 'Static' && IPAddress == '2a02:1802:94:3200:10:18ff:fe01:cc01']");
     assert_non_null(ip_addr);
 
+    blackhole_route = amxd_object_findf(router_obj, "IPv6Forwarding.[Type == 'Blackhole' && DestIPPrefix == '2a02:1802:94:3200::/60']");
+    assert_non_null(blackhole_route);
+
     assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
     reset_counter = get_reset_counter();
 
@@ -418,6 +423,9 @@ void test_wan_manager_set_static_ip(UNUSED void** state) {
 
     ip_addr = amxd_object_findf(ip_dm, "IPv4Address.[AddressingType == 'Static']");
     assert_true(ip_addr == NULL);
+
+    blackhole_route = amxd_object_findf(router_obj, "IPv6Forwarding.[Type == 'Blackhole' && DestIPPrefix == '2a02:1802:94:3200::/60']");
+    assert_null(blackhole_route);
 
     assert_int_equal(reset_counter, get_reset_counter());
 
