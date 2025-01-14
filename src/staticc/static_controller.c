@@ -94,8 +94,19 @@ static amxd_status_t static_enable(UNUSED mode_ctrl_t mode,
     when_str_empty_trace(name, exit, ERROR, "Name parameter of %s is empty", intf_path);
 
     if(ipv6) {
+        char* prefix = NULL;
+        const char* addr = GETP_CHAR(parameters, "ipv6.IPv6Address");
+        uint32_t prefix_len = GETP_UINT32(parameters, "ipv6.PrefixLength");
+
         rc = routing_default_ipv6_route_mod_inst(ROUTING_ORIGIN_STATIC, GETP_CHAR(parameters, "ipv6.DefaultRouter"), intf_path, true);
         when_failed_trace(rc, exit, ERROR, "Failed to set the static default IPv6 route");
+
+        // Add blackhole route if prefix lenght < 64
+        if(prefix_len < 64) {
+            prefix = ip_to_prefix(addr, prefix_len);
+            routing_add_static_blackhole_route(prefix);
+            free(prefix);
+        }
     }
 
     if((strcmp(name, "wan") == 0)) {
@@ -124,6 +135,9 @@ static amxd_status_t static_disable(UNUSED mode_ctrl_t mode,
 
     rc = routing_default_ipv6_route_mod_inst(ROUTING_ORIGIN_STATIC, GETP_CHAR(parameters, "ipv6.DefaultRouter"), intf_path, false);
     when_failed_trace(rc, exit, ERROR, "Failed to remove the default route");
+
+    rc = routing_del_static_blackhole_route();
+    when_failed_trace(rc, exit, ERROR, "Failed to remove static blackhole route");
 
 exit:
     SAH_TRACEZ_OUT(ME);

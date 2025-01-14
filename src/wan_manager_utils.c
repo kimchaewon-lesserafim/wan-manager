@@ -82,6 +82,8 @@
 #include "wan_manager_utils.h"
 #define ME "wan-man"
 
+#define BLACKHOLE_ROUTE_ALIAS "blackhole_static"
+
 amxb_bus_ctx_t* ip_get_context(void) {
     return amxb_be_who_has("IP.");
 }
@@ -563,6 +565,55 @@ exit:
     return rc;
 }
 
+amxd_status_t routing_add_static_blackhole_route(const char* prefix) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t params;
+    const char* lo_intf = NULL;
+    char* blackhole_path = NULL;
+
+    amxc_var_init(&params);
+    amxc_var_set_type(&params, AMXC_VAR_ID_HTABLE);
+
+    when_str_empty_trace(prefix, exit, ERROR, "Blackhole destination prefix is empty");
+
+    lo_intf = GET_CHAR(amxo_parser_get_config(wan_get_parser(), "ip_intf_lo"), NULL);
+    when_str_empty_trace(lo_intf, exit, ERROR, "Could not find loopback interface");
+
+    amxc_var_add_key(cstring_t, &params, "Alias", BLACKHOLE_ROUTE_ALIAS);
+    amxc_var_add_key(cstring_t, &params, "DestIPPrefix", prefix);
+    amxc_var_add_key(bool, &params, "Enable", true);
+    amxc_var_add_key(cstring_t, &params, "Origin", "Static");
+    amxc_var_add_key(cstring_t, &params, "Type", "Blackhole");
+    amxc_var_add_key(cstring_t, &params, "Interface", lo_intf);
+
+    blackhole_path = component_add_instance("Routing.Router.1.IPv6Forwarding.", &params, routing_get_context());
+    when_null_trace(blackhole_path, exit, ERROR, "Failed to add blackhole route for prefix %s", prefix);
+
+    status = amxd_status_ok;
+
+exit:
+    free(blackhole_path);
+    amxc_var_clean(&params);
+    return status;
+}
+
+amxd_status_t routing_del_static_blackhole_route(void) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_string_t route_path;
+
+    amxc_string_init(&route_path, 0);
+    amxc_string_setf(&route_path, "Routing.Router.1.IPv6Forwarding.[Alias=='%s'].", BLACKHOLE_ROUTE_ALIAS);
+
+    when_failed_trace(component_del_instance(amxc_string_get(&route_path, 0), routing_get_context()),
+                      exit, ERROR, "Failed to delete instance %s", amxc_string_get(&route_path, 0));
+
+    status = amxd_status_ok;
+
+exit:
+    amxc_string_clean(&route_path);
+    return status;
+}
+
 amxd_status_t nd_interface_setting_toggle(const char* intf_alias, const char* param, bool enable) {
     SAH_TRACEZ_IN(ME);
     char* nd_path = NULL;
@@ -729,19 +780,15 @@ exit:
     return amxc_string_take_buffer(&trimmed_path);
 }
 
-char* ip_to_prefix(const char* addr, const char* prefix_len) {
-    amxc_string_t ip;
+char* ip_to_prefix(const char* addr, uint32_t prefix_len) {
     char* prefix = NULL;
+    char* tmp = NULL;
 
     when_str_empty(addr, exit);
-    when_str_empty(prefix_len, exit);
+    tmp = ipat_text_set_prefix_length(addr, prefix_len, true);
+    prefix = ipat_text_to_subnet(tmp);
+    free(tmp);
 
-    amxc_string_init(&ip, 0);
-    amxc_string_setf(&ip, "%s/%s", addr, prefix_len);
-
-    prefix = ipat_text_to_subnet(amxc_string_get(&ip, 0));
-
-    amxc_string_clean(&ip);
 exit:
     return prefix;
 }
