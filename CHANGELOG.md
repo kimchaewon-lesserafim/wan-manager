@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.6.16 - 2025-01-16(10:38:56 +0000)
+
+### Other
+
+- [IPv6 static] Blackhole route not created
+- adapt synt to prpl-foundation
+
 ## Release v1.6.15 - 2024-10-28(16:37:15 +0000)
 
 ### Other

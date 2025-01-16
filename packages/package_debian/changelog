@@ -1,3 +1,10 @@
+wan-manager (1.6.16) unstable; urgency=medium
+
+  * [IPv6 static] Blackhole route not created
+  * adapt synt to prpl-foundation
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 16 Jan 2025 10:38:56 +0000
+
 wan-manager (1.6.15) unstable; urgency=medium
 
   * - Static wan deletion from datamodel crashes in libnetmodel
