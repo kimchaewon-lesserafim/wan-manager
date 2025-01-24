@@ -347,7 +347,7 @@ amxd_status_t ipv4_addr_toggle(const char* intf_path, amxc_var_t* ip_addr, const
 
     if(enable) {
         rc = component_set_enable(path, ip_get_context(), true);
-        when_failed_trace(rc, exit, ERROR, "Could not %s %s", "enable", path);
+        when_failed_trace(rc, exit, ERROR, "Could not enable %s", path);
     }
 exit:
     free(path);

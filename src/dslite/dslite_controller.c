@@ -112,7 +112,8 @@ static amxd_status_t dslite_enable(UNUSED mode_ctrl_t mode,
 
     rc = component_set_str_param(dhcpv6_path, dhcpv6_get_context(), "Interface", dslite_wan_if);
     when_failed_trace(rc, exit, ERROR, "Failed to set DHCPv6Reference Interface to '%s'", dslite_wan_if);
-    component_set_enable(dhcpv6_path, dhcpv6_get_context(), true);
+    rc = component_set_enable(dhcpv6_path, dhcpv6_get_context(), true);
+    when_failed_trace(rc, exit, ERROR, "Could not enable %s", dhcpv6_path);
 
 exit:
     amxc_var_clean(&wan_if);
@@ -128,7 +129,9 @@ static amxd_status_t dslite_disable(UNUSED mode_ctrl_t mode,
 
     // Disable DHCPv6 Client
     when_str_empty_trace(dhcpv6_path, exit, ERROR, "Failed to get DHCPv6 client instance path");
-    component_set_enable(dhcpv6_path, dhcpv6_get_context(), false);
+    rc = component_set_enable(dhcpv6_path, dhcpv6_get_context(), false);
+    when_failed_trace(rc, exit, ERROR, "Could not disable %s", dhcpv6_path);
+
     rc = component_set_str_param(dhcpv6_path, dhcpv6_get_context(), "Interface", "");
     when_failed_trace(rc, exit, ERROR, "Failed to clear DHCPv6Reference Interface");
 
