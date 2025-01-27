@@ -1,3 +1,9 @@
+wan-manager (1.6.17) unstable; urgency=medium
+
+  * - coverity unchecked return value
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 27 Jan 2025 08:37:35 +0000
+
 wan-manager (1.6.16) unstable; urgency=medium
 
   * [IPv6 static] Blackhole route not created
