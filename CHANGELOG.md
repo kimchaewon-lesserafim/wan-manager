@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.6.18 - 2025-01-29(12:20:24 +0000)
+
+### Other
+
+- - DNSMode can no longer be set after data model changes
+
 ## Release v1.6.17 - 2025-01-27(08:37:35 +0000)
 
 ### Other
