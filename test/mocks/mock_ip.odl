@@ -2,7 +2,7 @@
     object IP {
         object Interface[] {
 
-            string Alias;
+            %unique %key string Alias;
             bool Enable;
             bool IPv6Enable;
             bool IPv4Enable;

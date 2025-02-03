@@ -4,7 +4,7 @@
 
             bool Enable;
             string Status;
-            string Alias;
+            %unique %key string Alias;
             string Name;
             string LowerLayers;
             string Username;

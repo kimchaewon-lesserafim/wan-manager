@@ -108,6 +108,28 @@ int component_set_enable(const char* component, amxb_bus_ctx_t* bus, bool enable
     return rv;
 }
 
+char* component_get_or_create_path_instance(amxb_bus_ctx_t* bus, const char* base_path, const char* search_expr) {
+    amxc_var_t parameter;
+    amxc_string_t query_path;
+    char* ret_str = NULL;
+
+    amxc_var_init(&parameter);
+    amxc_string_init(&query_path, 0);
+    amxc_string_setf(&query_path, "%s%s", base_path, search_expr);
+
+    ret_str = component_get_path_instance(bus, amxc_string_get(&query_path, 0));
+    when_false(str_empty(ret_str), exit);
+
+    // Create instance
+    amxc_var_set_type(&parameter, AMXC_VAR_ID_HTABLE);
+    ret_str = component_add_instance(base_path, &parameter, bus);
+
+exit:
+    amxc_string_clean(&query_path);
+    amxc_var_clean(&parameter);
+    return ret_str;
+}
+
 /**
    @brief
    Retrieves the datamodel path of an instance

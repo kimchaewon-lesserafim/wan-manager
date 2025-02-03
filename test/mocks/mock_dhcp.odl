@@ -2,7 +2,7 @@
     object DHCPv4Client {
         object Client[] {
             bool Enable = false;
-            string Alias;
+            %unique %key string Alias;
             string Interface = "";
         }
     }
@@ -12,7 +12,7 @@
     object DHCPv6Client {
         object Client[] {
             bool Enable = false;
-            string Alias;
+            %unique %key string Alias;
             string Interface = "";
             bool RequestAddresses = true;
             bool RequestPrefixes = false;

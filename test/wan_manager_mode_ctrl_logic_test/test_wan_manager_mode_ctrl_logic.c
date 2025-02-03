@@ -83,6 +83,12 @@
 #include "reset_mock.h"
 #include "wan_manager_utils.h"
 
+static void assert_nr_instances(const char* templ_path, uint32_t expected_nr) {
+    amxd_object_t* templ_obj = amxd_dm_findf(test_get_dm(), templ_path);
+    assert_non_null(templ_obj);
+    assert_int_equal(amxc_llist_size(&templ_obj->instances), expected_nr);
+}
+
 static bool set_ipv4_mode(const char* ip_mode, const char* intf_alias, amxd_status_t expected_status) {
     amxc_var_t args;
     amxc_var_t ret;
@@ -299,6 +305,7 @@ void test_wan_manager_routing_interface_switch(UNUSED void** state) {
 
     amxd_object_get_param(wan_mode, "WANMode", &status);
     wan_mode_str = amxc_var_constcast(cstring_t, &status);
+    assert_nr_instances("PPP.Interface.", 1);
     assert_string_equal("demo_pppmode", wan_mode_str);
 
     routing_inst = amxd_object_findf(routing_dm, "InterfaceSetting.[Interface == 'Device.IP.Interface.2.']");
@@ -353,6 +360,7 @@ void test_wan_manager_default_route(UNUSED void** state) {
     test_handle_events();
     assert_true(set_wan_mode("demo_pppmode", amxd_status_ok));
 
+    assert_nr_instances("PPP.Interface.", 1);
     default_route_inst = amxd_object_findf(routing_dm, "IPv4Forwarding.[Interface == 'Device.IP.Interface.2.']");
     assert_non_null(default_route_inst);
     assert_non_null(amxd_object_findf(routing_dm, "IPv4Forwarding.[Interface == 'Device.IP.Interface.12.']"));
@@ -516,6 +524,7 @@ void test_wan_manager_set_ppp_mode(UNUSED void** state) {
     amxd_object_get_param(wan_manager_dm, "WANMode", &wan_manager_parameters);
     assert_string_equal("demo_pppmode", GET_CHAR(&wan_manager_parameters, NULL));
 
+    assert_nr_instances("PPP.Interface.", 1);
     assert_int_equal(amxd_object_get_params(ppp_inst, &ppp_parameters, amxd_dm_access_protected), 0);
     assert_true(GET_BOOL(&ppp_parameters, "Enable"));
     assert_true(GET_BOOL(&ppp_parameters, "IPCPEnable"));
@@ -535,6 +544,7 @@ void test_wan_manager_set_ppp_mode(UNUSED void** state) {
     amxd_object_get_param(wan_manager_dm, "WANMode", &wan_manager_parameters);
     assert_string_equal("demo_ppp6mode", GET_CHAR(&wan_manager_parameters, NULL));
 
+    assert_nr_instances("PPP.Interface.", 1);
     assert_int_equal(amxd_object_get_params(ppp_inst, &ppp_parameters, amxd_dm_access_protected), 0);
     assert_true(GET_BOOL(&ppp_parameters, "Enable"));
     assert_false(GET_BOOL(&ppp_parameters, "IPCPEnable"));
@@ -561,6 +571,7 @@ void test_wan_manager_set_ppp_mode(UNUSED void** state) {
     amxd_object_get_param(wan_manager_dm, "WANMode", &wan_manager_parameters);
     assert_string_equal("demo_pppmode", GET_CHAR(&wan_manager_parameters, NULL));
 
+    assert_nr_instances("PPP.Interface.", 1);
     assert_int_equal(amxd_object_get_params(ppp_inst, &ppp_parameters, amxd_dm_access_protected), 0);
     assert_true(GET_BOOL(&ppp_parameters, "Enable"));
     assert_true(GET_BOOL(&ppp_parameters, "IPCPEnable"));
@@ -590,6 +601,7 @@ void test_wan_manager_set_ppp_mode(UNUSED void** state) {
     amxd_object_get_param(wan_manager_dm, "WANMode", &wan_manager_parameters);
     assert_string_equal("demo_ppp6mode", GET_CHAR(&wan_manager_parameters, NULL));
 
+    assert_nr_instances("PPP.Interface.", 1);
     assert_int_equal(amxd_object_get_params(ppp_inst, &ppp_parameters, amxd_dm_access_protected), 0);
     assert_true(GET_BOOL(&ppp_parameters, "Enable"));
     assert_false(GET_BOOL(&ppp_parameters, "IPCPEnable"));
@@ -678,6 +690,7 @@ void test_wan_manager_reset_ppp_mode(UNUSED void** state) {
     amxd_object_get_param(wan_manager_dm, "WANMode", &wan_manager_parameters);
     assert_string_equal("demo_pppmode", GET_CHAR(&wan_manager_parameters, NULL));
 
+    assert_nr_instances("PPP.Interface.", 1);
     assert_int_equal(amxd_object_get_params(ppp_inst, &ppp_parameters, amxd_dm_access_protected), 0);
     assert_string_equal("softathome", GET_CHAR(&ppp_parameters, "Username"));
     assert_string_equal("softathome", GET_CHAR(&ppp_parameters, "Password"));
@@ -690,6 +703,7 @@ void test_wan_manager_reset_ppp_mode(UNUSED void** state) {
     test_handle_events();
 
     /* PPP datamodel is not changed yet */
+    assert_nr_instances("PPP.Interface.", 1);
     assert_int_equal(amxd_object_get_params(ppp_inst, &ppp_parameters, amxd_dm_access_protected), 0);
     assert_string_equal("softathome", GET_CHAR(&ppp_parameters, "Username"));
     assert_string_equal("softathome", GET_CHAR(&ppp_parameters, "Password"));
@@ -699,6 +713,7 @@ void test_wan_manager_reset_ppp_mode(UNUSED void** state) {
     amxd_object_get_param(wan_manager_dm, "WANMode", &wan_manager_parameters);
     assert_string_equal("demo_pppmode", GET_CHAR(&wan_manager_parameters, NULL));
 
+    assert_nr_instances("PPP.Interface.", 1);
     assert_int_equal(amxd_object_get_params(ppp_inst, &ppp_parameters, amxd_dm_access_protected), 0);
     assert_string_equal("changed_user", GET_CHAR(&ppp_parameters, "Username"));
     assert_string_equal("changed_pw", GET_CHAR(&ppp_parameters, "Password"));

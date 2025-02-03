@@ -12,8 +12,10 @@
             "wan" : {
                 "Alias" : "wan",
                 "BridgeReference" : "",
-                "DHCPv4Reference" : "Device.DHCPv4.Client.1.",
+                "DHCPv4Reference" : "",
                 "DHCPv6Reference" : "Device.DHCPv6.Client.1.",
+                "PPPv4Reference" : "",
+                "PPPv6Reference" : "",
                 "DefaultRouteReference" : "Device.Routing.Router.1.IPv4Forwarding.1.",
                 "DeferredIPv6Instances" : "Device.IP.Interface.3.,Device.IP.Interface.4.,Device.IP.Interface.5.",
                 "IPv4Addresses" : {

@@ -328,8 +328,8 @@ int nm_query_mode_active(void) {
         amxd_object_get_params(interface, &data, amxd_dm_access_protected);
 
         SAH_TRACEZ_INFO(ME, "Adding queries for '%s'", interface->name);
-        nm_queries->nm_ipv4_up_query = netmodel_openQuery_isUp(GET_CHAR(&data, "IPv4Reference"), "wan-manager", "ipv4-up", netmodel_traverse_this, nm_query_mode_active_cb, interface);
-        nm_queries->nm_ipv6_up_query = netmodel_openQuery_isUp(GET_CHAR(&data, "IPv6Reference"), "wan-manager", "ipv6-up", netmodel_traverse_this, nm_query_mode6_active_cb, interface);
+        nm_queries->nm_ipv4_up_query = netmodel_openQuery_isUp(GET_CHAR(&data, IPV4_REFERENCE_PATH), "wan-manager", "ipv4-up", netmodel_traverse_this, nm_query_mode_active_cb, interface);
+        nm_queries->nm_ipv6_up_query = netmodel_openQuery_isUp(GET_CHAR(&data, IPV6_REFERENCE_PATH), "wan-manager", "ipv6-up", netmodel_traverse_this, nm_query_mode6_active_cb, interface);
         if(interface->priv != NULL) {
             SAH_TRACEZ_ERROR(ME, "Interface already has a query, closing old query");
             intf_isup_queries_t* old_nm_queries = (intf_isup_queries_t*) interface->priv;

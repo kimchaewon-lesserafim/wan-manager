@@ -87,12 +87,13 @@ static amxd_status_t dslite_enable(UNUSED mode_ctrl_t mode,
                                    amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    const char* ipv4_path = GET_CHAR(parameters, "IPv4Reference");
-    const char* dhcpv6_path = GET_CHAR(parameters, "DHCPv6Reference");
+    char* ipv4_path = NULL;
+    char* dhcpv6_path = NULL;
     const char* dslite_wan_if = NULL;
     amxc_var_t wan_if;
 
     amxc_var_init(&wan_if);
+    ipv4_path = get_ip_path(parameters, IPv4);
     when_str_empty_trace(ipv4_path, exit, ERROR, "No IPv4 interface path found");
 
     // Enable DSLite
@@ -104,6 +105,7 @@ static amxd_status_t dslite_enable(UNUSED mode_ctrl_t mode,
     when_failed_trace(rc, exit, ERROR, "Failed to enable PCP");
 
     // Enable DHCPv6 Client
+    dhcpv6_path = get_dhcp_path(parameters, IPv6);
     when_str_empty_trace(dhcpv6_path, exit, ERROR, "Failed to get DHCPv6 client instance path");
 
     component_get_param(&wan_if, DSLITE_IF_PATH, dslite_get_context(), "WANInterface");
@@ -111,11 +113,13 @@ static amxd_status_t dslite_enable(UNUSED mode_ctrl_t mode,
     when_str_empty_trace(dslite_wan_if, exit, ERROR, "Failed to get DSLite WANInterface parameter");
 
     rc = component_set_str_param(dhcpv6_path, dhcpv6_get_context(), "Interface", dslite_wan_if);
-    when_failed_trace(rc, exit, ERROR, "Failed to set DHCPv6Reference Interface to '%s'", dslite_wan_if);
+    when_failed_trace(rc, exit, ERROR, "Failed to set " DHCPV6_REFERENCE_PATH " Interface to '%s'", dslite_wan_if);
     component_set_enable(dhcpv6_path, dhcpv6_get_context(), true);
 
 exit:
     amxc_var_clean(&wan_if);
+    free(dhcpv6_path);
+    free(ipv4_path);
     SAH_TRACEZ_OUT(ME);
     return rc;
 }
@@ -124,13 +128,13 @@ static amxd_status_t dslite_disable(UNUSED mode_ctrl_t mode,
                                     amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    const char* dhcpv6_path = GET_CHAR(parameters, "DHCPv6Reference");
+    char* dhcpv6_path = get_dhcp_path(parameters, IPv6);
 
     // Disable DHCPv6 Client
     when_str_empty_trace(dhcpv6_path, exit, ERROR, "Failed to get DHCPv6 client instance path");
     component_set_enable(dhcpv6_path, dhcpv6_get_context(), false);
     rc = component_set_str_param(dhcpv6_path, dhcpv6_get_context(), "Interface", "");
-    when_failed_trace(rc, exit, ERROR, "Failed to clear DHCPv6Reference Interface");
+    when_failed_trace(rc, exit, ERROR, "Failed to clear " DHCPV6_REFERENCE_PATH " Interface");
 
     // Disable DSLite
     rc = component_set_enable(DSLITE_DEVICE_PATH, dslite_get_context(), false);
@@ -141,6 +145,7 @@ static amxd_status_t dslite_disable(UNUSED mode_ctrl_t mode,
     when_failed_trace(rc, exit, ERROR, "Failed to disable PCP");
 
 exit:
+    free(dhcpv6_path);
     SAH_TRACEZ_OUT(ME);
     return rc;
 }
