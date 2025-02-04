@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.7.0 - 2025-02-04(09:56:32 +0000)
+
+### Other
+
+- - Any number of WAN modes must be supported in parallel
+
 ## Release v1.6.18 - 2025-01-29(12:20:24 +0000)
 
 ### Other

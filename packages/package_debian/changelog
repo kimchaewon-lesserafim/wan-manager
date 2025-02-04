@@ -1,3 +1,9 @@
+wan-manager (1.7.0) unstable; urgency=medium
+
+  * - Any number of WAN modes must be supported in parallel
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 04 Feb 2025 09:56:32 +0000
+
 wan-manager (1.6.18) unstable; urgency=medium
 
   * - DNSMode can no longer be set after data model changes
