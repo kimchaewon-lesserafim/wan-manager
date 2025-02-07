@@ -335,6 +335,8 @@ int nm_query_mode_active(void) {
             amxd_object_t* interface = amxc_container_of(it, amxd_object_t, it);
             amxc_var_t data;
             intf_isup_queries_t* nm_queries = (intf_isup_queries_t*) calloc(1, sizeof(intf_isup_queries_t));
+            const char* ipv4_reference_path = GET_CHAR(&data, IPV4_REFERENCE_PATH);
+            const char* ipv6_reference_path = GET_CHAR(&data, IPV6_REFERENCE_PATH);
 
             amxc_var_init(&data);
             amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
@@ -344,12 +346,13 @@ int nm_query_mode_active(void) {
             amxd_object_get_params(interface, &data, amxd_dm_access_protected);
 
             SAH_TRACEZ_INFO(ME, "Adding queries for '%s'", interface->name);
-            nm_queries->nm_ipv4_up_query = netmodel_openQuery_isUp(GET_CHAR(&data, IPV4_REFERENCE_PATH), "wan-manager", "ipv4-up", netmodel_traverse_this, nm_query_mode_active_cb, interface);
-            nm_queries->nm_ipv6_up_query = netmodel_openQuery_isUp(GET_CHAR(&data, IPV6_REFERENCE_PATH), "wan-manager", "ipv6-up", netmodel_traverse_this, nm_query_mode6_active_cb, interface);
-            if((nm_queries->nm_ipv4_up_query == NULL) || (nm_queries->nm_ipv6_up_query == NULL)) {
+            nm_queries->nm_ipv4_up_query = netmodel_openQuery_isUp(ipv4_reference_path, "wan-manager", "ipv4-up", netmodel_traverse_this, nm_query_mode_active_cb, interface);
+            nm_queries->nm_ipv6_up_query = netmodel_openQuery_isUp(ipv6_reference_path, "wan-manager", "ipv6-up", netmodel_traverse_this, nm_query_mode6_active_cb, interface);
+            if((!str_empty(ipv4_reference_path) && (nm_queries->nm_ipv4_up_query == NULL)) || (!str_empty(ipv6_reference_path) && (nm_queries->nm_ipv6_up_query == NULL))) {
                 SAH_TRACEZ_ERROR(ME, "Could not open IP up queries");
                 intf_isup_queries_clean(&nm_queries);
             }
+
             if(interface->priv != NULL) {
                 SAH_TRACEZ_ERROR(ME, "Interface already has a query, closing old query");
                 intf_isup_queries_t* old_nm_queries = (intf_isup_queries_t*) interface->priv;
