@@ -1,3 +1,9 @@
+wan-manager (1.8.0) unstable; urgency=medium
+
+  * - Introduce PhysicalRef Parameter
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 07 Feb 2025 16:04:44 +0000
+
 wan-manager (1.7.0) unstable; urgency=medium
 
   * - Any number of WAN modes must be supported in parallel
