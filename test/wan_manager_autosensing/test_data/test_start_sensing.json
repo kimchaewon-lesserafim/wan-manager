@@ -78,6 +78,16 @@
             "Status": "Disabled"
         },
         {
+            "Alias" : "demo_cellular",
+            "DNSMode" : "Dynamic",
+            "EnableSensing" : true,
+            "IPv6DNSMode" : "Dynamic",
+            "Origin" : "user",
+            "PhysicalType" : "",
+            "PhysicalReference" : "Device.Cellular.Interface.1.",
+            "Status" : "Disabled"
+        },
+        {
             "Alias" : "demo_SFP",
             "DNSMode" : "Dynamic",
             "EnableSensing" : true,
