@@ -1,3 +1,9 @@
+wan-manager (1.8.1) unstable; urgency=medium
+
+  * - Introduce PhysicalRef Parameter
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 11 Feb 2025 09:21:25 +0000
+
 wan-manager (1.8.0) unstable; urgency=medium
 
   * - Introduce PhysicalRef Parameter
