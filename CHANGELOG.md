@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.8.2 - 2025-02-12(08:25:33 +0000)
+
+### Other
+
+- Cannot set parameters in Device.X_PRPL-COM_WANManager. over CWMP
+
 ## Release v1.8.1 - 2025-02-11(09:21:25 +0000)
 
 ### Other

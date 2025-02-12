@@ -1,3 +1,9 @@
+wan-manager (1.8.2) unstable; urgency=medium
+
+  * Cannot set parameters in Device.X_PRPL-COM_WANManager. over CWMP
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 12 Feb 2025 08:25:33 +0000
+
 wan-manager (1.8.1) unstable; urgency=medium
 
   * - Introduce PhysicalRef Parameter
