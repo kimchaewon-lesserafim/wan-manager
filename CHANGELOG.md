@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.9.0 - 2025-02-13(10:35:05 +0000)
+
+### Other
+
+- - WanManager needs to support cellular physical type
+
 ## Release v1.8.2 - 2025-02-12(08:25:33 +0000)
 
 ### Other
