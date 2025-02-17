@@ -1,3 +1,8 @@
+wan-manager (1.9.1) unstable; urgency=medium
+
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 17 Feb 2025 11:13:14 +0000
+
 wan-manager (1.9.0) unstable; urgency=medium
 
   * - WanManager needs to support cellular physical type
