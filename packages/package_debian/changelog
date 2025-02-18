@@ -1,3 +1,9 @@
+wan-manager (1.10.0) unstable; urgency=medium
+
+  * - [logical] Add default logical interface for failover
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 18 Feb 2025 09:20:04 +0000
+
 wan-manager (1.9.1) unstable; urgency=medium
 
 
