@@ -1,3 +1,4 @@
+#include "global_variables.odl";
 %config {
-    %global "proxy-object.'Device.X_PRPL-COM_WANManager.'" = "WANManager.";
+    %global "proxy-object.'Device.${global_vendor_prefix_}WANManager.'" = "WANManager.";
 }

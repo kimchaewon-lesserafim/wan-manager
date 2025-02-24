@@ -1,6 +1,6 @@
 #include "mod_sahtrace.odl";
 #include "mod_apparmor.odl";
-#include "global_amxb_timeouts.odl";
+#include "global_variables.odl";
 
 %config {
     name = "wan-manager";
