@@ -1,3 +1,10 @@
+wan-manager (1.10.1) unstable; urgency=medium
+
+  * set ethernet upstream index
+  * - [WAN][GUI] Failure to change the WAN to a static IP address.
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 24 Feb 2025 07:45:52 +0000
+
 wan-manager (1.10.0) unstable; urgency=medium
 
   * - [logical] Add default logical interface for failover
