@@ -67,6 +67,8 @@ int network_selector_start(void) {
     const char* current_operation_mode = NULL;
     amxc_var_t* params = NULL;
     amxc_var_t* modes = NULL;
+    amxd_object_t* wanm_obj = NULL;
+    amxd_object_t* wan_obj = NULL;
 
     amxd_trans_t trans;
     amxd_trans_init(&trans);
@@ -79,9 +81,9 @@ int network_selector_start(void) {
 
     // Reading the WAN Manager Data Model and verifying it exists.
     // Get the WAN manager object
-    amxd_object_t* wanm_obj = get_wan_manager_obj();
+    wanm_obj = get_wan_manager_obj();
     when_null_trace(wanm_obj, exit, ERROR, "Could not find wan manager object");
-    amxd_object_t* wan_obj = amxd_object_findf(wanm_obj, "WAN.");
+    wan_obj = amxd_object_findf(wanm_obj, "WAN.");
     when_null_trace(wan_obj, exit, ERROR, "Could not find wan mode object");
 
     current_operation_mode = object_const_string(get_wan_manager_obj(), "OperationMode");
@@ -104,7 +106,12 @@ int network_selector_start(void) {
         }
         amxd_object_get_params(wan_instance, params, amxd_dm_access_protected);
     }
-    // Execute the network selector function
+    /* Call to mod-network-selector module to get information of the changed wanmode
+     * Shared object to be executed is mod-network-selector and function is
+     * "detect_network" in the module "mod-network-selector" with args
+     * and return value of the executed function.
+     * rv is 0, if Shared object executed successfully else an error code.
+     */
     status = amxm_execute_function("mod-network-selector",
                                    "mod-network-ctrl",
                                    "detect-network",
@@ -161,6 +168,10 @@ static int network_selector_set_wan_mode(UNUSED const char* function_name,
                                          UNUSED amxc_var_t* ret) {
     SAH_TRACEZ_IN(ME);
     int rv = INVALID_VALUE;
+
+    amxd_trans_t trans;
+    amxd_trans_init(&trans);
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     when_null_trace(args, exit, ERROR, "Failed to get 'args' parameter");
 
     amxd_object_t* wanmanager_obj = amxd_dm_findf(wan_get_dm(), "WANManager.");
@@ -170,35 +181,12 @@ static int network_selector_set_wan_mode(UNUSED const char* function_name,
     const char* physical_type = GET_CHAR(args, "PhysicalType");
     const char* current_wan_mode_str = get_current_wan_mode_str();
 
-    amxd_trans_t trans;
-    amxd_trans_init(&trans);
-    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
-
-    if((next_wan_mode_str) == NULL) {
-        SAH_TRACEZ_ERROR(ME, "Invalid mode provided");
-        goto exit;
-    }
-
-    if(physical_type == NULL) {
-        SAH_TRACEZ_ERROR(ME, "PhysicalType[NULL] not found");
-        goto exit;
-    }
+    when_null_trace(next_wan_mode_str, exit, ERROR, "Invalid mode provided");
+    when_null_trace(physical_type, exit, ERROR, "PhysicalType[NULL] not found");
 
     SAH_TRACEZ_INFO(ME, "Setting mode '%s' based on network selection", next_wan_mode_str);
     rv = wan_mode_set(next_wan_mode_str, current_wan_mode_str);
     when_failed_trace(rv, exit, ERROR, "Failed to set wan mode '%s'", next_wan_mode_str);
-
-    /*
-     * If the physical type is ETHERNET then set ApplyAtNextBoot param to True.
-     * Autosensing will do done after next reboot
-     */
-    if((strncmp(physical_type, "Ethernet", MAX_LENGTH) == 0)) {
-        SAH_TRACEZ_INFO(ME, "Setting ApplyAtNextBoot as true for PhysicalType : %s", physical_type);
-        amxd_trans_select_object(&trans, wanmanager_obj);
-        amxd_trans_set_value(bool, &trans, "ApplyAtNextBoot", true);
-        rv = amxd_trans_apply(&trans, wan_get_dm());
-        when_failed_trace(rv, exit, ERROR, "Failed to Enable 'ApplyAtNextBoot'");
-    }
 
 exit:
     amxd_trans_clean(&trans);

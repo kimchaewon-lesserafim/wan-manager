@@ -156,10 +156,38 @@ exit:
 
 int autosensing_init(void) {
     SAH_TRACEZ_IN(ME);
-    register_core_functions();
+    int rv = -1;
+    amxc_var_t lcontrollers;
+    amxc_string_t mod_path;
+    amxm_shared_object_t* so = NULL;
+    amxd_object_t* wanm_obj = get_wan_manager_obj();
+    amxo_parser_t* parser = wan_get_parser();
+    const amxc_var_t* controllers = amxd_object_get_param_value(wanm_obj, "SupportedControllers");
+    const char* const mod_dir = GET_CHAR(&parser->config, "external-mod-dir");
 
+    amxc_var_init(&lcontrollers);
+    amxc_string_init(&mod_path, 0);
+
+    when_null_trace(wanm_obj, exit, ERROR, "Failed to get the WANManager object");
+    when_null_trace(controllers, exit, ERROR, "Failed to get the supported controllers");
+
+    amxc_var_convert(&lcontrollers, controllers, AMXC_VAR_ID_LIST);
+    amxc_var_for_each(controller, &lcontrollers) {
+        const char* name = GET_CHAR(controller, NULL);
+        amxc_string_setf(&mod_path, "%s/%s.so", mod_dir, name);
+        rv = amxm_so_open(&so, name, amxc_string_get(&mod_path, 0));
+        SAH_TRACEZ_INFO(ME, "Loading controller '%s' %s", name, rv ? "failed" : "successful");
+        when_failed(rv, exit);
+    }
+
+    register_core_functions();
+    rv = 0;
+
+exit:
+    amxc_string_clean(&mod_path);
+    amxc_var_clean(&lcontrollers);
     SAH_TRACEZ_OUT(ME);
-    return 0;
+    return rv;
 }
 
 /**

@@ -177,8 +177,8 @@ void wan_mode_init(void) {
     amxd_object_t* wanm_obj = get_wan_manager_obj();
     when_null_trace(wanm_obj, exit, ERROR, "Failed to get the WANManager object");
     amxo_parser_t* parser = wan_get_parser();
-    const amxc_var_t* controllers = amxd_object_get_param_value(wanm_obj, "SupportedControllers");
-    when_null_trace(controllers, exit, ERROR, "Failed to get the supported controllers");
+    const amxc_var_t* controllers = amxd_object_get_param_value(wanm_obj, "ExtensionModules");
+    when_null_trace(controllers, exit, ERROR, "Failed to get the ExtensionModules");
     const char* const mod_dir = GET_CHAR(&parser->config, "external-mod-dir");
     when_str_empty_trace(mod_dir, exit, ERROR, "'external-mod-dir' is NULL or empty");
 
@@ -197,7 +197,6 @@ exit:
     amxc_string_clean(&mod_path);
     amxc_var_clean(&lcontrollers);
     SAH_TRACEZ_OUT(ME);
-    return;
 }
 
 amxd_object_t* get_wan_manager_obj(void) {

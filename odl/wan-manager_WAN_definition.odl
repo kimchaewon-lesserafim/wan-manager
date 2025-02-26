@@ -125,7 +125,7 @@
              *   AE
              *   10G-T
              */
-            %persistent %protected %read-only string SupportedSFP_Types {
+            %persistent %protected %read-only string SupportedSFPTypes {
                 default "";
             }
         }
