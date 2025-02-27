@@ -3,5 +3,7 @@
     "EnableSensing" : true,
     "Origin" : "user",
     "PhysicalType" : "Ethernet",
-    "Status" : "Disabled"
+    "Status" : "Disabled",
+    "SFPType" : "",
+    "SupportedSFPType" : ""
 }

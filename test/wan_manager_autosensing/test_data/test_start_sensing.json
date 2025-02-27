@@ -1,10 +1,11 @@
 {
     "ApplyAtNextBoot" : false,
     "Controller" : "mod-autosensing",
+    "ExtensionModules" : "mod-network-selector",
     "OperationMode" : "Manual",
     "SensingPolicy" : "AtBoot",
     "SensingTimeout" : 8,
-    "SupportedControllers" : "mod-autosensing,mod-network-selector,mod-wanmgr-sfp",
+    "SupportedControllers" : "mod-autosensing",
     "WANMode" : "test_mode",
     "modes" : [
         {
@@ -16,7 +17,7 @@
             "PhysicalType" : "Ethernet",
             "Status" : "Disabled",
             "SFPType" : "",
-            "SupportedSFP_Types" : ""
+            "SupportedSFPTypes" : ""
         },
         {
             "Alias" : "demo_vlanmode",
@@ -27,7 +28,7 @@
             "PhysicalType" : "Ethernet",
             "Status" : "Disabled",
             "SFPType" : "",
-            "SupportedSFP_Types" : ""
+            "SupportedSFPTypes" : ""
         },
         {
             "Alias" : "test_mode",
@@ -38,7 +39,7 @@
             "PhysicalType" : "Ethernet",
             "Status" : "Enabled",
             "SFPType" : "",
-            "SupportedSFP_Types" : ""
+            "SupportedSFPTypes" : ""
         },
         {
             "Alias" : "demo_pppmode",
@@ -49,7 +50,7 @@
             "PhysicalType" : "Ethernet",
             "Status" : "Disabled",
             "SFPType" : "",
-            "SupportedSFP_Types" : ""
+            "SupportedSFPTypes" : ""
         },
         {
             "Alias" : "demo_ppp6mode",
@@ -60,7 +61,7 @@
             "PhysicalType" : "Ethernet",
             "Status" : "Disabled",
             "SFPType" : "",
-            "SupportedSFP_Types" : ""
+            "SupportedSFPTypes" : ""
         },
         {
             "Alias" : "demo_dslite",
@@ -71,7 +72,7 @@
             "PhysicalType" : "Ethernet",
             "Status" : "Disabled",
             "SFPType" : "",
-            "SupportedSFP_Types" : ""
+            "SupportedSFPTypes" : ""
         },
         {
             "Alias" : "demo_link",
@@ -80,9 +81,9 @@
             "IPv6DNSMode" : "Dynamic",
             "Origin" : "user",
             "PhysicalType": "Ethernet",
-            "Status": "Disabled",
+            "Status" : "Disabled",
             "SFPType" : "",
-            "SupportedSFP_Types" : ""
+            "SupportedSFPTypes" : ""
         },
         {
             "Alias" : "demo_SFP",
@@ -93,7 +94,7 @@
             "PhysicalType" : "SFP",
             "Status" : "Disabled",
             "SFPType" : "",
-            "SupportedSFP_Types" : ""
+            "SupportedSFPTypes" : ""
         },
         {
             "Alias" : "demo_test",
@@ -104,7 +105,7 @@
             "PhysicalType" : "Ethernet",
             "Status" : "Disabled",
             "SFPType" : "",
-            "SupportedSFP_Types" : ""
+            "SupportedSFPTypes" : ""
         }
     ],
     "sense_current_mode" : true
