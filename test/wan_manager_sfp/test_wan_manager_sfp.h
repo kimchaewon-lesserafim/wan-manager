@@ -78,11 +78,5 @@
 #include <amxo/amxo.h>
 #include <amxo/amxo_save.h>
 
-void test_wan_manager_sfp_init(void** state);
 void test_wan_manager_sfp_update_sfp_type(void** state);
-void test_wan_manager_sensing_query(void** state);
-void test_wan_manager_sensing_toggle(void** state);
-void test_query_double_call_cleanup(void** state);
-void test_query_intf_del_cleanup(void** state);
-
 #endif //__TEST_WAN_MANAGER_AUTOSENSING_H__

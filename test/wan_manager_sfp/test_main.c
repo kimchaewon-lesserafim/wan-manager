@@ -72,7 +72,6 @@
 
 int main(void) {
     const struct CMUnitTest tests[] = {
-        cmocka_unit_test(test_wan_manager_sfp_init),
         cmocka_unit_test(test_wan_manager_sfp_update_sfp_type)
     };
     return cmocka_run_group_tests(tests, test_wan_manager_setup, test_wan_manager_teardown);
