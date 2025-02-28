@@ -59,9 +59,6 @@
 #include "sfp/sfp.h"
 
 #define ME "wanmgr_sfp"
-#define MOD_WAN_SYS_NAME "mod-wanmgr-system"
-#define MOD_WAN_SYS_CTRL "mod-wmmsys-ctrl"
-#define MOD_WAN_SYS_FUNC "request-system-update"
 
 /**
  * @brief update_sfp_type
@@ -82,7 +79,6 @@ static int update_sfp_type(UNUSED const char* function_name,
     const char* supported_sfp = NULL;
     const char* wanIntf = NULL;
     const char* value = "";
-    int vlanid = 0;
     amxd_object_t* wanm_obj = NULL;
     amxd_object_t* winstance = NULL;
     amxd_object_t* intf_instance = NULL;
@@ -91,12 +87,10 @@ static int update_sfp_type(UNUSED const char* function_name,
     amxc_var_t data;
     amxc_var_t retval;
     amxd_trans_t trans;
-    amxd_trans_t trans_apply;
 
     amxc_var_init(&data);
     amxc_var_init(&retval);
     amxd_trans_init(&trans);
-    amxd_trans_init(&trans_apply);
 
     amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
@@ -107,48 +101,6 @@ static int update_sfp_type(UNUSED const char* function_name,
     sfpIntf = GET_CHAR(args, "ifname");
     when_null_trace(sfpType, exit, ERROR, "SFPCategory returned as NULL");
     when_null_trace(sfpIntf, exit, ERROR, "Interface name returned as NULL");
-
-    /* Once the SFP is detected L1 config needs to be updated
-     * followed by a reboot. After reboot wan mode should be
-     * set.
-     */
-    if(strstr(sfpType, "SFP_UNKNOWN") == NULL) {
-
-        // Case when SFP is inserted or found
-        SAH_TRACEZ_ERROR(ME, "SFP Detected : [%s]\nChecking if L1 config is needed.", sfpType);
-
-        if(strstr(sfpType, "SFP_AE") != NULL) {
-            vlanid = 2;
-        }
-
-        amxc_var_add_key(uint32_t, &data, "vlanid", vlanid);
-        amxc_var_add_key(cstring_t, &data, "new_wan_mode_sfp", sfpType);
-
-        SAH_TRACEZ_INFO(ME, "vlanid [%d] and sfp type [%s] to mod-wanmgr-system",
-                        vlanid,
-                        sfpType);
-
-        // Executing the mod-wanmanger-system request system function to do the
-        // L1 configuration for the new SFPType
-        rc = amxm_execute_function(MOD_WAN_SYS_NAME,
-                                   MOD_WAN_SYS_CTRL,
-                                   MOD_WAN_SYS_FUNC,
-                                   &data,
-                                   &retval);
-        if(rc == -1) {
-            SAH_TRACEZ_ERROR(ME, "Request system update failed, rc = %d", rc);
-            goto exit;
-
-        } else if(rc == 1) {
-            SAH_TRACEZ_ERROR(ME, "System configured with L1 setting needed for SFP.\nGoing to reboot...");
-            rc = 0;
-            goto exit;
-        }
-
-    } else {
-        SAH_TRACEZ_ERROR(ME, "SFP not Detected.\nEnabling autosensing on next reboot.");
-    }
-
     // Reading WANManager DataModel and get the WANManager object
     wanm_obj = get_wan_manager_obj();
     when_null_trace(wanm_obj, exit, ERROR, "Could not find wan manager object");
@@ -185,7 +137,7 @@ static int update_sfp_type(UNUSED const char* function_name,
                  */
                 if(strncmp(wanIntf, sfpIntf, INTF_LENGTH) == 0) {
                     if(strnlen(wanm_sfpType, sizeof(wanm_sfpType)) && strstr(sfpType, wanm_sfpType)) {
-                        SAH_TRACEZ_INFO(ME, "SFPType is already updated, returning from %s", __func__);
+                        SAH_TRACEZ_INFO(ME, "SFPType is already updated, returning");
                         rc = amxd_status_ok;
                         goto exit;
                     }
@@ -211,41 +163,9 @@ static int update_sfp_type(UNUSED const char* function_name,
 exit:
     amxc_var_clean(&data);
     amxc_var_clean(&retval);
-    amxd_trans_clean(&trans_apply);
     amxd_trans_clean(&trans);
     SAH_TRACEZ_OUT(ME);
     return rc;
-}
-
-/**
- * @brief read_sfp_category
- *
- * @detail Executes a function in mod-wanmgr-sfp and returns result in ret param.
- *
- * @param[out] ret a pointer to return the SFPCategory.
- *
- * @return 0 on success, -1 on failure.
- */
-int read_sfp_category(amxc_var_t* ret) {
-    SAH_TRACEZ_IN(ME);
-    int rv = amxd_status_unknown_error;
-    amxc_var_t data;
-    amxc_var_init(&data);
-
-    when_null_trace(ret, exit, ERROR, "argument ret is NULL");
-
-    // Call to mod-wanmgr-sfp module to read SFPCategory.
-    rv = amxm_execute_function("mod-wanmgr-sfp",
-                               MOD_WANMGR_SFP,
-                               MOD_WANMGR_SFP_READ_FUNC,
-                               &data,
-                               ret);
-    when_failed_trace(rv, exit, ERROR, "Failed to execute read-sfpcategory function, '%d'", rv);
-
-exit:
-    amxc_var_clean(&data);
-    SAH_TRACEZ_OUT(ME);
-    return rv;
 }
 
 /**
@@ -272,6 +192,40 @@ exit:
 }
 
 /**
+ * @brief get_sfp_type
+ *
+ * @detail Executes a function in mod-wanmgr-sfp to get SFP details from tr181-sfpmgr.
+ *
+ * @return 0 on success, -1 on failure.
+ */
+static int get_sfp_type(void) {
+    int rv = amxd_status_unknown_error;
+    amxc_var_t data;
+    amxc_var_t ret;
+    amxc_var_init(&data);
+    amxc_var_init(&ret);
+
+    /* Call to mod-wanmgr-sfp module to get the SFP information
+     * Shared object to be executed is mod-wanmgr-sfp and function is
+     * "get-sfp-type" in the module "mod-wanmgr-sfp" with unused args
+     * and return value of the executed function.
+     * rv is 0, if Shared object executed successfully else an error code.
+     */
+    rv = amxm_execute_function("mod-wanmgr-sfp",
+                               MOD_WANMGR_SFP,
+                               MOD_WANMGR_SFP_GET_FUNC,
+                               &data,
+                               &ret);
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to execute get-sfp-type function '%d'", rv);
+    }
+
+    amxc_var_clean(&data);
+    amxc_var_clean(&ret);
+    return rv;
+}
+
+/**
  * @brief check_sfp_type
  *
  * @detail Executes callback in mod-wanmgr-sfp
@@ -279,16 +233,24 @@ exit:
  *
  * @return 0 on success
  */
-int check_sfp_type(void) {
+static int check_sfp_type(void) {
     int rv = amxd_status_unknown_error;
     amxc_var_t data;
     amxc_var_init(&data);
     amxc_var_t ret;
     amxc_var_init(&ret);
 
-    UNUSED amxm_shared_object_t* so = amxm_get_so("mod-wanmgr-sfp");
+    rv = get_sfp_type();
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to execute get-sfp-type function '%d'", rv);
+     }
 
-    // Call to mod-wanmgr-sfp module to get information of the changed SFP type
+    /* Call to mod-wanmgr-sfp module to get information of the changed SFP type
+     * Shared object to be executed is mod-wanmgr-sfp and function is
+     * "sfp-category-change" in the module "mod-wanmgr-sfp" with unused args
+     * and return value of the executed function.
+     * rv is 0, if Shared object executed successfully else an error code.
+     */
     rv = amxm_execute_function("mod-wanmgr-sfp",
                                MOD_WANMGR_SFP,
                                MOD_WANMGR_SFP_CHECK_FUNC,

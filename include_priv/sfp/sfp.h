@@ -43,16 +43,13 @@ extern "C" {
 #include <amxp/amxp.h>
 #include <amxd/amxd_types.h>
 
-#define MOD_DM_MNGR               "dm-mngr"
 #define MOD_WANMGR_SFP            "mod-wanmgr-sfp"
-#define MOD_WANMGR_SFP_READ_FUNC  "read-sfp-category"
+#define MOD_WANMGR_SFP_GET_FUNC   "get-sfp-type"
 #define MOD_WANMGR_SFP_CHECK_FUNC "sfp-category-change"
 #define MOD_WANMGR_UPDATE_FUNC    "update-sfp-type"
 #define INTF_LENGTH               16
 
 int mod_wanmgr_sfp_init(void);
-int read_sfp_category(amxc_var_t* ret);
-int check_sfp_type(void);
 
 #ifdef __cplusplus
 }
