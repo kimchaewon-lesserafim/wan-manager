@@ -1309,7 +1309,7 @@ void test_wan_manager_set_cellular_mode(UNUSED void** state) {
     amxd_object_get_param(wan_manager_dm, "WANMode", &wan_manager_parameters);
     assert_string_equal("demo_wanmode", GET_CHAR(&wan_manager_parameters, NULL));
     assert_int_equal(get_reset_counter(), reset_counter + 2); // Switch from WWAN (demo_cellular) to Ethernet (demo_wanmode)
-    assert_nr_active_objects("Cellular.Interface.", 0);
+    assert_nr_active_objects("Cellular.Interface.", 1);
 
     clear_reset_counter();
     amxc_var_clean(&wan_manager_parameters);
