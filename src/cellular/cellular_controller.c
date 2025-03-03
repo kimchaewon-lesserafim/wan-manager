@@ -102,10 +102,6 @@ static amxd_status_t cellular_disable(UNUSED mode_ctrl_t mode,
     cellular_path = object_const_string(wan_mode, "PhysicalReference");
     when_str_empty_trace(cellular_path, exit, ERROR, "Failed to get Cellular interface path");
 
-    // Disable Cellular Interface
-    rc = component_set_enable(cellular_path, cellular_get_context(), false);
-    when_failed_trace(rc, exit, ERROR, "Failed to disable Cellular interface");
-
 exit:
     SAH_TRACEZ_OUT(ME);
     return rc;
