@@ -372,7 +372,11 @@ amxd_status_t wan_mode_set(const char* wan_mode_to_set, const char* active_wan_m
     when_failed_trace(rc, exit, WARNING, "Failed to enable '%s' as WANMode", wan_mode_to_set);
 
     if(wan_mode_different_physical_type(active_wan_mode_obj, new_wan_mode_obj)) {
-        // Vendor specific function can be added in future.
+        /* Calls "request-system-update" from the "mod-wanmgr-system" module to
+         * update the system configuration for the active WAN mode.
+         * Returns 0 if the system configuration is successful.
+         * Returns -1 if there is a failure.
+         */
         rc = amxm_execute_function(MOD_WAN_SYS_NAME,
                                    MOD_WAN_SYS_CTRL,
                                    MOD_WAN_SYS_FUNC,
@@ -386,8 +390,8 @@ amxd_status_t wan_mode_set(const char* wan_mode_to_set, const char* active_wan_m
 exit:
     if(rc != amxd_status_ok) {
         wan_mode_set_status(new_wan_mode_obj, WAN_Mode_Error);
-	}
-	amxc_var_clean(&data);
+    }
+    amxc_var_clean(&data);
     amxc_var_clean(&ret);
     SAH_TRACEZ_OUT(ME);
     return rc;

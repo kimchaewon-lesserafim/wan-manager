@@ -76,7 +76,10 @@ extern "C"
 #include <amxd/amxd_object.h>
 
 #include "ctrl/mode_ctrl.h"
-#define  CONTROLLER_NUM 2
+#define  CONTROLLER_NUM 3
+#define MOD_WAN_SYS_NAME "mod-wanmgr-system"
+#define MOD_WAN_SYS_CTRL "mod-wmmsys-ctrl"
+#define MOD_WAN_SYS_FUNC "request-system-update"
 
 void wan_mode_init(void);
 amxd_object_t* get_wan_manager_obj(void);
