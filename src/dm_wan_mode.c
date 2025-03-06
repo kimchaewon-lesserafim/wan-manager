@@ -90,7 +90,7 @@
 #include "network-selector/network_selector.h"
 
 #define ME "wan-man"
-extern amxm_shared_object_t* module_so[CONTROLLER_NUM];
+amxm_shared_object_t* module_so[CONTROLLER_NUM];
 
 typedef enum {
     WAN_Mode_Enabled = 0,
