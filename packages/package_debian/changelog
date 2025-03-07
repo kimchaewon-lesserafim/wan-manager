@@ -1,3 +1,10 @@
+wan-manager (1.12.0) unstable; urgency=medium
+
+  * Replace X_PRPL-COM by X_PRPLWARE-COM
+  * - Replace X_PRPL-COM by X_PRPLWARE-COM
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 07 Mar 2025 17:36:48 +0000
+
 wan-manager (1.11.0) unstable; urgency=medium
 
   * - Add the concept of Priority in the Autosensing
