@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.13.0 - 2025-03-10(11:00:58 +0000)
+
+### Other
+
+- - Identify WAN mode mismatch during boot up of gateway
+
 ## Release v1.12.0 - 2025-03-07(17:36:48 +0000)
 
 ### Other
