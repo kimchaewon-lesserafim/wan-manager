@@ -1,3 +1,9 @@
+wan-manager (1.14.0) unstable; urgency=medium
+
+  * - Interface auto-sensing based on the UP interfaces
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 13 Mar 2025 11:49:31 +0000
+
 wan-manager (1.13.0) unstable; urgency=medium
 
   * - Identify WAN mode mismatch during boot up of gateway

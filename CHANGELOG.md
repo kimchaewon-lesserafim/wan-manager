@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.14.0 - 2025-03-13(11:49:29 +0000)
+
+### Other
+
+- - Interface auto-sensing based on the UP interfaces
+
 ## Release v1.13.0 - 2025-03-10(11:00:58 +0000)
 
 ### Other
