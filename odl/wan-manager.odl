@@ -30,6 +30,8 @@
         "netmod-ctrl" = "${default_trace_zone_level}",
         "dslite-ctrl" = "${default_trace_zone_level}",
         "static-ctrl" = "${default_trace_zone_level}",
+        "hooks" = "${default_trace_zone_level}",
+        "mod-wanm-hooks" = "${default_trace_zone_level}",
         "mod-autosensing" = "${default_trace_zone_level}"
     };
 

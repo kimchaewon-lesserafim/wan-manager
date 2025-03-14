@@ -60,6 +60,7 @@
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
 
+#include "hooks/hooks.h"
 #include "ctrl/mode_ctrl.h"
 #include "component.h"
 #include "wan_manager_utils.h"
@@ -299,12 +300,15 @@ amxd_status_t ipv4_layer(mode_ctrl_t mode,
                          bool enable) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
+    execute_callbacks_for(PRE_IPv4_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
 
     if(enable) {
         rc = ipv4_set_config(mode, parameters);
     } else {
         rc = ipv4_clear_config(mode, parameters);
     }
+
+    execute_callbacks_for(POST_IPv4_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
     SAH_TRACEZ_OUT(ME);
     return rc;
 }
@@ -321,12 +325,15 @@ amxd_status_t ipv6_layer(UNUSED mode_ctrl_t mode,
                          bool enable) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
+    execute_callbacks_for(PRE_IPv6_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
 
     if(enable) {
         rc = ipv6_set_config(mode, parameters);
     } else {
         rc = ipv6_clear_config(mode, parameters);
     }
+
+    execute_callbacks_for(POST_IPv6_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
     SAH_TRACEZ_OUT(ME);
     return rc;
 }
@@ -378,6 +385,8 @@ amxd_status_t logical_layer(mode_ctrl_t mode,
     const char* prefixed_intf_path = get_ip_path(parameters, ip_version, true);
     char* logical_path = NULL;
 
+    execute_callbacks_for(PRE_LOGICAL_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
+
     when_false(ipversion_valid(ip_version), exit);
 
     // Set the default route origin and enable parameters
@@ -400,6 +409,7 @@ amxd_status_t logical_layer(mode_ctrl_t mode,
     when_failed_trace(rc, exit, ERROR, "Failed to %s IPv%dReference to '%s'", enable ? "add" : "remove", ip_version, logical_path);
 
 exit:
+    execute_callbacks_for(POST_LOGICAL_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
     free(logical_path);
     SAH_TRACEZ_OUT(ME);
     return rc;

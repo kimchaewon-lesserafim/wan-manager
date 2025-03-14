@@ -71,6 +71,7 @@
 #include <amxp/amxp.h>
 #include <amxc/amxc_macros.h>
 
+#include "hooks/hooks.h"
 #include "ctrl/mode_ctrl.h"
 #include "dhcpc/dhcpc.h"
 #include "ppp/ppp.h"
@@ -275,6 +276,9 @@ amxd_status_t ppp_lower_layer(mode_ctrl_t mode,
                               amxc_var_t* const parameters,
                               bool enable) {
     amxd_status_t rc = amxd_status_unknown_error;
+    const ipversion_t ip_version = get_ipversion(mode & MASK_PPP_IPvX);
+
+    execute_callbacks_for(ip_version == IPv4 ? PRE_PPPv4_HOOK : PRE_PPPv6_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
 
     if(enable) {
         rc = ppp_enable_lower(mode, parameters);
@@ -282,6 +286,7 @@ amxd_status_t ppp_lower_layer(mode_ctrl_t mode,
         rc = ppp_disable_lower(mode, parameters);
     }
 
+    execute_callbacks_for(ip_version == IPv4 ? POST_PPPv4_HOOK : POST_PPPv6_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
     return rc;
 }
 

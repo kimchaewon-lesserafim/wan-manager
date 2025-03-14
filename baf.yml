@@ -85,6 +85,9 @@ artifacts:
     destination: "/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so"
     permissions: "0755"
     version: False
+  - source: "include/*.h"
+    destination: "$(INCLUDEDIR)/"
+    permissions: "0644"
   - source: "$(BINDIR)/amxrt"
     destination: "$(BINDIR)/$(COMPONENT)"
     symbolic: "True"
