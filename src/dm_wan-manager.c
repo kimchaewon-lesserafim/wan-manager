@@ -112,6 +112,34 @@ amxo_parser_t* PRIVATE wan_get_parser(void) {
     return app.parser;
 }
 
+static int register_function(amxm_module_t* mod, const char* name, amxm_callback_t cb) {
+    int rv = amxm_module_add_function(mod, name, cb);
+    when_failed_trace(rv, exit, ERROR, "Failed to register function %s", name);
+
+exit:
+    return rv;
+}
+
+static int register_core_functions(void) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+    amxm_shared_object_t* so = amxm_get_so("self");
+    amxm_module_t* mod = NULL;
+
+    when_null(so, exit);
+    when_failed(amxm_module_register(&mod, so, MOD_DM_MNGR), exit);
+
+    // Autosensing
+    when_failed(register_function(mod, "set-mode", autosensing_set_wan_mode), exit);
+    when_failed(register_function(mod, "isup-sensing-stop", autosensing_is_up_query_stop), exit);
+
+    rv = 0;
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+
 int _wan_manager_main(int reason,
                       amxd_dm_t* dm,
                       amxo_parser_t* parser) {
@@ -122,6 +150,7 @@ int _wan_manager_main(int reason,
         app.parser = parser;
         netmodel_initialize();
         wan_mode_init();
+        register_core_functions();
         autosensing_init();
         mod_network_selector_init();
         mod_wanmgr_sfp_init();
