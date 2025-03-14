@@ -75,6 +75,7 @@
 #include <amxc/amxc_macros.h>
 #include <amxb/amxb.h>
 
+#include "hooks/hooks.h"
 #include "ethernet/ethernet.h"
 #include "wan_manager_utils.h"
 #include "component.h"
@@ -120,20 +121,29 @@ exit:
     return path;
 }
 
-amxd_status_t ethernet_vlan_set_enable(const amxc_var_t* const parameters, const char* lower_layer, uint32_t vlan_id, int32_t vlan_prio, bool enable, const char* wan_mode_alias) {
-    SAH_TRACEZ_IN(ME);
-    amxd_status_t rc = amxd_status_unknown_error;
-    amxc_string_t str_search;
-    amxc_var_t set_params;
+char* get_vlan_path(uint32_t vlan_id, const char* lower_layer) {
     char* vlan_path = NULL;
-
-    amxc_var_init(&set_params);
+    amxc_string_t str_search;
     amxc_string_init(&str_search, 0);
-    when_str_empty_trace(lower_layer, exit, ERROR, "Missing or empty LowerLayer");
-
     amxc_string_setf(&str_search, DEVICE_PATH "Ethernet.VLANTermination." \
                      "[VLANID==%d && LowerLayers=='%s']", vlan_id, lower_layer);
     vlan_path = component_get_path_instance(ethernet_get_context(), amxc_string_get(&str_search, 0));
+
+    amxc_string_clean(&str_search);
+    return vlan_path;
+}
+
+amxd_status_t ethernet_vlan_set_enable(const amxc_var_t* const parameters, const char* lower_layer, uint32_t vlan_id, int32_t vlan_prio, bool enable, const char* wan_mode_alias) {
+    SAH_TRACEZ_IN(ME);
+    amxd_status_t rc = amxd_status_unknown_error;
+    amxc_var_t set_params;
+    char* vlan_path = NULL;
+    execute_callbacks_for(PRE_VLAN_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
+
+    amxc_var_init(&set_params);
+    when_str_empty_trace(lower_layer, exit, ERROR, "Missing or empty LowerLayer");
+
+    vlan_path = get_vlan_path(vlan_id, lower_layer);
 
     if((NULL == vlan_path) && enable) {
         SAH_TRACEZ_INFO(ME, "VLAN Configuration not present, creating new vlan '%d' on '%s'",
@@ -160,7 +170,7 @@ amxd_status_t ethernet_vlan_set_enable(const amxc_var_t* const parameters, const
 exit:
     free(vlan_path);
     amxc_var_clean(&set_params);
-    amxc_string_clean(&str_search);
+    execute_callbacks_for(POST_VLAN_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
     SAH_TRACEZ_OUT(ME);
     return rc;
 }

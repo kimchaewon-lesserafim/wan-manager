@@ -83,6 +83,7 @@
 #include "dm_wan_mode.h"
 
 #include "autosensing/autosensing.h"
+#include "hooks/hooks.h"
 #include "netmodel/nm_query.h"
 #include "wan_manager_utils.h"
 #include "upstream_intf.h"
@@ -131,6 +132,9 @@ static int register_core_functions(void) {
     when_failed(register_function(mod, "set-mode", autosensing_set_wan_mode), exit);
     when_failed(register_function(mod, "isup-sensing-stop", autosensing_is_up_query_stop), exit);
 
+    // Hooks
+    when_failed(register_function(mod, "register-hook", register_hook), exit);
+    when_failed(register_function(mod, "deregister-hook", deregister_hook), exit);
     rv = 0;
 
 exit:
@@ -150,10 +154,12 @@ int _wan_manager_main(int reason,
         wan_mode_init();
         register_core_functions();
         autosensing_init();
+        hooks_init();
         break;
     case 1:
         nm_close_sensing_queries();
         netmodel_cleanup();
+        hooks_cleanup();
         amxm_close_all();
         wan_mode_cleanup();
         app.dm = NULL;

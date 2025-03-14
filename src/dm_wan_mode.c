@@ -294,7 +294,7 @@ static void startup_wan_autosensing(void) {
         if(amxd_object_get_value(bool, instance, "EnableSensing", NULL)) {
             nm_query_ll_info_t* info = (nm_query_ll_info_t*) instance->priv;
             when_null(info, exit);
-            when_str_empty_trace(info->lower_layer, exit, INFO, "Waiting on WANMode %s", amxd_object_get_name(instance, AMXD_OBJECT_NAMED));
+            when_str_empty_trace(info->lower_layer, exit, WARNING, "Waiting on WANMode %s", amxd_object_get_name(instance, AMXD_OBJECT_NAMED));
         }
     }
 
@@ -680,7 +680,7 @@ amxd_status_t wan_mode_enable(amxd_object_t* wan_mode, bool enable) {
     if(!enable) {
         wan_mode_set_status(wan_mode, WAN_Mode_Disabled);
     } else {
-        toggle_upstream_intf(info, true);
+        toggle_upstream_intf(wan_mode, true);
     }
 
     amxd_object_for_each(instance, it, amxd_object_findf(wan_mode, ".Intf.")) {

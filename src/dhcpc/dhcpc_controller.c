@@ -71,6 +71,7 @@
 #include <amxp/amxp.h>
 #include <amxc/amxc_macros.h>
 
+#include "hooks/hooks.h"
 #include "ctrl/mode_ctrl.h"
 #include "dhcpc/dhcpc.h"
 #include "ethernet/ethernet.h"
@@ -131,6 +132,7 @@ amxd_status_t dhcp4_layer(mode_ctrl_t mode,
                           amxc_var_t* const parameters,
                           bool enable) {
     amxd_status_t rc = amxd_status_unknown_error;
+    execute_callbacks_for(PRE_DHCPv4_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
 
     if(enable) {
         rc = dhcpc4_enable(mode, parameters);
@@ -138,6 +140,7 @@ amxd_status_t dhcp4_layer(mode_ctrl_t mode,
         rc = dhcpc4_disable(mode, parameters);
     }
 
+    execute_callbacks_for(POST_DHCPv4_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
     return rc;
 }
 
@@ -225,6 +228,7 @@ amxd_status_t dhcp6_layer(UNUSED mode_ctrl_t mode,
                           amxc_var_t* const parameters,
                           bool enable) {
     amxd_status_t rc = amxd_status_unknown_error;
+    execute_callbacks_for(PRE_DHCPv6_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
 
     if(enable) {
         rc = dhcpc6_enable(mode, parameters);
@@ -232,5 +236,6 @@ amxd_status_t dhcp6_layer(UNUSED mode_ctrl_t mode,
         rc = dhcpc6_disable(mode, parameters);
     }
 
+    execute_callbacks_for(POST_DHCPv6_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
     return rc;
 }

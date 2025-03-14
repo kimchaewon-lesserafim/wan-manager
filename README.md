@@ -133,3 +133,30 @@ There are a few cases that will stop the sensing:
 
 ### NOTICES
 * When using autosensing, changes made to the WANMode parameter directly will be ignored. This will result in the configured WANMode not matching with the mode set in the data model. If the user want to change the mode, they need to use the setWANMode function or manually switch back to manual mode.
+
+## Hooks
+The hook system was added to make it possible to act on changes done by the wan-manager during enabling/disabling a WANMode layer (logical,ip,dhcp,ppp,...).
+
+For each layer a PRE and POST hook type is defined:
+
+| Before layer changed | After layer changed |
+| ---------------- | ----------------- |
+| PRE_LOGICAL_HOOK | POST_LOGICAL_HOOK |
+| PRE_DHCPv4_HOOK  | POST_DHCPv4_HOOK  |
+| PRE_DHCPv6_HOOK  | POST_DHCPv6_HOOK  |
+| PRE_IPv4_HOOK    | POST_IPv4_HOOK    |
+| PRE_IPv6_HOOK    | POST_IPv6_HOOK    |
+| PRE_PPPv4_HOOK   | POST_PPPv4_HOOK   |
+| PRE_PPPv6_HOOK   | POST_PPPv6_HOOK   |
+| PRE_PHYS_HOOK    | POST_PHYS_HOOK    |
+| PRE_VLAN_HOOK    | POST_VLAN_HOOK    |
+| PRE_DSLITE_HOOK  | POST_DSLITE_HOOK  |
+
+When a layer is changed, all registrees for the associated pre- and/or post hook will be notified by a callback function. This makes it possible to easily act on certain events.
+
+More information can be found in "hooks/hooks.h"
+
+### Examples
+See either:
+* mod-wanmanager-hooks
+* Unit tests

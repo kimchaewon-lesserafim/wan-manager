@@ -70,6 +70,7 @@
 #include <amxp/amxp.h>
 #include <amxc/amxc_macros.h>
 
+#include "hooks/hooks.h"
 #include "ctrl/mode_ctrl.h"
 #include "dhcpc/dhcpc.h"
 #include "dslite/dslite.h"
@@ -171,12 +172,15 @@ amxd_status_t dslite_layer(mode_ctrl_t mode,
                            amxc_var_t* const parameters,
                            bool enable) {
     amxd_status_t rc = amxd_status_unknown_error;
+
+    execute_callbacks_for(PRE_DSLITE_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
     if(enable) {
         rc = dslite_enable(mode, parameters);
     } else {
         rc = dslite_disable(mode, parameters);
     }
 
+    execute_callbacks_for(POST_DSLITE_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
     return rc;
 }
 

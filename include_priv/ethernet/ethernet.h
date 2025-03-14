@@ -70,6 +70,7 @@ extern "C" {
 #include <amxp/amxp.h>
 #include <amxd/amxd_types.h>
 
+char* get_vlan_path(uint32_t vlan_id, const char* lower_layer);
 amxd_status_t ethernet_vlan_set_enable(const amxc_var_t* const parameters, const char* lower_layer, uint32_t vlan_id, int32_t vlan_prio, bool enable, const char* wan_mode_alias);
 
 #ifdef __cplusplus
