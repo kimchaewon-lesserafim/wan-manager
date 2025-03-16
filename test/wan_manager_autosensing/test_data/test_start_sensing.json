@@ -11,83 +11,111 @@
             "Alias" : "demo_wanmode",
             "DNSMode" : "Dynamic",
             "EnableSensing" : true,
+            "SensingPriority": 0,
             "IPv6DNSMode" : "Dynamic",
             "Origin" : "user",
             "PhysicalType" : "Ethernet",
+            "PhysicalReference" : "Device.Ethernet.Interface.1",
             "Status" : "Disabled"
         },
         {
             "Alias" : "demo_vlanmode",
             "DNSMode" : "Static",
             "EnableSensing" : true,
+            "SensingPriority": 0,
             "IPv6DNSMode" : "Dynamic",
             "Origin" : "user",
             "PhysicalType" : "Ethernet",
+            "PhysicalReference" : "Device.Ethernet.Interface.1",
             "Status" : "Disabled"
         },
         {
             "Alias" : "test_mode",
             "DNSMode" : "Dynamic",
             "EnableSensing" : true,
+            "SensingPriority": 0,
             "IPv6DNSMode" : "Dynamic",
             "Origin" : "user",
             "PhysicalType" : "Ethernet",
+            "PhysicalReference" : "Device.Ethernet.Interface.1",
             "Status" : "Enabled"
         },
         {
             "Alias" : "demo_pppmode",
             "DNSMode" : "Dynamic",
             "EnableSensing" : true,
+            "SensingPriority": 0,
             "IPv6DNSMode" : "Dynamic",
             "Origin" : "user",
-            "PhysicalType" : "Ethernet",
+            "PhysicalType" : "GPON",
+            "PhysicalReference" : "Device.XPON.ONU.1.EthernetUNI.1.",
             "Status" : "Disabled"
         },
         {
             "Alias" : "demo_ppp6mode",
             "DNSMode" : "Dynamic",
             "EnableSensing" : true,
+            "SensingPriority": 0,
             "IPv6DNSMode" : "Dynamic",
             "Origin" : "user",
-            "PhysicalType" : "Ethernet",
+            "PhysicalType" : "GPON",
+            "PhysicalReference" : "Device.XPON.ONU.1.EthernetUNI.1.",
             "Status" : "Disabled"
         },
         {
             "Alias" : "demo_dslite",
             "DNSMode" : "Dynamic",
             "EnableSensing" : true,
+            "SensingPriority": 0,
             "IPv6DNSMode" : "Dynamic",
             "Origin" : "user",
             "PhysicalType" : "Ethernet",
+            "PhysicalReference" : "Device.Ethernet.Interface.1",
             "Status" : "Disabled"
         },
         {
             "Alias" : "demo_link",
             "DNSMode" : "Dynamic",
             "EnableSensing" : true,
+            "SensingPriority": 0,
             "IPv6DNSMode" : "Dynamic",
             "Origin" : "user",
             "PhysicalType": "Ethernet",
+            "PhysicalReference" : "Device.Ethernet.Interface.1",
             "Status": "Disabled"
+        },
+        {
+            "Alias" : "demo_cellular",
+            "DNSMode" : "Dynamic",
+            "EnableSensing" : true,
+            "SensingPriority": 0,
+            "IPv6DNSMode" : "Dynamic",
+            "Origin" : "user",
+            "PhysicalType" : "",
+            "PhysicalReference" : "Device.Cellular.Interface.1.",
+            "Status" : "Disabled"
         },
         {
             "Alias" : "demo_SFP",
             "DNSMode" : "Dynamic",
             "EnableSensing" : true,
+            "SensingPriority": 0,
             "IPv6DNSMode" : "Dynamic",
             "Origin" : "user",
             "PhysicalType" : "SFP",
+            "PhysicalReference" : "",
             "Status" : "Disabled"
         },
         {
             "Alias" : "demo_test",
             "DNSMode" : "Dynamic",
             "EnableSensing" : true,
+            "SensingPriority": 0,
             "IPv6DNSMode" : "Dynamic",
             "Origin" : "user",
             "PhysicalType" : "Ethernet",
+            "PhysicalReference" : "Device.Ethernet.Interface.1",
             "Status" : "Disabled"
         }
-    ],
-    "sense_current_mode" : true
+    ]
 }

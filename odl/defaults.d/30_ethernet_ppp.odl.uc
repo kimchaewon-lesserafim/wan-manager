@@ -1,25 +1,29 @@
 %populate {
     object 'WANManager.WAN' {
-        instance add ("Ethernet_DHCP"){
-            parameter Alias = "Ethernet_DHCP";
+        instance add ("Ethernet_PPP"){
+            parameter Alias = "Ethernet_PPP";
             parameter PhysicalType = "Ethernet";
+            parameter PhysicalReference = "Device.Ethernet.Interface.{{ BDfn.getUpstreamInterfaceIndex() + 1 }}";
         }
     }
 
-    object 'WANManager.WAN.Ethernet_DHCP.Intf'{
+    object 'WANManager.WAN.Ethernet_PPP.Intf'{
         instance add(0,"wan"){
             parameter Type = "vlan";
-            parameter IPv4Mode = "dhcp4";
+            parameter IPv4Mode = "ppp4";
             parameter DefaultRouteReference = "Device.Routing.Router.1.IPv4Forwarding.1.";
             parameter IPv6Mode = "dhcp6";
             parameter Name = "wan";
             parameter VlanID = 100;
             parameter VlanPriority = 0;
             parameter IPv4Reference = "${ip_intf_wan}";
-            parameter IPv6Reference = "${ip_intf_wan}";
-            parameter DHCPv4Reference = "Device.DHCPv4.Client.1.";
+            parameter IPv6Reference = "${ip_intf_wan6}";
+            parameter NeighborDiscoveryReference = "Device.NeighborDiscovery.InterfaceSetting.1";
+            parameter PPPv4Reference = "Device.PPP.Interface.1";
             parameter DHCPv6Reference = "Device.DHCPv6.Client.1.";
             parameter DeferredIPv6Instances = "${ip_intf_lan},${ip_intf_guest},${ip_intf_lcm}";
+            parameter UserName = "softathome";
+            parameter Password = "softathome";
         }
 
         instance add(0,"voip"){
