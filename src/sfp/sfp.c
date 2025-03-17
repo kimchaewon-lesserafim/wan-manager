@@ -114,13 +114,13 @@ static int update_sfp_type(UNUSED const char* function_name,
         // Selecting the WAN mode object for transaction
         amxd_trans_select_object(&trans, winstance);
         wanm_sfpType = object_const_string(winstance, "SFPType");
-        supported_sfp = object_const_string(winstance, "SupportedSFP_Types");
+        supported_sfp = object_const_string(winstance, "SupportedSFPTypes");
         when_null_trace(wanm_sfpType, exit, ERROR, "SFPType returned a NULL value");
-        when_null_trace(supported_sfp, exit, ERROR, "SupportedSFP_Types returned a NULL value");
+        when_null_trace(supported_sfp, exit, ERROR, "SupportedSFPTypes returned a NULL value");
 
         /*
          * Iterating through each WAN instance interface and updating the sfp type param
-         * by comparing SupportedSFP_Types from WANManager.WAN. object and
+         * by comparing SupportedSFPTypes from WANManager.WAN. object and
          * SFPCategory from Device.SFPs.Cage.1.SFP.Transceiver. object
          */
         if(strstr(supported_sfp, sfpType)) {
@@ -133,7 +133,7 @@ static int update_sfp_type(UNUSED const char* function_name,
                 wanIntf = amxd_object_get_name(intf_instance, AMXD_OBJECT_NAMED);
                 when_str_empty_trace(wanIntf, exit, ERROR, "The interface name is null or empty");
                 /* Update SFPType parameter under WANManager.WAN. object
-                 * if and only if Interface Name and SupportedSFP_Types matches
+                 * if and only if Interface Name and SupportedSFPTypes matches
                  */
                 if(strncmp(wanIntf, sfpIntf, INTF_LENGTH) == 0) {
                     if(strnlen(wanm_sfpType, sizeof(wanm_sfpType)) && strstr(sfpType, wanm_sfpType)) {
@@ -147,7 +147,7 @@ static int update_sfp_type(UNUSED const char* function_name,
         }
         /* Updating the SFPType parameter
          * 1. If SFPCategory is SFP_UNKNOWN then SFPType is set as an empty string for all the wan instances.
-         * 2. If SFPCategory matches any of the SupportedSFP_Types then SFPType is updated accordingly.
+         * 2. If SFPCategory matches any of the SupportedSFPTypes then SFPType is updated accordingly.
          */
         amxd_trans_set_value(cstring_t, &trans, "SFPType", value);
         // Resetting the value to empty string
