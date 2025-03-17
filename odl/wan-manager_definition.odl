@@ -16,7 +16,7 @@
         *
         * @version 1.0
         */
-        %protected %read-only csv_string ExtensionModules = "mod-network-selector,mod-wanmgr-sfp";
+        %protected %read-only csv_string ExtensionModules = "${extension_modules}";
 
         /**
         * Configures the module that should be used for autosensing.
