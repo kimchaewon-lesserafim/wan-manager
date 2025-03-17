@@ -77,7 +77,6 @@ extern "C"
 
 #include "ctrl/mode_ctrl.h"
 
-#define  CONTROLLER_NUM 1
 #define  MOD_WAN_SYS_NAME "mod-wanmgr-system"
 #define  MOD_WAN_SYS_CTRL "mod-wmmsys-ctrl"
 #define  MOD_WAN_SYS_FUNC "request-system-update"
