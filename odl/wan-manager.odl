@@ -2,9 +2,11 @@
 #include "mod_apparmor.odl";
 #include "global_amxb_timeouts.odl";
 
+#include "extensions";
 %config {
     name = "wan-manager";
     import-dbg = false;
+    extension_modules = "";
 
     vendor_prefix = {
         "dns" = "X_PRPL-COM_"
