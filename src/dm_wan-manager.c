@@ -97,7 +97,6 @@ typedef enum {
     ADD_MODE,
 } operation_t;
 
-amxm_shared_object_t* module_so[CONTROLLER_NUM];
 static wan_manager_app_t app;
 
 amxd_dm_t* PRIVATE wan_get_dm(void) {
@@ -116,7 +115,6 @@ int _wan_manager_main(int reason,
                       amxd_dm_t* dm,
                       amxo_parser_t* parser) {
     SAH_TRACEZ_IN(ME);
-    int controller_idx = 0;
     switch(reason) {
     case 0:
         app.dm = dm;
@@ -130,12 +128,6 @@ int _wan_manager_main(int reason,
         nm_close_sensing_queries();
         netmodel_cleanup();
         amxm_close_all();
-        //closing the so files
-        for(controller_idx = 0; controller_idx < CONTROLLER_NUM;
-                controller_idx++) {
-            amxm_so_close(&module_so[controller_idx]);
-        }
-
         wan_mode_cleanup();
         app.dm = NULL;
         app.parser = NULL;

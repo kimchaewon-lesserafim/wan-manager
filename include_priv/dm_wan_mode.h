@@ -77,7 +77,6 @@ extern "C"
 
 #include "ctrl/mode_ctrl.h"
 #include "netmodel/nm_query.h"
-#define  CONTROLLER_NUM 1
 
 void update_sensing(void);
 void wan_mode_init(void);

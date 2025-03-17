@@ -95,7 +95,6 @@
 #define NEEDLE_BRIDGE "Device.Bridging.Bridge."
 #define NEEDLE_GPON "Device.XPON."
 #define NEEDLE_WWAN "Device.Cellular.Interface."
-extern amxm_shared_object_t* module_so[CONTROLLER_NUM];
 
 typedef enum {
     WAN_Mode_Enabled = 0,
@@ -169,8 +168,8 @@ void wan_mode_init(void) {
     amxc_var_init(&lcontrollers);
     amxc_string_init(&mod_path, 0);
     int rv = -1;
-    int so_index = 0;
     const char* name = NULL;
+    amxm_shared_object_t* module_so = NULL;
 
     wan_manager = amxd_dm_findf(wan_get_dm(), "WANManager");
     when_null_trace(wan_manager, exit, ERROR, "Failed to find the WANManager instance");
@@ -188,8 +187,7 @@ void wan_mode_init(void) {
         when_null_trace(name, exit, ERROR, "Failed to get controller name, NULL value return");
         amxc_string_setf(&mod_path, "%s/%s.so", mod_dir, name);
 
-        rv = amxm_so_open(&module_so[so_index], name, amxc_string_get(&mod_path, 0));
-        so_index++;
+        rv = amxm_so_open(&module_so, name, amxc_string_get(&mod_path, 0));
         SAH_TRACEZ_INFO(ME, "Loading controller '%s' %s", name, rv ? "failed" : "successful");
         when_failed(rv, exit);
     }
