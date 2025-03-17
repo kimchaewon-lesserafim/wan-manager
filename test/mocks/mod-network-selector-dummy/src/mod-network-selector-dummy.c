@@ -42,6 +42,12 @@
 
 static char* test = NULL;
 
+static int dummy_detect_network(UNUSED const char* function_name,
+                                UNUSED amxc_var_t* args,
+                                UNUSED amxc_var_t* ret) {
+    return 0;
+}
+
 static AMXM_CONSTRUCTOR dummy_module_start(void) {
     amxm_shared_object_t* so = amxm_so_get_current();
     amxm_module_t* mod = NULL;
@@ -49,7 +55,8 @@ static AMXM_CONSTRUCTOR dummy_module_start(void) {
     test = strdup("If stop is not called, valgrind will report this");
     (void) test;
 
-    amxm_module_register(&mod, so, MOD_NETWORK_SELECTOR);
+    amxm_module_register(&mod, so, "mod-network-ctrl");
+    amxm_module_add_function(mod, "detect-network", dummy_detect_network);
     return 0;
 }
 

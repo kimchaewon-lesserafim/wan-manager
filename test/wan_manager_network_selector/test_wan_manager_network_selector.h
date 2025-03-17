@@ -47,7 +47,6 @@
 #include <amxo/amxo.h>
 #include <amxo/amxo_save.h>
 
-void test_wan_manager_network_selector_init(void** state);
 void test_wan_manager_network_selector_start(void** state);
 void test_wan_manager_network_selector_set_wan_mode(void** state);
 

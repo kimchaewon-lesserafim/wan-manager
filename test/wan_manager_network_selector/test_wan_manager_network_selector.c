@@ -70,7 +70,22 @@ void test_wan_manager_network_selector_start(UNUSED void** state) {
     assert_string_equal("Automatic", operation_mode);
     free(operation_mode);
 
-    _update_network_selector(NULL, NULL, NULL);
+    assert_int_equal(network_selector_start(), 0);
+
+    amxd_trans_init(&transaction);
+    amxd_trans_select_object(&transaction, wan_manager);
+    amxd_trans_set_value(cstring_t, &transaction, "OperationMode", "Manual");
+    amxd_trans_apply(&transaction, dm);
+
+    test_handle_events();
+
+    amxd_trans_clean(&transaction);
+
+    operation_mode = amxd_object_get_cstring_t(wan_manager, "OperationMode", NULL);
+    assert_string_equal("Manual", operation_mode);
+    free(operation_mode);
+
+    assert_int_not_equal(network_selector_start(), 0);
 }
 
 void test_wan_manager_network_selector_set_wan_mode(UNUSED void** state) {

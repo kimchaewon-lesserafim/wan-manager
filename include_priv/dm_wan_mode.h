@@ -76,7 +76,6 @@ extern "C"
 #include <amxd/amxd_object.h>
 
 #include "ctrl/mode_ctrl.h"
-#define  CONTROLLER_NUM 1
 
 void wan_mode_init(void);
 amxd_object_t* get_wan_manager_obj(void);
