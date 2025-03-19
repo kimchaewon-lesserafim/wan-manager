@@ -364,7 +364,8 @@ static amxd_status_t wan_mode_intf_enable(amxd_object_t* interface,
                                           bool enable,
                                           amxd_object_t* old_interface,
                                           const char* ipv4_mode_ovr,
-                                          const char* ipv6_mode_ovr) {
+                                          const char* ipv6_mode_ovr,
+                                          const char* ipv6_reference_ovr) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
     amxc_var_t parameters;
@@ -383,7 +384,7 @@ static amxd_status_t wan_mode_intf_enable(amxd_object_t* interface,
     amxc_var_init(&parameters);
 
     when_null_trace(interface, exit, ERROR, "Cannot get Interface object for WANMode");
-    SAH_TRACEZ_INFO(ME, "interface %d (%s)", interface->index, interface->name);
+    SAH_TRACEZ_INFO(ME, "%s interface %d (%s)", enable? "Enable" : "Disable", interface->index, interface->name);
 
     when_failed(amxd_object_get_params(interface, &parameters, amxd_dm_access_private), exit);
 
@@ -404,6 +405,10 @@ static amxd_status_t wan_mode_intf_enable(amxd_object_t* interface,
 
     old_params = amxc_var_add_key(amxc_htable_t, &parameters, "old_interface_parameters", NULL);
     amxd_object_get_params(old_interface, old_params, amxd_dm_access_private);
+
+    if (ipv6_reference_ovr) {
+        amxc_var_set_cstring_t(GET_ARG(old_params, "IPv6Reference"), ipv6_reference_ovr);
+    }
 
     // Get mode for IPv4 & IPv6
     mode = get_wan_mode_type(interface, true, ipv4_mode_ovr, ipv6_mode_ovr);
@@ -479,7 +484,7 @@ amxd_status_t wan_mode_enable(amxd_object_t* wan_mode, amxd_object_t* old_wan_mo
             const char* intf_name = object_const_string(interface, "Name");
             old_interface = amxd_object_findf(old_wan_mode, ".Intf.[Name == '%s'].", intf_name);
         }
-        rc = wan_mode_intf_enable(interface, info, enable, old_interface, NULL, NULL);
+        rc = wan_mode_intf_enable(interface, info, enable, old_interface, NULL, NULL, NULL);
         when_failed_trace(rc, exit, ERROR, "Failed to %s interface '%s' with code %d", enable ? "enable" : "disable",
                           amxd_object_get_name(interface, AMXD_OBJECT_NAMED), rc);
     }
@@ -708,6 +713,7 @@ static void ip_mode_toggled(const amxc_var_t* const event_data, bool ipv4) {
     const char* physical_type = NULL;
     const char* current_operation_mode = object_const_string(get_wan_manager_obj(), "OperationMode");
     const char* wan_mode_name = NULL;
+    const char* ipv6_reference_ovr = NULL;
 
     new_ip_mode = GET_CHAR(ip_mode_arg, "to");
     if(ipv4) {
@@ -715,6 +721,7 @@ static void ip_mode_toggled(const amxc_var_t* const event_data, bool ipv4) {
     } else {
         ipv6_mode_ovr = GET_CHAR(ip_mode_arg, "from");
     }
+    ipv6_reference_ovr = GET_CHAR(GET_ARG(GET_ARG(event_data, "parameters"), "IPv6Reference"), "from");
 
     when_str_empty_trace(current_operation_mode, exit, ERROR, "Could not get current operation mode");
     when_true_trace(strcmp(current_operation_mode, "Automatic") == 0, exit, WARNING, "Ignoring changes made when autosensing is active");
@@ -740,10 +747,10 @@ static void ip_mode_toggled(const amxc_var_t* const event_data, bool ipv4) {
     when_null_trace(info, exit, ERROR, "No info structure found for PhysicalType '%s'", physical_type);
 
     // Disable the previous ip mode of the interface
-    rc = wan_mode_intf_enable(intf_obj, info, false, intf_obj, ipv4_mode_ovr, ipv6_mode_ovr);
+    rc = wan_mode_intf_enable(intf_obj, info, false, intf_obj, ipv4_mode_ovr, ipv6_mode_ovr, NULL);
     when_failed_trace(rc, exit, ERROR, "Failed to disable IPMode '%s' in the datamodel", GET_CHAR(ip_mode_arg, "from"));
     // Enable the current ip mode of the interface object
-    rc = wan_mode_intf_enable(intf_obj, info, true, intf_obj, NULL, NULL);
+    rc = wan_mode_intf_enable(intf_obj, info, true, intf_obj, NULL, NULL, ipv6_reference_ovr);
     when_failed_trace(rc, exit, ERROR, "Failed to enable '%s' as IPMode", new_ip_mode);
 
     (void) new_ip_mode;
