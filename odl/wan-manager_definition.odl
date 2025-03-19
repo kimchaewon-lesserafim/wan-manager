@@ -20,6 +20,15 @@
         }
 
         /**
+        * Extension modules that are added to this comma separated list can be
+        * loaded by WANManager
+        * The name used should be the name of the so file without the extension.
+        *
+        * @version 1.0
+        */
+        %protected %read-only csv_string ExtensionModules = "${extension_modules}";
+
+        /**
         * When this parameter is set to true, the wan mode will be applied at boot.
         * After applying the config, this parameter will be set to false.
         *

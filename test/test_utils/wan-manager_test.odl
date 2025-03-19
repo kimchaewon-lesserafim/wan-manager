@@ -1,6 +1,7 @@
 %config {
     name = "wan-manager";
     import-dbg = false;
+    extension_modules = "";
 
     ip_intf_lo = "Device.IP.Interface.1";
     global_vendor_prefix_ = "TEST_";

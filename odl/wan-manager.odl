@@ -5,6 +5,7 @@
 %config {
     name = "wan-manager";
     import-dbg = false;
+    extension_modules = "";
 
     // SAHTRACE
     sahtrace = {

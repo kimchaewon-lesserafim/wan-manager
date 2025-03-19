@@ -151,10 +151,10 @@ int _wan_manager_main(int reason,
         app.dm = dm;
         app.parser = parser;
         netmodel_initialize();
-        wan_mode_init();
-        register_core_functions();
-        autosensing_init();
         hooks_init();
+        register_core_functions();
+        wan_mode_init();
+        autosensing_init();
         break;
     case 1:
         nm_close_sensing_queries();
