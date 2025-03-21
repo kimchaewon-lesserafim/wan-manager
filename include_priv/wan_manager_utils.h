@@ -160,6 +160,8 @@ char* trim_final_dot(const char* path);
 
 char* ip_to_prefix(const char* addr, uint32_t prefix_len);
 
+char* get_prefixed_parameter_name(const char* parameter_name);
+
 #ifdef __cplusplus
 }
 #endif

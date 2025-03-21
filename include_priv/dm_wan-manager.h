@@ -82,7 +82,6 @@ extern "C"
 #include <amxb/amxb.h>
 
 #include <amxo/amxo.h>
-#include <amxo/amxo_save.h>
 
 
 typedef struct  {
