@@ -16,7 +16,7 @@
             parameter Name = "wan";
             parameter IPv4Reference = "${ip_intf_wan}";
             parameter IPv6Reference = "${ip_intf_wan}";
-            parameter BridgeReference = "Device.Bridging.Bridge.1.";
+            parameter BridgeReference = "Device.Bridging.Bridge.1";
         }
     }
 }

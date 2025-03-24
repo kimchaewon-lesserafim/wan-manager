@@ -48,7 +48,7 @@
             "IPv6DNSMode" : "Dynamic",
             "Origin" : "user",
             "PhysicalType" : "GPON",
-            "PhysicalReference" : "Device.XPON.ONU.1.EthernetUNI.1.",
+            "PhysicalReference" : "Device.XPON.ONU.1.EthernetUNI.1",
             "Status" : "Disabled"
         },
         {
@@ -59,7 +59,7 @@
             "IPv6DNSMode" : "Dynamic",
             "Origin" : "user",
             "PhysicalType" : "GPON",
-            "PhysicalReference" : "Device.XPON.ONU.1.EthernetUNI.1.",
+            "PhysicalReference" : "Device.XPON.ONU.1.EthernetUNI.1",
             "Status" : "Disabled"
         },
         {
@@ -92,7 +92,7 @@
             "IPv6DNSMode" : "Dynamic",
             "Origin" : "user",
             "PhysicalType" : "",
-            "PhysicalReference" : "Device.Cellular.Interface.1.",
+            "PhysicalReference" : "Device.Cellular.Interface.1",
             "Status" : "Disabled"
         },
         {
@@ -103,7 +103,7 @@
             "IPv6DNSMode" : "Dynamic",
             "Origin" : "user",
             "PhysicalType" : "",
-            "PhysicalReference" : "Device.Cellular.Interface.1.",
+            "PhysicalReference" : "Device.Cellular.Interface.1",
             "Status" : "Disabled"
         },
         {
@@ -114,7 +114,7 @@
             "IPv6DNSMode" : "Dynamic",
             "Origin" : "user",
             "PhysicalType" : "",
-            "PhysicalReference" : "Device.Cellular.Interface.1.",
+            "PhysicalReference" : "Device.Cellular.Interface.1",
             "Status" : "Disabled"
         },
         {

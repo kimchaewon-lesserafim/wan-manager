@@ -60,7 +60,7 @@ When switching to or from a mode that has "dhcp6" or "ppp6" set as IPv6Mode or "
 When switching to or from a mode that has "ppp4" as IPv4Mode or "ppp6" as IPv6Mode, the wan-manager will make configuration changes to the PPP plugin.
 
 ### Requirement
-* A PPP interface with following path should exist "Device.PPP.Interface.1."
+* A PPP interface with following path should exist "Device.PPP.Interface.1"
   * This is the interface the wan-manager will use and reconfigure
 
 #### Changes made
@@ -68,7 +68,7 @@ When switching to or from a mode that has "ppp4" as IPv4Mode or "ppp6" as IPv6Mo
 * Overrides the default PPP credentials, only if they are set in wan-manager data model
 * Toggle IPCPEnable, if the IPv4Mode is ppp4
 * Toggle IPCP6Enable, if the IPv6Mode is ppp6
-* Toggle the PPP interface "Device.PPP.Interface.1."
+* Toggle the PPP interface "Device.PPP.Interface.1"
 
 ### Ethernet
 * No requirements

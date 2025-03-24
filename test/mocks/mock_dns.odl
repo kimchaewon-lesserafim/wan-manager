@@ -31,7 +31,7 @@
         instance add(2,"recovery-1") {
             parameter DNSServer = "8.8.8.8";
             parameter Enable = true;
-            parameter Interface ="Device.Logical.Interface.1.";
+            parameter Interface ="Device.Logical.Interface.1";
             parameter State ="Standby";
             parameter Status = "Disabled";
             parameter Tag = "Failover";
@@ -43,7 +43,7 @@
         instance add(3,"ppp-2") {
             parameter DNSServer = "";
             parameter Enable = true;
-            parameter Interface ="Device.PPP.Interface.1.";
+            parameter Interface ="Device.PPP.Interface.1";
             parameter State ="";
             parameter Status = "Disabled";
             parameter Tag = "";
@@ -55,7 +55,7 @@
         instance add(4,"dhcpv4-1") {
             parameter DNSServer = "172.16.110.10";
             parameter Enable = true;
-            parameter Interface ="Device.Logical.Interface.1.";
+            parameter Interface ="Device.Logical.Interface.1";
             parameter State ="Used";
             parameter Status = "Enabled";
             parameter Tag = "";
@@ -67,7 +67,7 @@
         instance add(5,"dhcpv6-1") {
             parameter DNSServer = "2a02:1802:94:3200::10";
             parameter Enable = true;
-            parameter Interface ="Device.Logical.Interface.1.";
+            parameter Interface ="Device.Logical.Interface.1";
             parameter State ="Used";
             parameter Status = "Enabled";
             parameter Tag = "";
@@ -79,7 +79,7 @@
         instance add(6,"ra-1") {
             parameter DNSServer = "";
             parameter Enable = true;
-            parameter Interface ="Device.Logical.Interface.1.";
+            parameter Interface ="Device.Logical.Interface.1";
             parameter State ="Used";
             parameter Status = "Disabled";
             parameter Tag = "";

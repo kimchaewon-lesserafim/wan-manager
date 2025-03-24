@@ -11,7 +11,7 @@
         instance add(0,"wan"){
             parameter Type = "vlan";
             parameter IPv4Mode = "dhcp4";
-            parameter DefaultRouteReference = "Device.Routing.Router.1.IPv4Forwarding.1.";
+            parameter DefaultRouteReference = "Device.Routing.Router.1.IPv4Forwarding.1";
             parameter IPv6Mode = "dhcp6";
             parameter Name = "wan";
             parameter VlanID = 100;
@@ -19,8 +19,8 @@
             parameter IPv4Reference = "${ip_intf_wan}";
             parameter IPv6Reference = "${ip_intf_wan}";
             parameter NeighborDiscoveryReference = "Device.NeighborDiscovery.InterfaceSetting.1";
-            parameter DHCPv4Reference = "Device.DHCPv4.Client.1.";
-            parameter DHCPv6Reference = "Device.DHCPv6.Client.1.";
+            parameter DHCPv4Reference = "Device.DHCPv4.Client.1";
+            parameter DHCPv6Reference = "Device.DHCPv6.Client.1";
             parameter DeferredIPv6Instances = "${ip_intf_lan},${ip_intf_guest},${ip_intf_lcm}";
         }
 
@@ -33,7 +33,7 @@
             parameter VlanPriority = 0;
             parameter IPv4Reference = "${ip_intf_voip}";
             parameter IPv6Reference = "${ip_intf_voip}";
-            parameter DHCPv4Reference = "Device.DHCPv4.Client.2.";
+            parameter DHCPv4Reference = "Device.DHCPv4.Client.2";
         }
 
         instance add(0,"iptv"){
@@ -45,7 +45,7 @@
             parameter VlanPriority = 0;
             parameter IPv4Reference = "${ip_intf_iptv}";
             parameter IPv6Reference = "${ip_intf_iptv}";
-            parameter DHCPv4Reference = "Device.DHCPv4.Client.3.";
+            parameter DHCPv4Reference = "Device.DHCPv4.Client.3";
         }
 
         instance add(0,"mgmt"){
@@ -57,7 +57,7 @@
             parameter VlanPriority = 0;
             parameter IPv4Reference = "${ip_intf_mgmt}";
             parameter IPv6Reference = "${ip_intf_mgmt}";
-            parameter DHCPv4Reference = "Device.DHCPv4.Client.4.";
+            parameter DHCPv4Reference = "Device.DHCPv4.Client.4";
         }
     }
 }

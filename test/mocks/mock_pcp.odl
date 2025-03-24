@@ -59,7 +59,7 @@
     object 'PCP' {
         object 'Client' {
             instance add(1) {
-                parameter 'WANInterface' = "Device.Logical.Interface.1.";
+                parameter 'WANInterface' = "Device.Logical.Interface.1";
                 parameter 'Enable' = false;
                 object 'PCPProxy' {
                 }

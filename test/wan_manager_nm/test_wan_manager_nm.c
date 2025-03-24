@@ -85,7 +85,7 @@
 
 void test_wm_nm_change_physical_type(UNUSED void** state) {
     amxd_trans_t trans;
-    amxd_object_t* wan = amxd_dm_findf(test_get_dm(), "WANManager.WAN.1.");
+    amxd_object_t* wan = amxd_dm_findf(test_get_dm(), "WANManager.WAN.1");
     assert_non_null(wan);
 
     amxd_trans_init(&trans);
@@ -94,7 +94,7 @@ void test_wm_nm_change_physical_type(UNUSED void** state) {
     amxd_trans_set_value(cstring_t, &trans, "PhysicalType", "Bridge");
     assert_int_equal(amxd_trans_apply(&trans, test_get_dm()), 0);
     expect_netmodel_openQuery_getIntfs("bridge && upstream");
-    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.bridge-eth_port2.");
+    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.bridge-eth_port2");
     test_handle_events();
 
     amxd_trans_clean(&trans);
@@ -103,17 +103,17 @@ void test_wm_nm_change_physical_type(UNUSED void** state) {
     amxd_trans_set_value(cstring_t, &trans, "PhysicalType", "GPON");
     assert_int_equal(amxd_trans_apply(&trans, test_get_dm()), 0);
     expect_netmodel_openQuery_getIntfs("xpon && upstream");
-    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.xpon-cpe-EthernetUNI-1.");
+    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.xpon-cpe-EthernetUNI-1");
     test_handle_events();
 
     amxd_trans_clean(&trans);
 
     amxd_trans_select_object(&trans, wan);
-    amxd_trans_set_value(cstring_t, &trans, "PhysicalReference", "Device.XPON.ONU.1.EthernetUNI.1.");
+    amxd_trans_set_value(cstring_t, &trans, "PhysicalReference", "Device.XPON.ONU.1.EthernetUNI.1");
     amxd_trans_set_value(cstring_t, &trans, "PhysicalType", "GPON");
     assert_int_equal(amxd_trans_apply(&trans, test_get_dm()), 0);
     // Do no expect netmodel_openQuery_getIntfs because PhysicalReference is set.
-    expect_netmodel_openQuery_getFirstParameter("Device.XPON.ONU.1.EthernetUNI.1.");
+    expect_netmodel_openQuery_getFirstParameter("Device.XPON.ONU.1.EthernetUNI.1");
     test_handle_events();
 
     amxd_trans_clean(&trans);

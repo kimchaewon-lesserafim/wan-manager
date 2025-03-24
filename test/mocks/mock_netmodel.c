@@ -75,7 +75,7 @@ void expect_netmodel_openQuery_getFirstParameter(const char* interface) {
 }
 
 void expect_netmodel_openQuery_getIntfs(const char* flags) {
-    expect_string(__wrap_netmodel_openQuery_getIntfs, intf, "NetModel.Intf.resolver.");
+    expect_string(__wrap_netmodel_openQuery_getIntfs, intf, "NetModel.Intf.resolver");
     expect_string(__wrap_netmodel_openQuery_getIntfs, subscriber, "wan-manager");
     expect_string(__wrap_netmodel_openQuery_getIntfs, flag, flags);
     expect_string(__wrap_netmodel_openQuery_getIntfs, traverse, "all");
@@ -112,7 +112,7 @@ netmodel_query_t* __wrap_netmodel_openQuery_getFirstParameter(const char* intf,
 
     netmodel_query_t* q = malloc(sizeof(netmodel_query_t*));
 
-    if((strcmp(intf, "NetModel.Intf.ethIntf-ETH0.") == 0) || (strcmp(intf, "Device.Ethernet.Interface.1") == 0)) {
+    if((strcmp(intf, "NetModel.Intf.ethIntf-ETH0") == 0) || (strcmp(intf, "Device.Ethernet.Interface.1") == 0)) {
         nm_query_ll_info_t* info = (nm_query_ll_info_t*) userdata;
         // info->physical_type for "Ethernet" is 0 (index in physical_type_t)
         assert_int_equal(info->physical_type, 0);
@@ -122,11 +122,11 @@ netmodel_query_t* __wrap_netmodel_openQuery_getFirstParameter(const char* intf,
         amxc_var_set(cstring_t, &data, "");
         handler("sig_name", &data, userdata);
         // 3. call with usefull data
-        amxc_var_set(cstring_t, &data, "Device.Ethernet.Link.2.");
+        amxc_var_set(cstring_t, &data, "Device.Ethernet.Link.2");
         handler("sig_name", &data, userdata);
         // 4. call with same data
         handler("sig_name", &data, userdata);
-    } else if((strcmp(intf, "NetModel.Intf.xpon-cpe-EthernetUNI-1.") == 0) || (strcmp(intf, "Device.XPON.ONU.1.EthernetUNI.1.") == 0)) {
+    } else if((strcmp(intf, "NetModel.Intf.xpon-cpe-EthernetUNI-1") == 0) || (strcmp(intf, "Device.XPON.ONU.1.EthernetUNI.1") == 0)) {
         nm_query_ll_info_t* info = (nm_query_ll_info_t*) userdata;
         // info->physical_type for "GPON" is 5 (index in physical_type_t)
         assert_int_equal(info->physical_type, 5);
@@ -136,24 +136,24 @@ netmodel_query_t* __wrap_netmodel_openQuery_getFirstParameter(const char* intf,
         amxc_var_set(cstring_t, &data, "");
         handler("sig_name", &data, userdata);
         // 3. call with usefull data
-        amxc_var_set(cstring_t, &data, "Device.Ethernet.Link.4.");
+        amxc_var_set(cstring_t, &data, "Device.Ethernet.Link.4");
         handler("sig_name", &data, userdata);
         // 4. call with same data
         handler("sig_name", &data, userdata);
-    } else if(strcmp(intf, "NetModel.Intf.bridge-eth_port2.") == 0) {
+    } else if(strcmp(intf, "NetModel.Intf.bridge-eth_port2") == 0) {
         nm_query_ll_info_t* info = (nm_query_ll_info_t*) userdata;
         // info->physical_type for "Bridge" is 1 (index in physical_type_t)
         assert_int_equal(info->physical_type, 1);
         amxc_var_set(cstring_t, &data, "Device.Bridging.Bridge.1.Port.2");
         handler("sig_name", &data, userdata);
-    } else if(strcmp(intf, "Device.Cellular.Interface.1.") == 0) {
+    } else if(strcmp(intf, "Device.Cellular.Interface.1") == 0) {
         nm_query_ll_info_t* info = (nm_query_ll_info_t*) userdata;
         // info->physical_type for "Cellular" is 7 (index in physical_type_t)
         assert_int_equal(info->physical_type, 7);
-        amxc_var_set(cstring_t, &data, "Device.IP.Interface.10.");
+        amxc_var_set(cstring_t, &data, "Device.IP.Interface.10");
         handler("sig_name", &data, userdata);
     } else {
-        assert_string_equal(name, "NetModel.Intf.unknown.");
+        assert_string_equal(name, "NetModel.Intf.unknown");
     }
     amxc_var_clean(&data);
     return q;
@@ -256,7 +256,7 @@ netmodel_query_t* __wrap_netmodel_openQuery_isUp(const char* intf,
 
         // Check to see if interface object in userdata is an interface from the current wanmode
         if(!str_empty(flag)) {
-            intf_obj = amxd_object_findf(wan_mode_obj, "Intf.%s.", priv_obj->name);
+            intf_obj = amxd_object_findf(wan_mode_obj, "Intf.%s", priv_obj->name);
             if(intf_obj != priv_obj) {
                 continue;
             }
@@ -320,7 +320,7 @@ bool __wrap_netmodel_isUp(const char* const interface,
         amxd_object_t* wan_mode_obj = get_wan_mode(wan_mode);
         assert_non_null(wan_mode_obj);
 
-        amxd_object_for_each(instance, it, amxd_object_findf(wan_mode_obj, ".Intf.")) {
+        amxd_object_for_each(instance, it, amxd_object_findf(wan_mode_obj, ".Intf")) {
             amxd_object_t* interface_obj = amxc_container_of(it, amxd_object_t, it);
             ip_reference = amxd_object_get_value(cstring_t, interface_obj, "IPv4Reference", NULL);
             assert_non_null(ip_reference);
@@ -349,18 +349,18 @@ amxc_var_t* __wrap_netmodel_getFirstParameter(const char* intf, const char* name
 
     assert_string_equal(name, "InterfacePath");
 
-    if(strcmp(intf, "NetModel.Intf.ethIntf-ETH0.") == 0) {
+    if(strcmp(intf, "NetModel.Intf.ethIntf-ETH0") == 0) {
         assert_string_equal(traverse, netmodel_traverse_this);
         amxc_var_set(cstring_t, data, "Device.Ethernet.Interface.1");
-    } else if(strcmp(intf, "NetModel.Intf.xpon-cpe-EthernetUNI-1.") == 0) {
+    } else if(strcmp(intf, "NetModel.Intf.xpon-cpe-EthernetUNI-1") == 0) {
         assert_string_equal(traverse, netmodel_traverse_this);
-        amxc_var_set(cstring_t, data, "Device.XPON.ONU.1.EthernetUNI.1.");
-    } else if(strcmp(intf, "NetModel.Intf.bridge-eth_port2.") == 0) {
+        amxc_var_set(cstring_t, data, "Device.XPON.ONU.1.EthernetUNI.1");
+    } else if(strcmp(intf, "NetModel.Intf.bridge-eth_port2") == 0) {
         assert_string_equal(traverse, netmodel_traverse_this);
         amxc_var_set(cstring_t, data, "NetModel.Intf.bridge-eth_port2");
-    } else if(strcmp(intf, "Bridging.Bridge.1.Port.1.") == 0) {
+    } else if(strcmp(intf, "Bridging.Bridge.1.Port.1.") == 0) { // Result coming from amxb_get is dot ended
         assert_string_equal(traverse, netmodel_traverse_one_level_up);
-        amxc_var_set(cstring_t, data, "Device.Ethernet.Link.3.");
+        amxc_var_set(cstring_t, data, "Device.Ethernet.Link.3");
     } else {
         // If this error is triggered, add a case to handle the calling interface
         assert_string_equal(intf, "unknown interface");

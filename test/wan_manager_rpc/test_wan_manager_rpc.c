@@ -86,7 +86,7 @@
 void test_get_wanmode(UNUSED void** state) {
     amxc_var_t ret;
     amxc_var_t* expected_data = NULL;
-    amxd_object_t* wan_obj = amxd_dm_findf(test_get_dm(), "WANManager.");
+    amxd_object_t* wan_obj = amxd_dm_findf(test_get_dm(), "WANManager");
     int result = 0;
     int rv = 0;
 
@@ -105,7 +105,7 @@ void test_get_wanmode(UNUSED void** state) {
 void test_get_wanmode_new_mode(UNUSED void** state) {
     amxc_var_t ret;
     amxc_var_t* expected_data = NULL;
-    amxd_object_t* wan_obj = amxd_dm_findf(test_get_dm(), "WANManager.");
+    amxd_object_t* wan_obj = amxd_dm_findf(test_get_dm(), "WANManager");
     int result = 0;
     int rv = 0;
 

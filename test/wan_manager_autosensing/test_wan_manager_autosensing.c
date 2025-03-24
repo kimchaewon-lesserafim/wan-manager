@@ -120,7 +120,7 @@ void test_wan_manager_autosensing_set_mode(UNUSED void** state) {
     amxc_var_t* data = NULL;
     amxc_var_t* ret = NULL;
     amxd_object_t* wanm_obj = get_wan_manager_obj();
-    amxd_object_t* intf_obj = amxd_object_findf(wanm_obj, "WAN.test_mode.Intf.1.");
+    amxd_object_t* intf_obj = amxd_object_findf(wanm_obj, "WAN.test_mode.Intf.1");
     char* wan_mode = NULL;
 
     amxc_var_new(&ret);
@@ -173,7 +173,7 @@ void test_wan_manager_sensing_query(UNUSED void** state) {
         amxd_object_t* wan_mode_obj = get_wan_mode(wan_mode);
         assert_non_null(wan_mode_obj);
 
-        amxd_object_t* intf_obj = amxd_object_findf(wan_mode_obj, "Intf.1.");
+        amxd_object_t* intf_obj = amxd_object_findf(wan_mode_obj, "Intf.1");
 
         amxc_var_new(&data);
 
@@ -235,7 +235,7 @@ void test_query_double_call_cleanup(UNUSED void** state) {
     amxc_llist_for_each(it, &current_list) {
         const char* wan_mode = amxc_string_get(amxc_string_from_llist_it(it), 0);
         amxd_object_t* wan_mode_obj = get_wan_mode(wan_mode);
-        amxd_object_t* intf_obj = amxd_object_findf(wan_mode_obj, "Intf.1.");
+        amxd_object_t* intf_obj = amxd_object_findf(wan_mode_obj, "Intf.1");
         intf_isup_queries_t* nm_queries = NULL;
         amxc_var_t intf_params;
 
@@ -291,7 +291,7 @@ void test_query_intf_del_cleanup(UNUSED void** state) {
     amxc_llist_for_each(it, &current_list) {
         const char* wan_mode = amxc_string_get(amxc_string_from_llist_it(it), 0);
         amxd_object_t* wan_mode_obj = get_wan_mode(wan_mode);
-        amxd_object_t* intf_obj = amxd_object_findf(wan_mode_obj, "Intf.1.");
+        amxd_object_t* intf_obj = amxd_object_findf(wan_mode_obj, "Intf.1");
         intf_isup_queries_t* nm_queries = NULL;
         amxc_var_t intf_params;
 

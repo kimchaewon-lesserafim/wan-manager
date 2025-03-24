@@ -70,6 +70,8 @@
 #include <amxc/amxc.h>
 #include <amxp/amxp.h>
 #include <amxd/amxd_types.h>
+#include <amxd/amxd_object.h>
+#include <amxd/amxd_path.h>
 #include <amxc/amxc_macros.h>
 #include <amxb/amxb.h>
 
@@ -113,7 +115,7 @@ int component_set_enable(const char* component, amxb_bus_ctx_t* bus, bool enable
    Retrieves the datamodel path of an instance
 
    @param bus context
-   @param query for example "DHCPv4.Client.[Interface=='Device.IP.Interface.2.']."
+   @param query for example "DHCPv4.Client.[Interface=='Device.IP.Interface.2']."
    @return string on success
            NULL pointer if failed
  */
@@ -310,18 +312,23 @@ exit:
 int component_set_params(const char* component, amxb_bus_ctx_t* bus, amxc_var_t* values) {
     SAH_TRACEZ_IN(ME);
     amxc_var_t ret;
+    amxd_path_t path;
     int rc = -1;
 
     amxc_var_init(&ret);
+    amxd_path_init(&path, NULL);
 
     when_null_trace(bus, exit, ERROR, "No bus context provided");
     when_null_trace(values, exit, WARNING, "No data provided to set");
     when_str_empty_trace(component, exit, WARNING, "No component provided to set parameters");
 
-    rc = amxb_set(bus, component, values, &ret, 5);
+    amxd_path_setf(&path, true, "%s", component);
+
+    rc = amxb_set(bus, amxd_path_get(&path, AMXD_OBJECT_TERMINATE), values, &ret, 5);
     when_failed_trace(rc, exit, ERROR, "%s client set params failed with error code %d", component, rc);
 
 exit:
+    amxd_path_clean(&path);
     amxc_var_clean(&ret);
     SAH_TRACEZ_OUT(ME);
     return rc;

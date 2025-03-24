@@ -117,7 +117,7 @@ static amxd_status_t _AddPort(UNUSED amxd_object_t* bridge_obj, UNUSED amxd_func
     amxd_trans_t trans;
     amxd_trans_init(&trans);
 
-    amxd_trans_select_pathf(&trans, "Bridging.LastAddParameters.Test.");
+    amxd_trans_select_pathf(&trans, "Bridging.LastAddParameters.Test");
     amxd_trans_set_value(cstring_t, &trans, "LowerLayers", GET_CHAR(args, "LowerLayers"));
     if(GET_ARG(args, "Alias") != NULL) {
         amxd_trans_set_value(cstring_t, &trans, "Alias", GET_CHAR(args, "Alias"));
@@ -143,7 +143,7 @@ static amxd_status_t _DisablePort(UNUSED amxd_object_t* bridge_obj, UNUSED amxd_
     amxd_trans_t trans;
     amxd_trans_init(&trans);
 
-    amxd_trans_select_pathf(&trans, "Bridging.LastDisableParameters.Test.");
+    amxd_trans_select_pathf(&trans, "Bridging.LastDisableParameters.Test");
     amxd_trans_set_value(cstring_t, &trans, "LowerLayers", GET_CHAR(args, "LowerLayers"));
     if(GET_ARG(args, "VlanId") != NULL) {
         amxd_trans_set_value(uint32_t, &trans, "VlanId", GET_UINT32(args, "VlanId"));
@@ -231,7 +231,7 @@ int test_wan_manager_setup(UNUSED void** state) {
     assert_int_equal(amxb_register(bus_ctx, &dm), 0);
 
     // Before startup, ApplyAtNextBoot should be true
-    wanm_obj = amxd_dm_findf(&dm, "WANManager.");
+    wanm_obj = amxd_dm_findf(&dm, "WANManager");
     apply = amxd_object_get_value(bool, wanm_obj, "ApplyAtNextBoot", NULL);
     assert_true(apply);
 
@@ -239,32 +239,32 @@ int test_wan_manager_setup(UNUSED void** state) {
     // Do no expect netmodel_openQuery_getIntfs because PhysicalReference is set for demo_wanmode.
     expect_netmodel_openQuery_getFirstParameter("Device.Ethernet.Interface.1");
     expect_netmodel_openQuery_getIntfs("eth_intf && upstream"); // demo_vlanmode
-    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0.");
+    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0");
     expect_netmodel_openQuery_getIntfs("eth_intf && upstream"); // test_mode
-    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0.");
+    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0");
     expect_netmodel_openQuery_getIntfs("xpon && upstream");     // demo_pppmode
-    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.xpon-cpe-EthernetUNI-1.");
+    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.xpon-cpe-EthernetUNI-1");
     expect_netmodel_openQuery_getIntfs("eth_intf && upstream"); // demo_staticmode
-    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0.");
+    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0");
     expect_netmodel_openQuery_getIntfs("xpon && upstream");     // demo_ppp6mode
-    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.xpon-cpe-EthernetUNI-1.");
+    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.xpon-cpe-EthernetUNI-1");
     expect_netmodel_openQuery_getIntfs("eth_intf && upstream"); // demo_dslite
-    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0.");
+    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0");
     expect_netmodel_openQuery_getIntfs("eth_intf && upstream"); // demo_link
-    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0.");
+    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0");
     expect_netmodel_openQuery_getIntfs("eth_intf && upstream"); // Bridge_mode
-    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0.");
+    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0");
     expect_netmodel_openQuery_getIntfs("eth_intf && upstream"); // Bridge_vlanmode
-    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0.");
+    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0");
     // Do no expect netmodel_openQuery_getIntfs because PhysicalReference is set for demo_cellular.
-    expect_netmodel_openQuery_getFirstParameter("Device.Cellular.Interface.1.");
+    expect_netmodel_openQuery_getFirstParameter("Device.Cellular.Interface.1");
     // Do no expect netmodel_openQuery_getIntfs because PhysicalReference is set for demo_cellular_v4v6.
-    expect_netmodel_openQuery_getFirstParameter("Device.Cellular.Interface.1.");
+    expect_netmodel_openQuery_getFirstParameter("Device.Cellular.Interface.1");
     // Do no expect netmodel_openQuery_getIntfs because PhysicalReference is set for demo_cellular_v6.
-    expect_netmodel_openQuery_getFirstParameter("Device.Cellular.Interface.1.");
+    expect_netmodel_openQuery_getFirstParameter("Device.Cellular.Interface.1");
     // SKIP demo_SFP since there is no physical flag defined
     expect_netmodel_openQuery_getIntfs("eth_intf && upstream"); // demo_test
-    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0.");
+    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0");
     test_handle_events();
 
     // After startup ApplyAtNextBoot should be disabled
@@ -354,7 +354,7 @@ bool enable_wan_mode(const char* mode_to_enable, amxd_status_t expected_status) 
     amxc_var_t args;
     amxc_var_t ret;
     bool rc = false;
-    amxd_object_t* wan_mode = amxd_dm_findf(test_get_dm(), "WANManager.");
+    amxd_object_t* wan_mode = amxd_dm_findf(test_get_dm(), "WANManager");
 
     amxc_var_init(&args);
     amxc_var_init(&ret);
@@ -377,7 +377,7 @@ bool disable_wan_mode(const char* mode_to_disable, amxd_status_t expected_status
     amxc_var_t args;
     amxc_var_t ret;
     bool rc = false;
-    amxd_object_t* wan_mode = amxd_dm_findf(test_get_dm(), "WANManager.");
+    amxd_object_t* wan_mode = amxd_dm_findf(test_get_dm(), "WANManager");
 
     amxc_var_init(&args);
     amxc_var_init(&ret);
@@ -400,7 +400,7 @@ bool set_wan_mode(const char* mode_to_set, amxd_status_t expected_status) {
     amxc_var_t args;
     amxc_var_t ret;
     bool rc = false;
-    amxd_object_t* wan_mode = amxd_dm_findf(test_get_dm(), "WANManager.");
+    amxd_object_t* wan_mode = amxd_dm_findf(test_get_dm(), "WANManager");
 
     amxc_var_init(&args);
     amxc_var_init(&ret);

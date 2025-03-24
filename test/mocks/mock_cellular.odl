@@ -27,7 +27,7 @@
 
         object AccessPoint {
             instance add('AP0') {
-                parameter Interface = "Device.Cellular.Interface.1.";
+                parameter Interface = "Device.Cellular.Interface.1";
                 parameter '${global_vendor_prefix_}IPType' = "ipv4v6";
             }
         }

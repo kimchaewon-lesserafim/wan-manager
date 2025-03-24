@@ -25,7 +25,7 @@
         object Client {
             instance add('wan') {
                 parameter 'Enable' = true;
-                parameter 'Interface' = "Device.IP.Interface.2.";
+                parameter 'Interface' = "Device.IP.Interface.2";
             }
         }
     }
@@ -36,13 +36,13 @@
         object 'Client' {
             instance add('wan') {
                 parameter 'Enable' = true;
-                parameter 'Interface' = "Device.IP.Interface.2.";
+                parameter 'Interface' = "Device.IP.Interface.2";
                 parameter 'RequestAddresses' = false;
                 parameter 'RequestPrefixes' = true;
             }
             instance add('wan_ppp6') {
                 parameter 'Enable' = false;
-                parameter 'Interface' = "Device.IP.Interface.7.";
+                parameter 'Interface' = "Device.IP.Interface.7";
                 parameter 'RequestAddresses' = false;
                 parameter 'RequestPrefixes' = true;
             }

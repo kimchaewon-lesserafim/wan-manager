@@ -192,7 +192,7 @@ static void nm_query_response_name_cb(UNUSED const char* sig_name,
     info->intf_name = strdup(name);
 
     // create another query to get the LowerLayer
-    amxc_string_setf(&intf_path, "NetModel.Intf.%s.", name);
+    amxc_string_setf(&intf_path, "NetModel.Intf.%s", name);
     var_intf_path = netmodel_getFirstParameter(amxc_string_get(&intf_path, 0), "InterfacePath", "", netmodel_traverse_this);
     free(info->upstream_intf_path);
     info->upstream_intf_path = NULL;
@@ -224,7 +224,7 @@ static bool wan_mode_up(amxd_object_t* wan_mode_obj) {
     info = (nm_query_ll_info_t*) wan_mode_obj->priv;
     when_null_trace(info, exit, ERROR, "Could not find wanmode private data");
 
-    amxd_object_for_each(instance, it, amxd_object_findf(wan_mode_obj, ".Intf.")) {
+    amxd_object_for_each(instance, it, amxd_object_findf(wan_mode_obj, ".Intf")) {
         amxd_object_t* interface = amxc_container_of(it, amxd_object_t, it);
         intf_isup_queries_t* nm_queries = NULL;
         when_null_trace(interface, exit, ERROR, "Could not get interface object");
@@ -337,7 +337,7 @@ static int nm_query_create_name_query(amxd_object_t* wan_mode,
     when_null_trace(wan_mode, exit, ERROR, "Could not find wan-mode");
 
     amxc_string_setf(&str_flags, "%s && upstream", flag);
-    info->q_name = netmodel_openQuery_getIntfs("NetModel.Intf.resolver.", "wan-manager",
+    info->q_name = netmodel_openQuery_getIntfs("NetModel.Intf.resolver", "wan-manager",
                                                amxc_string_get(&str_flags, 0),
                                                netmodel_traverse_all,
                                                nm_query_response_name_cb, (void*) info);
@@ -478,7 +478,7 @@ int nm_query_mode_active(void) {
         amxd_object_t* wan_mode_obj = get_wan_mode(wan_mode);
         when_null_trace(wan_mode_obj, exit, ERROR, "Failed to start query, no wan mode found");
 
-        amxd_object_for_each(instance, it, amxd_object_findf(wan_mode_obj, ".Intf.")) {
+        amxd_object_for_each(instance, it, amxd_object_findf(wan_mode_obj, ".Intf")) {
             // Loop over all Intf objects of an active WANMode
             amxd_object_t* interface = amxc_container_of(it, amxd_object_t, it);
             intf_isup_queries_t* nm_queries = NULL;
@@ -537,7 +537,7 @@ void nm_close_sensing_queries(void) {
         const char* wan_mode = amxc_string_get(amxc_string_from_llist_it(mode_it), 0);
         amxd_object_t* wan_mode_obj = get_wan_mode(wan_mode);
         when_null_trace(wan_mode_obj, exit, ERROR, "Cannot get current WANMode object");
-        amxd_object_for_each(instance, intf_it, amxd_object_findf(wan_mode_obj, ".Intf.")) {
+        amxd_object_for_each(instance, intf_it, amxd_object_findf(wan_mode_obj, ".Intf")) {
             amxd_object_t* interface = amxc_container_of(intf_it, amxd_object_t, it);
             const char* intf_name = object_const_string(interface, "Name");
             intf_isup_queries_t* nm_queries = (intf_isup_queries_t*) interface->priv;

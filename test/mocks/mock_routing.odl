@@ -48,7 +48,7 @@
             instance add("wan"){
 
                 parameter Alias = "wan";
-                parameter Interface = "Device.IP.Interface.2.";
+                parameter Interface = "Device.IP.Interface.2";
             }
         }
     }
@@ -74,7 +74,7 @@
                     parameter DestSubnetMask = "0.0.0.0";
                     parameter Enable = 1;
                     parameter GatewayIPAddress = "172.16.220.10";
-                    parameter Interface = "Device.IP.Interface.12.";
+                    parameter Interface = "Device.IP.Interface.12";
                     parameter Origin = "Static";
                 }
             }

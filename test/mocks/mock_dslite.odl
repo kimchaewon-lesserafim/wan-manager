@@ -11,9 +11,9 @@
             string EndpointName;
             string EndpointAddress;
             string Origin = "DHCPv6";
-            string TunnelInterface = "Device.IP.Interface.7.";
-            string TunneledInterface = "Device.IP.Interface.8.";
-            string WANInterface = "Device.IP.Interface.2.";
+            string TunnelInterface = "Device.IP.Interface.7";
+            string TunneledInterface = "Device.IP.Interface.8";
+            string WANInterface = "Device.IP.Interface.2";
         }
     }
 }

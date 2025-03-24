@@ -174,7 +174,7 @@ const char* get_ppp_path(const amxc_var_t* const parameters, const ipversion_t i
     // This code is considered deprecated and should not be changed.
     // Use the PPP Reference path instead
     if(str_empty(path)) {
-        path = "Device.PPP.Interface.1.";
+        path = "Device.PPP.Interface.1";
     }
     #endif
 
@@ -199,7 +199,7 @@ const char* get_nd_path(const amxc_var_t* const parameters) {
     // This code is considered deprecated and should not be changed.
     // Use the NeighborDiscovery reference path instead
     if(str_empty(path)) {
-        path = "Device.NeighborDiscovery.InterfaceSetting.1.";
+        path = "Device.NeighborDiscovery.InterfaceSetting.1";
     }
     #endif
 
@@ -281,7 +281,7 @@ amxd_status_t ipv6_addr_toggle(const char* intf_path, amxc_var_t* ip_addr, bool 
 
     when_str_empty_trace(intf_path, exit, ERROR, "Interface path for the ipv6 address is empty");
 
-    amxc_string_setf(&addr_path, "%sIPv6Address.[Alias == '%s']", intf_path, alias);
+    amxc_string_setf(&addr_path, "%s.IPv6Address.[Alias == '%s']", intf_path, alias);
     path = component_get_path_instance(ip_get_context(), amxc_string_get(&addr_path, 0));
     when_null_trace(path, exit, ERROR, "Could not update the static IPv6 instance %s to IP-Manager", alias);
 
@@ -300,7 +300,7 @@ amxd_status_t ipv6_addr_toggle(const char* intf_path, amxc_var_t* ip_addr, bool 
         free(path);
 
         //Deactivating the GUA_RA
-        amxc_string_setf(&addr_path, "%sIPv6Address.[Alias == '%s']", intf_path, gua);
+        amxc_string_setf(&addr_path, "%s.IPv6Address.[Alias == '%s']", intf_path, gua);
         path = component_get_path_instance(ip_get_context(), amxc_string_get(&addr_path, 0));
         when_null_trace(path, exit, ERROR, "Could not find the %s instance in the datamodel of IP-Manager", gua);
         rc = component_set_enable(path, ip_get_context(), false);
@@ -316,7 +316,7 @@ amxd_status_t ipv6_addr_toggle(const char* intf_path, amxc_var_t* ip_addr, bool 
         free(path);
 
         //Activating the GUA_RA
-        amxc_string_setf(&addr_path, "%sIPv6Address.[Alias == '%s']", intf_path, gua);
+        amxc_string_setf(&addr_path, "%s.IPv6Address.[Alias == '%s']", intf_path, gua);
         path = component_get_path_instance(ip_get_context(), amxc_string_get(&addr_path, 0));
         when_null_trace(path, exit, ERROR, "Could not find the %s instance in the datamodel of IP-Manager", gua);
         rc = component_set_enable(path, ip_get_context(), true);
@@ -356,7 +356,7 @@ amxd_status_t ipv6_prefix_toggle(const char* intf_path, amxc_var_t* ip_addr, con
     when_str_empty_trace(addr_type, exit, ERROR, "Addressing type of the ipv6 address is empty");
 
     if(enable) {
-        amxc_string_setf(&addr_path, "%sIPv6Prefix.[Alias == '%s']", intf_path, alias);
+        amxc_string_setf(&addr_path, "%s.IPv6Prefix.[Alias == '%s']", intf_path, alias);
         path = component_get_path_instance(ip_get_context(), amxc_string_get(&addr_path, 0));
         when_null_trace(path, exit, ERROR, "Could not find the %s instance in the datamodel of IP-Manager", alias);
 
@@ -392,7 +392,7 @@ skip_prefix:
         amxc_var_add_key(bool, &params, "Enable", false);
 
         //Removing the content of the prefix
-        amxc_string_setf(&addr_path, "%sIPv6Prefix.[Alias == '%s' && Origin == '%s']", intf_path, alias, addr_type);
+        amxc_string_setf(&addr_path, "%s.IPv6Prefix.[Alias == '%s' && Origin == '%s']", intf_path, alias, addr_type);
         path = component_get_path_instance(ip_get_context(), amxc_string_get(&addr_path, 0));
 
         rc = component_set_params(path, ip_get_context(), &params);
@@ -424,7 +424,7 @@ amxd_status_t ipv4_addr_toggle(const char* intf_path, amxc_var_t* ip_addr, const
     when_str_empty_trace(intf_path, exit, ERROR, "Interface path for the ipv4 address is empty");
     when_str_empty_trace(addr_type, exit, ERROR, "Addressing type of the ipv4 address is empty");
 
-    amxc_string_setf(&addr_path, "%sIPv4Address.[Alias == '%s']", intf_path, alias);
+    amxc_string_setf(&addr_path, "%s.IPv4Address.[Alias == '%s']", intf_path, alias);
     path = component_get_path_instance(ip_get_context(), amxc_string_get(&addr_path, 0));
     when_str_empty_trace(path, exit, ERROR, "Failed to find path '%s'", amxc_string_get(&addr_path, 0));
 
@@ -480,7 +480,7 @@ static void get_prefixes_from_interfaces(const char* interfaces, const char* old
         amxc_var_t ret;
         amxc_var_init(&ret);
 
-        amxc_string_setf(&search_path, "%s.IPv6Prefix.[ParentPrefix starts with '%sIPv6Prefix.'].ParentPrefix", amxc_string_get(interface_path, 0), old_reference_path);
+        amxc_string_setf(&search_path, "%s.IPv6Prefix.[ParentPrefix starts with '%s.IPv6Prefix.'].ParentPrefix", amxc_string_get(interface_path, 0), old_reference_path);
         rv = amxb_get(ip_get_context(), amxc_string_get(&search_path, 0), 0, &ret, 5);
         if(rv == AMXB_STATUS_OK) {
             tmp = amxc_var_add_new(prefixes);
@@ -715,12 +715,12 @@ exit:
 }
 
 /**
- * @brief Function that returns the path of a Routing.RouteInformation.InterfaceSetting. instance
+ * @brief Function that returns the path of a Routing.RouteInformation.InterfaceSetting instance
  * if the interface path exists. If the interface path does not exist, the function creates a blank
- * Routing.RouteInformation.InterfaceSetting. instance while also providing the path to it.
+ * Routing.RouteInformation.InterfaceSetting instance while also providing the path to it.
  *
  * @param intf_path
- * @return The path to the found/created instance of Routing.RouteInformation.InterfaceSetting., NULL if it fails to create the instance.
+ * @return The path to the found/created instance of Routing.RouteInformation.InterfaceSetting, NULL if it fails to create the instance.
  */
 char* routing_get_interfacesetting(const char* intf_path) {
     SAH_TRACEZ_IN(ME);
@@ -759,7 +759,7 @@ char* routing_get_interfacesetting(const char* intf_path) {
             amxc_var_add_key(cstring_t, &parameter, "PreferredRouteFlag", "High");
 
             //Add the instance to the datamodel
-            path = component_add_instance(DEVICE_PATH "Routing.RouteInformation.InterfaceSetting.", &parameter, ctx);
+            path = component_add_instance(DEVICE_PATH "Routing.RouteInformation.InterfaceSetting", &parameter, ctx);
             when_null_trace(path, exit, ERROR, "Could not add a blank InterfaceSetting to the Routing plugin");
         }
     }

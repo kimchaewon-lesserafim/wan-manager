@@ -30,14 +30,16 @@
             /**
             * Reference to an entry of a physical interface.
             * Examples:
-            *   - Device.Ethernet.Interface.i.
-            *   - Device.Cellular.Interface.i.
+            *   - Device.Ethernet.Interface.i
+            *   - Device.Cellular.Interface.i
             *   - Device.XPON.
-            *   - Device.Wifi.SSID.i.
+            *   - Device.Wifi.SSID.i
             *
             * @version 1.0
             */
-            %persistent string PhysicalReference = "";
+            %persistent string PhysicalReference = ""{
+                on action write call set_object_ref_simple;
+            }
 
             /**
             * Indicates if the WANMode is considered owned by the:

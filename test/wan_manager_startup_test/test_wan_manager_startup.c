@@ -87,7 +87,7 @@
 static void test_wan_manager_set_operation_mode(const char* mode) {
     amxd_dm_t* dm = test_get_dm();
     amxd_trans_t transaction;
-    amxd_object_t* wan_manager = amxd_dm_findf(test_get_dm(), "WANManager.");
+    amxd_object_t* wan_manager = amxd_dm_findf(test_get_dm(), "WANManager");
 
     assert_non_null(wan_manager);
 
@@ -118,7 +118,7 @@ void test_wan_manager_change_wan_mode_intf_type(UNUSED void** state) {
     amxd_trans_apply(&transaction, test_get_dm());
 
     expect_netmodel_openQuery_getIntfs("eth_intf && upstream");
-    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0.");
+    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0");
     test_handle_events();
 
     intf = amxd_object_get_value(cstring_t, wan_mode, "PhysicalType", NULL);
@@ -129,7 +129,7 @@ void test_wan_manager_change_wan_mode_intf_type(UNUSED void** state) {
 }
 
 void test_wan_manager_automatic_mode_enable_autosensing_module(UNUSED void** state) {
-    amxd_object_t* wan_manager = amxd_dm_findf(test_get_dm(), "WANManager.");
+    amxd_object_t* wan_manager = amxd_dm_findf(test_get_dm(), "WANManager");
     char* operation_mode = NULL;
 
     assert_non_null(wan_manager);
@@ -164,7 +164,7 @@ void test_apply_at_next_boot(UNUSED void** state) {
     const char* current_wanmodes = get_current_wan_mode_str();
     amxc_string_t current_wan_modes_str;
     amxc_llist_t current_list;
-    amxd_object_t* wanm_obj = amxd_dm_findf(wan_get_dm(), "WANManager.");
+    amxd_object_t* wanm_obj = amxd_dm_findf(wan_get_dm(), "WANManager");
     bool apply = amxd_object_get_value(bool, wanm_obj, "ApplyAtNextBoot", NULL);
 
     amxc_string_init(&current_wan_modes_str, 0);

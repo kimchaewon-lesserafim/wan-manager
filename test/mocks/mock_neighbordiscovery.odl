@@ -26,7 +26,7 @@
             parameter AutoConfEnable = false;
             parameter DADTransmits = 1;
             parameter Enable = true;
-            parameter Interface ="Device.Logical.Interface.1.";
+            parameter Interface ="Device.Logical.Interface.1";
             parameter Status = "Enabled";
         }
         instance add(2, "cpe-wan_ppp6") {
@@ -35,7 +35,7 @@
             parameter AutoConfEnable = false;
             parameter DADTransmits = 1;
             parameter Enable = true;
-            parameter Interface ="Device.Logical.Interface.1.";
+            parameter Interface ="Device.Logical.Interface.1";
             parameter Status = "Enabled";
         }
     }

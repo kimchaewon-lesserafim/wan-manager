@@ -103,7 +103,7 @@
                 instance add(0,"GUA_IAPD"){
                     parameter Alias = "GUA_IAPD";
                     parameter Enable = 1;
-                    parameter ParentPrefix = "Device.IP.Interface.2.IPv6Prefix.1.";
+                    parameter ParentPrefix = "Device.IP.Interface.2.IPv6Prefix.1";
                 }
                 instance add("GUA_STATIC"){
                     parameter Alias = "GUA_STATIC";
@@ -134,7 +134,7 @@
                 instance add(0,"GUA_IAPD"){
                     parameter Alias = "GUA_IAPD";
                     parameter Enable = 1;
-                    parameter ParentPrefix = "Device.IP.Interface.2.IPv6Prefix.1.";
+                    parameter ParentPrefix = "Device.IP.Interface.2.IPv6Prefix.1";
                 }
             }
         }
@@ -160,7 +160,7 @@
                 instance add(0,"GUA_IAPD"){
                     parameter Alias = "GUA_IAPD";
                     parameter Enable = 1;
-                    parameter ParentPrefix = "Device.IP.Interface.2.IPv6Prefix.1.";
+                    parameter ParentPrefix = "Device.IP.Interface.2.IPv6Prefix.1";
                 }
             }
         }
@@ -179,7 +179,7 @@
                 instance add(0,"GUA_IAPD"){
                     parameter Alias = "GUA_IAPD";
                     parameter Enable = 1;
-                    parameter ParentPrefix = "Device.IP.Interface.2.IPv6Prefix.1.";
+                    parameter ParentPrefix = "Device.IP.Interface.2.IPv6Prefix.1";
                 }
             }
         }
@@ -205,7 +205,7 @@
                 instance add(0,"GUA_IAPD"){
                     parameter Alias = "GUA_IAPD";
                     parameter Enable = 1;
-                    parameter ParentPrefix = "Device.IP.Interface.2.IPv6Prefix.1.";
+                    parameter ParentPrefix = "Device.IP.Interface.2.IPv6Prefix.1";
                 }
             }
         }
@@ -231,7 +231,7 @@
                 instance add(0,"GUA_IAPD"){
                     parameter Alias = "GUA_IAPD";
                     parameter Enable = 1;
-                    parameter ParentPrefix = "Device.IP.Interface.2.IPv6Prefix.1.";
+                    parameter ParentPrefix = "Device.IP.Interface.2.IPv6Prefix.1";
                 }
             }
         }

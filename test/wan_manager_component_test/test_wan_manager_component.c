@@ -86,7 +86,7 @@
 
 void test_wan_manager_component_add_str_to_csv(UNUSED void** state) {
     amxc_var_t value;
-    const char* logical = "Logical.Interface.wan.";
+    const char* logical = "Logical.Interface.wan";
     amxd_object_t* logical_intf = amxd_dm_findf(test_get_dm(), logical);
     const char* logical_ll = NULL;
 
@@ -95,38 +95,38 @@ void test_wan_manager_component_add_str_to_csv(UNUSED void** state) {
     amxc_var_init(&value);
 
     assert_int_equal(component_set_str_param(logical, logical_get_context(), "LowerLayers", ""), amxd_status_ok);
-    assert_int_equal(component_add_string_to_csv(logical, logical_get_context(), "LowerLayers", "Device.IP.Interface.2."), amxd_status_ok);
+    assert_int_equal(component_add_string_to_csv(logical, logical_get_context(), "LowerLayers", "Device.IP.Interface.2"), amxd_status_ok);
 
     amxd_object_get_param(logical_intf, "LowerLayers", &value);
     logical_ll = amxc_var_constcast(cstring_t, &value);
 
     assert_non_null(logical_ll);
-    assert_string_equal("Device.IP.Interface.2.", logical_ll);
+    assert_string_equal("Device.IP.Interface.2", logical_ll);
 
     // Check that the same string added only once to the csv
-    assert_int_equal(component_add_string_to_csv(logical, logical_get_context(), "LowerLayers", "Device.IP.Interface.2."), amxd_status_ok);
+    assert_int_equal(component_add_string_to_csv(logical, logical_get_context(), "LowerLayers", "Device.IP.Interface.2"), amxd_status_ok);
 
     amxd_object_get_param(logical_intf, "LowerLayers", &value);
     logical_ll = amxc_var_constcast(cstring_t, &value);
 
     assert_non_null(logical_ll);
-    assert_string_equal("Device.IP.Interface.2.", logical_ll);
+    assert_string_equal("Device.IP.Interface.2", logical_ll);
 
     // Add second string to csv
-    assert_int_equal(component_add_string_to_csv(logical, logical_get_context(), "LowerLayers", "Device.IP.Interface.6."), amxd_status_ok);
+    assert_int_equal(component_add_string_to_csv(logical, logical_get_context(), "LowerLayers", "Device.IP.Interface.6"), amxd_status_ok);
 
     amxd_object_get_param(logical_intf, "LowerLayers", &value);
     logical_ll = amxc_var_constcast(cstring_t, &value);
 
     assert_non_null(logical_ll);
-    assert_string_equal("Device.IP.Interface.2.,Device.IP.Interface.6.", logical_ll);
+    assert_string_equal("Device.IP.Interface.2,Device.IP.Interface.6", logical_ll);
 
     amxc_var_clean(&value);
 }
 
 void test_wan_manager_component_remove_str_from_csv(UNUSED void** state) {
     amxc_var_t value;
-    const char* logical = "Logical.Interface.wan.";
+    const char* logical = "Logical.Interface.wan";
     amxd_object_t* logical_intf = amxd_dm_findf(test_get_dm(), logical);
     const char* logical_ll = NULL;
 
@@ -134,16 +134,16 @@ void test_wan_manager_component_remove_str_from_csv(UNUSED void** state) {
 
     amxc_var_init(&value);
 
-    assert_int_equal(component_set_str_param(logical, logical_get_context(), "LowerLayers", "Device.IP.Interface.2.,Device.IP.Interface.6.,Device.IP.Interface.2."), amxd_status_ok);
-    assert_int_equal(component_remove_string_from_csv(logical, logical_get_context(), "LowerLayers", "Device.IP.Interface.2."), amxd_status_ok);
+    assert_int_equal(component_set_str_param(logical, logical_get_context(), "LowerLayers", "Device.IP.Interface.2,Device.IP.Interface.6,Device.IP.Interface.2"), amxd_status_ok);
+    assert_int_equal(component_remove_string_from_csv(logical, logical_get_context(), "LowerLayers", "Device.IP.Interface.2"), amxd_status_ok);
 
     amxd_object_get_param(logical_intf, "LowerLayers", &value);
     logical_ll = amxc_var_constcast(cstring_t, &value);
 
     assert_non_null(logical_ll);
-    assert_string_equal("Device.IP.Interface.6.", logical_ll);
+    assert_string_equal("Device.IP.Interface.6", logical_ll);
 
-    assert_int_equal(component_remove_string_from_csv(logical, logical_get_context(), "LowerLayers", "Device.IP.Interface.6."), amxd_status_ok);
+    assert_int_equal(component_remove_string_from_csv(logical, logical_get_context(), "LowerLayers", "Device.IP.Interface.6"), amxd_status_ok);
 
     amxd_object_get_param(logical_intf, "LowerLayers", &value);
     logical_ll = amxc_var_constcast(cstring_t, &value);
@@ -151,7 +151,7 @@ void test_wan_manager_component_remove_str_from_csv(UNUSED void** state) {
     assert_non_null(logical_ll);
     assert_string_equal("", logical_ll);
 
-    assert_int_equal(component_remove_string_from_csv(logical, logical_get_context(), "LowerLayers", "Device.IP.Interface.6."), amxd_status_ok);
+    assert_int_equal(component_remove_string_from_csv(logical, logical_get_context(), "LowerLayers", "Device.IP.Interface.6"), amxd_status_ok);
 
     amxd_object_get_param(logical_intf, "LowerLayers", &value);
     logical_ll = amxc_var_constcast(cstring_t, &value);

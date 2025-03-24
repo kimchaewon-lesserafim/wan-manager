@@ -75,6 +75,7 @@
             * @version 1.0
             */
             %persistent string IPv4Reference{
+                on action write call set_object_ref_simple;
                 default "";
             }
 
@@ -83,13 +84,16 @@
             * If this value is non-empty, a default route for this interface will be created.
             * @version 1.0
             */
-            %persistent string DefaultRouteReference = "";
+            %persistent string DefaultRouteReference = ""{
+                on action write call set_object_ref_simple;
+            }
 
             /**
             * Mapped Lower layer interface for IPv6
             * @version 1.0
             */
             %persistent string IPv6Reference{
+                on action write call set_object_ref_simple;
                 default "";
             }
 
@@ -126,13 +130,16 @@
             * WAN-manager will manage the ParentPrefixes for the IPv6Prefixes in these interfaces
             * @version 1.0
             */
-            %persistent csv_string DeferredIPv6Instances;
+            %persistent csv_string DeferredIPv6Instances{
+                on action write call set_object_ref_simple;
+            }
 
             /**
             * Reference to the bridge, if filled in the bridge mode will be enabled
             * @version 1.0
             */
             %persistent string BridgeReference{
+                on action write call set_object_ref_simple;
                 default "";
             }
 
@@ -141,6 +148,7 @@
             * @version 1.0
             */
             %persistent string DHCPv4Reference{
+                on action write call set_object_ref_simple;
                 default "";
             }
 
@@ -149,6 +157,7 @@
             * @version 1.0
             */
             %persistent string DHCPv6Reference{
+                on action write call set_object_ref_simple;
                 default "";
             }
 
@@ -157,6 +166,7 @@
             * @version 1.0
             */
             %persistent string PPPv4Reference{
+                on action write call set_object_ref_simple;
                 on action validate call matches_regexp "^$|^(Device\.)?PPP\.Interface\..+?";
                 default "";
             }
@@ -166,6 +176,7 @@
             * @version 1.0
             */
             %persistent string PPPv6Reference{
+                on action write call set_object_ref_simple;
                 on action validate call matches_regexp "^$|^(Device\.)?PPP\.Interface\..+?";
                 default "";
             }
@@ -175,6 +186,7 @@
             * @version 1.0
             */
             %persistent string DSLiteReference{
+                on action write call set_object_ref_simple;
                 on action validate call matches_regexp "^$|^(Device\.)?DSLite\.InterfaceSetting\..+?";
                 default "";
             }
@@ -184,6 +196,7 @@
             * @version 1.0
             */
             %persistent string PCPReference{
+                on action write call set_object_ref_simple;
                 on action validate call matches_regexp "^$|^(Device\.)?PCP\.Client\..+?";
                 default "";
             }
@@ -193,6 +206,7 @@
             * @version 1.0
             */
             %persistent string NeighborDiscoveryReference{
+                on action write call set_object_ref_simple;
                 on action validate call matches_regexp "^$|^(Device\.)?NeighborDiscovery\.InterfaceSetting\..+?";
                 default "";
             }
@@ -312,8 +326,9 @@
             * @version 1.0
             */
             %persistent string IPv6AddressDelegate{
+                on action write call set_object_ref_simple;
                 on action validate call check_maximum_length 1024;
-                on action validate call matches_regexp "^Device\.IP\.Interface\.[0-9]+\.$";
+                on action validate call matches_regexp "^Device\.IP\.Interface\.[0-9]+";
             }
         }
     }

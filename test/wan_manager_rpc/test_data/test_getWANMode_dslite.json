@@ -14,13 +14,13 @@
                 "Alias" : "wan",
                 "BridgeReference" : "",
                 "DHCPv4Reference" : "",
-                "DHCPv6Reference" : "Device.DHCPv6.Client.1.",
+                "DHCPv6Reference" : "Device.DHCPv6.Client.1",
                 "PPPv4Reference" : "",
                 "PPPv6Reference" : "",
                 "DSLiteReference" : "Device.DSLite.InterfaceSetting.1",
                 "PCPReference" : "Device.PCP.Client.1",
-                "DefaultRouteReference" : "Device.Routing.Router.1.IPv4Forwarding.1.",
-                "DeferredIPv6Instances" : "Device.IP.Interface.3.,Device.IP.Interface.4.,Device.IP.Interface.5.",
+                "DefaultRouteReference" : "Device.Routing.Router.1.IPv4Forwarding.1",
+                "DeferredIPv6Instances" : "Device.IP.Interface.3,Device.IP.Interface.4,Device.IP.Interface.5",
                 "IPv4Addresses" : {
                     "ipv4" : {
                         "Alias" : "ipv4",
@@ -31,12 +31,12 @@
                     }
                 },
                 "IPv4Mode" : "dslite",
-                "IPv4Reference" : "Device.IP.Interface.7.",
+                "IPv4Reference" : "Device.IP.Interface.7",
                 "IPv6AddressDelegate" : "",
                 "IPv6Addresses" : {
                 },
                 "IPv6Mode" : "dhcp6",
-                "IPv6Reference" : "Device.IP.Interface.2.",
+                "IPv6Reference" : "Device.IP.Interface.2",
                 "Name" : "wan",
                 "NeighborDiscoveryReference" : "Device.NeighborDiscovery.InterfaceSetting.1",
                 "Password" : "",

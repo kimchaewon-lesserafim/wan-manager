@@ -613,7 +613,7 @@ static amxd_status_t wan_mode_intf_enable(amxd_object_t* interface,
 
         amxc_var_init(&ret);
         amxc_string_init(&search_path, 0);
-        amxc_string_setf(&search_path, "%sPort.[ManagementPort == true].", bridge_reference);
+        amxc_string_setf(&search_path, "%s.Port.[ManagementPort == true].", bridge_reference);
 
         // Can only return one instance by ManagementPort definition
         rc = amxb_get(bus_ctx, amxc_string_get(&search_path, strlen(DEVICE_PATH)), 0, &ret, 5);
