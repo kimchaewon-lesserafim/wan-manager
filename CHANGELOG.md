@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.14.1 - 2025-03-25(13:24:35 +0000)
+
+### Other
+
+- - Bridged mode not working
+
 ## Release v1.14.0 - 2025-03-13(11:49:29 +0000)
 
 ### Other
