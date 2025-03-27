@@ -88,6 +88,7 @@
 #include "ethernet/ethernet.h"
 #include "bridge_mode.h"
 #include "network-selector/network_selector.h"
+#include "sfp/sfp.h"
 
 #define ME "wan-man"
 
@@ -247,6 +248,29 @@ exit:
 void wan_manager_found_ll(const char* found_phys_type) {
     SAH_TRACEZ_IN(ME);
     const char* current_phys_type = NULL;
+    const char* sfp_type = NULL;
+    int retval = amxd_status_unknown_error;
+    int retval_get = amxd_status_unknown_error;
+    amxc_var_t ret;
+    amxc_var_init(&ret);
+    amxc_var_set_type(&ret, AMXC_VAR_ID_HTABLE);
+
+    retval = read_sfp_category(&ret);
+    if((retval = read_sfp_category(&ret)) != 0) {
+        SAH_TRACEZ_ERROR(ME, "Unable to read sfp_category, '%d'", retval);
+        goto exit;
+    }
+
+    sfp_type = GET_CHAR(&ret, "SFPCategory");
+    when_null_trace(sfp_type, exit, ERROR, "SFPType returned a NULL value");
+    if ((strnlen(sfp_type, sizeof(sfp_type))) && (strcmp("SFP_UNKNOWN", sfp_type) != 0)) {
+        retval_get = get_sfp_type();
+        if(retval_get != 0) {
+            SAH_TRACEZ_ERROR(ME, "Failed to execute get-sfp-type function '%d'", retval_get);
+        }
+        goto exit;
+    }
+
     operation_mode_t operation_mode = startup_wan_autosensing();
     amxd_object_t* wanm_obj = amxd_dm_findf(wan_get_dm(), "WANManager.");
     bool apply = amxd_object_get_value(bool, wanm_obj, "ApplyAtNextBoot", NULL);
@@ -270,6 +294,7 @@ void wan_manager_found_ll(const char* found_phys_type) {
         when_failed_trace(rv, exit, ERROR, "Failed to disable 'ApplyAtNextBoot'");
     }
 exit:
+    amxc_var_clean(&ret);
     SAH_TRACEZ_OUT(ME);
 }
 
