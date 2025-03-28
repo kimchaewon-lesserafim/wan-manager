@@ -1,3 +1,8 @@
+wan-manager (1.15.1) unstable; urgency=medium
+
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 28 Mar 2025 07:41:24 +0000
+
 wan-manager (1.15.0) unstable; urgency=medium
 
   * - Create Cellular IPv6 WANMode
