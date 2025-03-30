@@ -107,7 +107,7 @@ static int update_sfp_type(UNUSED const char* function_name,
     wanm_obj = get_wan_manager_obj();
     when_null_trace(wanm_obj, exit, ERROR, "Could not find wan manager object");
 
-    if (strcmp(sfpType,"SFP_UNKNOWN") != 0) {
+    if(strcmp(sfpType, "SFP_UNKNOWN") != 0) {
         SAH_TRACEZ_ERROR(ME, "Stop autosening when SFP detected, SFP %s", sfpType);
         mod_autosensing_stop();
     }
