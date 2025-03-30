@@ -222,13 +222,13 @@ static int network_selector_set_wan_mode(UNUSED const char* function_name,
     const char* next_wan_mode_str = GET_CHAR(args, "Alias");
     const char* physical_type = GET_CHAR(args, "PhysicalType");
     const char* current_wan_mode_str = get_current_wan_mode_str();
-    const char* wanmode_status     = GET_CHAR(args, "Status");
+    const char* wanmode_status = GET_CHAR(args, "Status");
 
     when_null_trace(next_wan_mode_str, exit, ERROR, "Invalid mode provided");
     when_null_trace(physical_type, exit, ERROR, "PhysicalType[NULL] not found");
 
     if((strncmp(next_wan_mode_str, current_wan_mode_str, strlen(next_wan_mode_str)) == 0) &&
-            (strncmp(wanmode_status, "Enabled", sizeof("Enabled")) == 0)) {
+       (strncmp(wanmode_status, "Enabled", sizeof("Enabled")) == 0)) {
         SAH_TRACEZ_ERROR(ME, "Wan mode '%s' is already set and enabled, skipping set.", next_wan_mode_str);
         rv = amxd_status_ok;
         goto exit;
