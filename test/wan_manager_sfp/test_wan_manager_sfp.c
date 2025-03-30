@@ -93,17 +93,17 @@
  * @param state unused parameter for the test state (for compatiblity with CMocka)
  */
 void test_wan_manager_sfp_update_sfp_type(UNUSED void** state) {
-    amxc_var_t* data	    = NULL;
-    amxc_var_t* ret 	    = NULL;
+    amxc_var_t* data = NULL;
+    amxc_var_t* ret = NULL;
     amxd_object_t* wanm_obj = NULL;
     amxd_object_t* intf_obj = NULL;
-    amxd_dm_t* dm 	    = NULL;
+    amxd_dm_t* dm = NULL;
 
     amxd_trans_t transaction;
 
     wanm_obj = get_wan_manager_obj();
-    intf_obj =  amxd_object_findf(wanm_obj, "WAN.test_mode.");
-    dm 	     = test_get_dm();
+    intf_obj = amxd_object_findf(wanm_obj, "WAN.test_mode.");
+    dm = test_get_dm();
 
     amxc_var_new(&ret);
 

@@ -274,7 +274,7 @@ void wan_manager_found_ll(physical_type_t found_phys_type) {
 
     sfp_type = GET_CHAR(&ret, "SFPCategory");
     when_null_trace(sfp_type, exit, ERROR, "SFPType returned a NULL value");
-    if ((strnlen(sfp_type, sizeof(sfp_type))) && (strcmp("SFP_UNKNOWN", sfp_type) != 0)) {
+    if((strnlen(sfp_type, sizeof(sfp_type))) && (strcmp("SFP_UNKNOWN", sfp_type) != 0)) {
         retval_get = get_sfp_type();
         if(retval_get != 0) {
             SAH_TRACEZ_ERROR(ME, "Failed to execute get-sfp-type function '%d'", retval_get);

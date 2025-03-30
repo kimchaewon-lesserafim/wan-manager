@@ -43,16 +43,16 @@
 char* test = NULL;
 
 static int read_sfp_category(UNUSED const char* function_name,
-                            UNUSED amxc_var_t* args,
-                            UNUSED amxc_var_t* ret) {
+                             UNUSED amxc_var_t* args,
+                             UNUSED amxc_var_t* ret) {
     amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, ret, "SFPCategory", "SFP_UNKNOWN");
     return 0;
 }
 
 static int detect_sfp_category_change(UNUSED const char* function_name,
-                            UNUSED amxc_var_t* args,
-                            UNUSED amxc_var_t* ret) {
+                                      UNUSED amxc_var_t* args,
+                                      UNUSED amxc_var_t* ret) {
     return 0;
 }
 
