@@ -13,6 +13,7 @@ DSLITE_SRCDIR = $(realpath ../../src/dslite)
 CELLULAR_SRCDIR = $(realpath ../../src/cellular)
 LINK_SRCDIR = $(realpath ../../src/link)
 NETWORK_SELECTOR_SRCDIR = $(realpath ../../src/network-selector)
+SFP_SRCDIR = $(realpath ../../src/sfp)
 HOOK_SRCDIR = $(realpath ../../src/hooks)
 
 OBJDIR = $(realpath ../../output/$(MACHINE)/coverage)
@@ -32,6 +33,7 @@ SOURCES += $(wildcard $(CELLULAR_SRCDIR)/*.c)
 SOURCES += $(wildcard $(STATICC_SRCDIR)/*.c)
 SOURCES += $(wildcard $(LINK_SRCDIR)/*.c)
 SOURCES += $(wildcard $(NETWORK_SELECTOR_SRCDIR)/*.c)
+SOURCES += $(wildcard $(SFP_SRCDIR)/*.c)
 SOURCES += $(wildcard $(HOOK_SRCDIR)/*.c)
 
 CFLAGS += -Werror -Wall -Wextra -Wno-attributes\

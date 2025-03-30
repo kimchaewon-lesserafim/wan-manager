@@ -21,6 +21,7 @@ DSLITE_INT_SRC = ./dslite
 CELLULAR_INT_SRC = ./cellular
 LINK_INT_SRC = ./link
 NETWORK_SELECTOR_SRC = ./network-selector
+SFP_SRC = ./sfp
 HOOK_SRC = ./hooks
 
 INCDIR_PRIV = ../include_priv
@@ -42,9 +43,9 @@ SRC = $(wildcard $(SRCDIR)/*.c 				\
 				 $(DNS_INT_SRC)/*.c \
 				 $(LINK_INT_SRC)/*.c \
 				 $(NETWORK_SELECTOR_SRC)/*.c \
+				 $(SFP_SRC)/*.c \
 				 $(CELLULAR_INT_SRC)/*.c \
 				 $(HOOK_SRC)/*.c)
-
 
 OBJECTS = $(addprefix $(OBJDIR)/,$(notdir $(SRC:.c=.o)))
 
@@ -127,6 +128,10 @@ $(OBJDIR)/%.o: $(HOOK_SRC)/%.c | $(OBJDIR)/
 	@$(CC) $(CFLAGS) -MM -MP -MT '$(@) $(@:.o=.d)' -MF $(@:.o=.d) $(<)
 
 $(OBJDIR)/%.o: $(NETWORK_SELECTOR_SRC)/%.c | $(OBJDIR)/
+	$(CC) $(CFLAGS) -c -o $@ $<
+	@$(CC) $(CFLAGS) -MM -MP -MT '$(@) $(@:.o=.d)' -MF $(@:.o=.d) $(<)
+
+$(OBJDIR)/%.o: $(SFP_SRC)/%.c | $(OBJDIR)/
 	$(CC) $(CFLAGS) -c -o $@ $<
 	@$(CC) $(CFLAGS) -MM -MP -MT '$(@) $(@:.o=.d)' -MF $(@:.o=.d) $(<)
 
