@@ -256,7 +256,6 @@ void wan_manager_found_ll(physical_type_t found_phys_type) {
     amxc_llist_t current_list;
     bool wan_mode_enabled = false;
 
-    const char* current_phys_type = NULL;
     const char* sfp_type = NULL;
     int retval = amxd_status_unknown_error;
     int retval_get = amxd_status_unknown_error;
