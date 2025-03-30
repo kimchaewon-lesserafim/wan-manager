@@ -75,9 +75,11 @@ extern "C" {
 #define MOD_AUTOSENSING_CTRL    "autosensing-ctrl"
 #define MOD_DM_MNGR             "dm-mngr"
 
+void autosensing_found_mode(void);
 int autosensing_init(void);
 int mod_autosensing_start(void);
 int mod_autosensing_stop(void);
+int mod_autosensing_notify_intf_changed(const char* intf, bool up, bool restart);
 
 #ifdef __cplusplus
 }

@@ -92,18 +92,17 @@
 
 #define ME "wan-man"
 
+#define NEEDLE_ETHERNET "Device.Ethernet.Interface."
+#define NEEDLE_BRIDGE "Device.Bridging.Bridge."
+#define NEEDLE_GPON "Device.XPON."
+#define NEEDLE_WWAN "Device.Cellular.Interface."
+
 typedef enum {
     WAN_Mode_Enabled = 0,
     WAN_Mode_Disabled,
     WAN_Mode_Error,
     WAN_Mode_Nr_
 } wan_mode_status_t;
-
-typedef enum {
-    OPERATION_MODE_UNKNOWN,
-    OPERATION_MODE_AUTOMATIC,
-    OPERATION_MODE_MANUAL
-} operation_mode_t;
 
 typedef struct {
     mode_ctrl_t mode;
@@ -139,14 +138,12 @@ static mode_ctrl_t get_wan_mode_type(amxd_object_t* interface,
                                      bool include_type,
                                      const char* custom_ipv4_mode,
                                      const char* custom_ipv6_mode);
-static bool wan_mode_different_physical_type(amxd_object_t* const current, amxd_object_t* const new_mode);
-static mode_ctrl_t wan_mode_convert_from_str(const char* mode, bool ipv4);
 static const char* wan_mode_status_to_str(wan_mode_status_t status);
 static amxd_status_t wan_mode_set_status(amxd_object_t* const object, wan_mode_status_t status);
-static operation_mode_t update_operation_mode(const char* new_operation_mode);
-static operation_mode_t startup_wan_autosensing(void);
+static void update_operation_mode(const char* new_operation_mode, const char* sensing_policy, bool override_boot);
+static void startup_wan_autosensing(void);
 
-static void update_sensing(void) {
+void update_sensing(void) {
     SAH_TRACEZ_IN(ME);
     const char* current_operation_mode = object_const_string(wan_manager, "OperationMode");
     const char* sensing_policy = object_const_string(wan_manager, "SensingPolicy");
@@ -163,24 +160,6 @@ static void update_sensing(void) {
 exit:
     SAH_TRACEZ_OUT(ME);
     return;
-}
-
-static amxd_status_t enable_current_wan_mode(void) {
-    SAH_TRACEZ_IN(ME);
-    amxd_status_t rc = amxd_status_unknown_error;
-    amxd_object_t* current_wan_mode_obj = get_current_wan_mode();
-
-    when_null_trace(current_wan_mode_obj, exit, ERROR, "Current wan mode object could not be found");
-
-    rc = wan_mode_enable(current_wan_mode_obj, NULL, true);
-    if(rc != amxd_status_ok) {
-        wan_mode_set_status(current_wan_mode_obj, WAN_Mode_Error);
-        SAH_TRACEZ_WARNING(ME, "Failed to enable current WANMode '%s', error '%d'", current_wan_mode_obj->name, rc);
-    }
-
-exit:
-    SAH_TRACEZ_OUT(ME);
-    return rc;
 }
 
 void wan_mode_init(void) {
@@ -213,8 +192,6 @@ void wan_mode_init(void) {
         SAH_TRACEZ_INFO(ME, "Loading controller '%s' %s", name, rv ? "failed" : "successful");
         when_failed(rv, exit);
     }
-
-    nm_query_ll_init();
 exit:
     amxc_string_clean(&mod_path);
     amxc_var_clean(&lcontrollers);
@@ -233,20 +210,52 @@ void wan_mode_cleanup(void) {
     SAH_TRACEZ_OUT(ME);
 }
 
-static const char* get_physical_type_for_current_wan_mode(void) {
-    SAH_TRACEZ_IN(ME);
-    amxd_object_t* wan_mode_inst = get_current_wan_mode();
-    const char* physical_type = NULL;
-
-    when_null_trace(wan_mode_inst, exit, ERROR, "Could not find the current wan-mode");
-    physical_type = object_const_string(wan_mode_inst, "PhysicalType");
-exit:
-    SAH_TRACEZ_OUT(ME);
-    return physical_type;
+physical_type_t get_physical_type_by_reference(const char* physical_reference) {
+    physical_type_t result = physical_type_last;
+    if(strstr(physical_reference, NEEDLE_ETHERNET) != NULL) {
+        result = physical_type_ethernet;
+    } else if(strstr(physical_reference, NEEDLE_BRIDGE) != NULL) {
+        result = physical_type_bridge;
+    } else if(strstr(physical_reference, NEEDLE_GPON) != NULL) {
+        result = physical_type_gpon;
+    } else if(strstr(physical_reference, NEEDLE_WWAN) != NULL) {
+        result = physical_type_wwan;
+    }
+    return result;
 }
 
-void wan_manager_found_ll(const char* found_phys_type) {
+physical_type_t get_physical_type(amxd_object_t* wan_mode) {
     SAH_TRACEZ_IN(ME);
+    physical_type_t result = physical_type_last;
+    const char* physical_type = NULL;
+    const char* physical_reference = NULL;
+
+    when_null_trace(wan_mode, exit, ERROR, "Could not find wan-mode");
+    physical_type = object_const_string(wan_mode, "PhysicalType");
+    physical_reference = object_const_string(wan_mode, "PhysicalReference");
+
+    if(str_empty(physical_reference)) {
+        result = string_to_physical_type(physical_type);
+    } else {
+        result = get_physical_type_by_reference(physical_reference);
+    }
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return result;
+}
+
+void wan_manager_found_ll(physical_type_t found_phys_type) {
+    SAH_TRACEZ_IN(ME);
+    const char* operation_mode = object_const_string(wan_manager, "OperationMode");
+    physical_type_t current_phys_type = physical_type_last;
+    amxd_object_t* wanm_obj = amxd_dm_findf(wan_get_dm(), "WANManager.");
+    bool apply = amxd_object_get_value(bool, wanm_obj, "ApplyAtNextBoot", NULL);
+    const char* current_wanmodes = get_current_wan_mode_str();
+    amxc_string_t current_wan_modes_str;
+    amxc_llist_t current_list;
+    bool wan_mode_enabled = false;
+
     const char* current_phys_type = NULL;
     const char* sfp_type = NULL;
     int retval = amxd_status_unknown_error;
@@ -254,6 +263,9 @@ void wan_manager_found_ll(const char* found_phys_type) {
     amxc_var_t ret;
     amxc_var_init(&ret);
     amxc_var_set_type(&ret, AMXC_VAR_ID_HTABLE);
+
+    amxc_string_init(&current_wan_modes_str, 0);
+    amxc_llist_init(&current_list);
 
     retval = read_sfp_category(&ret);
     if((retval = read_sfp_category(&ret)) != 0) {
@@ -271,21 +283,36 @@ void wan_manager_found_ll(const char* found_phys_type) {
         goto exit;
     }
 
-    operation_mode_t operation_mode = startup_wan_autosensing();
-    amxd_object_t* wanm_obj = amxd_dm_findf(wan_get_dm(), "WANManager.");
-    bool apply = amxd_object_get_value(bool, wanm_obj, "ApplyAtNextBoot", NULL);
+    if(strcmp(operation_mode, "Automatic") == 0) {
+        startup_wan_autosensing();
+        goto exit;
+    }
 
+    when_str_empty_trace(current_wanmodes, exit, ERROR, "Current wan mode objects could not be found");
     when_false(apply, exit);
-    current_phys_type = get_physical_type_for_current_wan_mode();
-    when_null_trace(current_phys_type, exit, ERROR, "Failed to get the physical type for the current wan mode");
 
-    if((strcmp(found_phys_type, current_phys_type) == 0) && (operation_mode != OPERATION_MODE_AUTOMATIC)) {
+    amxc_string_set(&current_wan_modes_str, current_wanmodes);
+    amxc_string_split_to_llist(&current_wan_modes_str, &current_list, ',');
+    amxc_llist_for_each(it, &current_list) {
+        const char* wan_mode = amxc_string_get(amxc_string_from_llist_it(it), 0);
+        amxd_object_t* wan_mode_obj = get_wan_mode(wan_mode);
+        when_null_trace(wan_mode_obj, exit, ERROR, "Cannot get WANMode object");
+        current_phys_type = get_physical_type(wan_mode_obj);
+        when_true_trace(current_phys_type == physical_type_last, exit, ERROR, "Failed to get the physical type for the current wan mode");
+        if(found_phys_type == current_phys_type) {
+            amxd_status_t rc = wan_mode_enable(wan_mode_obj, true);
+            if(rc != amxd_status_ok) {
+                wan_mode_set_status(wan_mode_obj, WAN_Mode_Error);
+                SAH_TRACEZ_WARNING(ME, "Failed to enable current WANMode '%s', error '%d'", wan_mode_obj->name, rc);
+            }
+            wan_mode_enabled = true;
+        }
+    }
+
+    if(wan_mode_enabled) {
         amxd_status_t rv = amxd_status_unknown_error;
         amxd_trans_t trans;
         amxd_trans_init(&trans);
-
-        enable_current_wan_mode();
-
         amxd_trans_select_object(&trans, wanm_obj);
         amxd_trans_set_value(bool, &trans, "ApplyAtNextBoot", false);
         rv = amxd_trans_apply(&trans, wan_get_dm());
@@ -293,47 +320,63 @@ void wan_manager_found_ll(const char* found_phys_type) {
         amxd_trans_clean(&trans);
         when_failed_trace(rv, exit, ERROR, "Failed to disable 'ApplyAtNextBoot'");
     }
+
 exit:
     amxc_var_clean(&ret);
+    amxc_llist_clean(&current_list, amxc_string_list_it_free);
+    amxc_string_clean(&current_wan_modes_str);
     SAH_TRACEZ_OUT(ME);
 }
 
-static operation_mode_t startup_wan_autosensing(void) {
+static void startup_wan_autosensing(void) {
     SAH_TRACEZ_IN(ME);
-    operation_mode_t rv = OPERATION_MODE_UNKNOWN;
-    const amxc_var_t* var_operation_mode = NULL;
+    const char* current_operation_mode = NULL;
+    const char* sensing_policy = NULL;
+    amxd_object_t* wan_obj = amxd_object_get(wan_manager, "WAN");
 
     when_true(wan_autosensing_can_start, exit);
     when_null_trace(wan_manager, exit, ERROR, "Did not get the wan-manager object yet");
+    current_operation_mode = object_const_string(wan_manager, "OperationMode");
+    sensing_policy = object_const_string(wan_manager, "SensingPolicy");
+
+    // All WANModes that need to be sensed should have a lower layer
+    amxd_object_for_each(instance, it, wan_obj) {
+        amxd_object_t* instance = amxc_container_of(it, amxd_object_t, it);
+        when_null(instance, exit);
+        if(amxd_object_get_value(bool, instance, "EnableSensing", NULL)) {
+            nm_query_ll_info_t* info = (nm_query_ll_info_t*) instance->priv;
+            when_null(info, exit);
+            when_str_empty_trace(info->lower_layer, exit, INFO, "Waiting on WANMode %s", amxd_object_get_name(instance, AMXD_OBJECT_NAMED));
+        }
+    }
 
     wan_autosensing_can_start = true;
-    var_operation_mode = amxd_object_get_param_value(wan_manager, "OperationMode");
-    rv = update_operation_mode(GET_CHAR(var_operation_mode, NULL));
+    update_operation_mode(current_operation_mode, sensing_policy, true);
 
 exit:
     SAH_TRACEZ_OUT(ME);
-    return rv;
+    return;
 }
 
-static operation_mode_t update_operation_mode(const char* new_operation_mode) {
+static void update_operation_mode(const char* new_operation_mode, const char* sensing_policy, bool override_boot) {
     SAH_TRACEZ_IN(ME);
-    operation_mode_t rv = OPERATION_MODE_UNKNOWN;
     when_str_empty_trace(new_operation_mode, exit, ERROR, "Bad new operation mode value");
 
     SAH_TRACEZ_INFO(ME, "WANManager set sensing mode to %s", new_operation_mode);
     if(0 == strcmp(new_operation_mode, "Automatic")) {
+        when_str_empty_trace(sensing_policy, exit, ERROR, "Bad sensing policy value");
         when_false_trace(wan_autosensing_can_start, exit, WARNING, "Not able to start autosensing, physical interface not known yet");
+        when_true_trace(!override_boot && strcmp(sensing_policy, "AtBoot") == 0, exit, INFO, "Not starting autosensing since Policy is AtBoot");
+        when_true_trace(!override_boot && strcmp(sensing_policy, "Sticky") == 0, exit, INFO, "Not starting autosensing explicitly since Policy is Sticky, waiting on NetModel events");
         mod_autosensing_start();
-        rv = OPERATION_MODE_AUTOMATIC;
     } else if(0 == strcmp(new_operation_mode, "Manual")) {
         mod_autosensing_stop();
-        rv = OPERATION_MODE_MANUAL;
     } else {
         SAH_TRACEZ_ERROR(ME, "Unsupported operation mode[%s]", new_operation_mode);
     }
 exit:
     SAH_TRACEZ_OUT(ME);
-    return rv;
+    return;
 }
 
 /**
@@ -354,7 +397,7 @@ amxd_status_t wan_mode_dm_set(const char* wan_mode, const char* operation_mode) 
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     amxd_trans_select_object(&trans, wan_manager);
     if(wan_mode != NULL) {
-        rc = is_valid_mode(wan_mode);
+        rc = is_valid_mode_list(wan_mode);
         when_failed_trace(rc, exit, ERROR, "Invalid wan mode '%s', mode not set in datamodel", wan_mode);
         amxd_trans_set_value(cstring_t, &trans, "WANMode", wan_mode);
     }
@@ -369,35 +412,166 @@ exit:
     return rc;
 }
 
-amxd_status_t wan_mode_set(const char* wan_mode_to_set, const char* active_wan_mode) {
+
+static bool wan_mode_different_physical_type(const char* current_wan_modes, UNUSED const char* new_wan_modes) {
+    SAH_TRACEZ_IN(ME);
+    bool res = false;
+    amxc_string_t active_wan_modes_str;
+    amxc_string_t new_wan_modes_str;
+    amxc_llist_t new_list;
+    amxc_llist_t active_list;
+    int new_wan_mode_physical_types[physical_type_last] = {0, 0, 0, 0, 0, 0, 0, 0};
+    int active_wan_mode_physical_types[physical_type_last] = {0, 0, 0, 0, 0, 0, 0, 0};
+    int i = 0;
+
+    amxc_string_init(&active_wan_modes_str, 0);
+    amxc_string_init(&new_wan_modes_str, 0);
+    amxc_llist_init(&new_list);
+    amxc_llist_init(&active_list);
+
+    when_str_empty(current_wan_modes, exit);
+    SAH_TRACEZ_INFO(ME, "Change mode: [From = %s, To = %s]", current_wan_modes, new_wan_modes);
+
+    amxc_string_set(&new_wan_modes_str, new_wan_modes);
+    amxc_string_set(&active_wan_modes_str, current_wan_modes);
+
+    amxc_string_split_to_llist(&new_wan_modes_str, &new_list, ',');
+    amxc_string_split_to_llist(&active_wan_modes_str, &active_list, ',');
+    amxc_llist_for_each(it_active, &active_list) {
+        const char* active_mode = amxc_string_get(amxc_string_from_llist_it(it_active), 0);
+        amxd_object_t* wan_mode = NULL;
+        physical_type_t physical_type = physical_type_last;
+        if(str_empty(active_mode)) {
+            continue;
+        }
+        wan_mode = get_wan_mode(active_mode);
+        physical_type = get_physical_type(wan_mode);
+        if(physical_type == physical_type_last) {
+            continue;
+        }
+        active_wan_mode_physical_types[physical_type]++;
+    }
+    amxc_llist_for_each(it_new, &new_list) {
+        const char* new_mode = amxc_string_get(amxc_string_from_llist_it(it_new), 0);
+        amxd_object_t* wan_mode = NULL;
+        physical_type_t physical_type = physical_type_last;
+        if(str_empty(new_mode)) {
+            continue;
+        }
+        wan_mode = get_wan_mode(new_mode);
+        physical_type = get_physical_type(wan_mode);
+        if(physical_type == physical_type_last) {
+            continue;
+        }
+        new_wan_mode_physical_types[physical_type]++;
+    }
+
+    for(i = 0; i < physical_type_last; i++) {
+        // A new physical type is found
+        if((new_wan_mode_physical_types[i] > 0) && (active_wan_mode_physical_types[i] == 0)) {
+            res = true;
+        }
+    }
+
+exit:
+    amxc_llist_clean(&new_list, amxc_string_list_it_free);
+    amxc_llist_clean(&active_list, amxc_string_list_it_free);
+    amxc_string_clean(&new_wan_modes_str);
+    amxc_string_clean(&active_wan_modes_str);
+    SAH_TRACEZ_OUT(ME);
+    return res;
+}
+
+amxd_status_t wan_mode_set(const char* wan_modes_to_set, const char* active_wan_modes) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    amxd_object_t* active_wan_mode_obj = NULL;
-    amxd_object_t* new_wan_mode_obj = NULL;
+    amxc_string_t active_wan_modes_str;
+    amxc_string_t new_wan_modes_str;
+    amxc_llist_t new_list;
+    amxc_llist_t active_list;
+    bool restart_needed = false;
 
-    when_str_empty_status(active_wan_mode, exit, rc = amxd_status_ok);
-    SAH_TRACEZ_INFO(ME, "Change mode: [From = %s, To = %s]", active_wan_mode, wan_mode_to_set);
-    active_wan_mode_obj = get_wan_mode(active_wan_mode);
-    when_null_trace(active_wan_mode_obj, exit, ERROR, "Current wanmode object could not be found");
-    new_wan_mode_obj = get_wan_mode(wan_mode_to_set);
-    when_null_trace(new_wan_mode_obj, exit, ERROR, "%s is not a valid WAN mode", wan_mode_to_set);
+    amxc_string_init(&active_wan_modes_str, 0);
+    amxc_string_init(&new_wan_modes_str, 0);
+    amxc_llist_init(&new_list);
+    amxc_llist_init(&active_list);
 
-    rc = wan_mode_enable(active_wan_mode_obj, NULL, false);
-    when_failed_trace(rc, exit, ERROR, "Failed to disable the previous wan mode");
+    when_str_empty_status(active_wan_modes, exit, rc = amxd_status_ok);
+    when_str_empty_status(wan_modes_to_set, exit, rc = amxd_status_ok);
+    SAH_TRACEZ_INFO(ME, "Change mode: [From = %s, To = %s]", active_wan_modes, wan_modes_to_set);
 
-    rc = wan_mode_dm_set(wan_mode_to_set, NULL);
-    when_failed_trace(rc, exit, ERROR, "Failed to set new WANMode '%s' in the datamodel", wan_mode_to_set);
-    rc = wan_mode_enable(new_wan_mode_obj, active_wan_mode_obj, true);
-    when_failed_trace(rc, exit, WARNING, "Failed to enable '%s' as WANMode", wan_mode_to_set);
 
-    if(wan_mode_different_physical_type(active_wan_mode_obj, new_wan_mode_obj)) {
+    if(wan_mode_different_physical_type(active_wan_modes, wan_modes_to_set)) {
+        restart_needed = true;
+    }
+
+    amxc_string_set(&active_wan_modes_str, active_wan_modes);
+    amxc_string_set(&new_wan_modes_str, wan_modes_to_set);
+
+    amxc_string_split_to_llist(&new_wan_modes_str, &new_list, ',');
+
+    /*
+       First we have to check which of the already active wanmodes need to stay active.
+       These ones are removed from active_wan_modes_str, and new_list.
+       The end result is that active_wan_mode_str contains a list of wanmodes that are no longer needed
+       and new_list contains a list of wanmodes that need to be setup.
+
+       NOTE: When wan_modes_to_set and active_wan_modes are equal,
+       all the wanmodes need to be teared down and setup again. This means we have to skip this step.
+     */
+    if(strcmp(wan_modes_to_set, active_wan_modes) != 0) {
+        amxc_llist_for_each(it, &new_list) {
+            const char* new_wan_mode = amxc_string_get(amxc_string_from_llist_it(it), 0);
+            if(amxc_string_replace(&active_wan_modes_str, new_wan_mode, "", UINT32_MAX) > 0) {
+                amxc_llist_it_take(it);
+                amxc_string_list_it_free(it);
+            }
+        }
+    }
+
+    /* Disable the WANModes that are no longer needed */
+    amxc_string_split_to_llist(&active_wan_modes_str, &active_list, ',');
+    amxc_llist_for_each(active_it, &active_list) {
+        amxd_object_t* active_wan_mode_obj = NULL;
+        const char* new_wan_mode = amxc_string_get(amxc_string_from_llist_it(active_it), 0);
+        if(str_empty(new_wan_mode)) {
+            continue;
+        }
+        active_wan_mode_obj = get_wan_mode(new_wan_mode);
+        when_null_trace(active_wan_mode_obj, exit, ERROR, "Current wanmode object could not be found");
+
+        rc = wan_mode_enable(active_wan_mode_obj, false);
+        when_failed_trace(rc, exit, ERROR, "Failed to disable %s", new_wan_mode);
+    }
+
+    rc = wan_mode_dm_set(wan_modes_to_set, NULL);
+    when_failed_trace(rc, exit, ERROR, "Failed to set new WANModes '%s' in the datamodel", wan_modes_to_set);
+
+    /* Enable the WANModes that are needed */
+    amxc_llist_for_each(new_it, &new_list) {
+        amxd_object_t* new_wan_mode_obj = NULL;
+        const char* new_wan_mode = amxc_string_get(amxc_string_from_llist_it(new_it), 0);
+
+        new_wan_mode_obj = get_wan_mode(new_wan_mode);
+        when_null_trace(new_wan_mode_obj, exit, ERROR, "%s is not a valid WAN mode", new_wan_mode);
+
+        rc = wan_mode_enable(new_wan_mode_obj, true);
+        if(rc != amxd_status_ok) {
+            SAH_TRACEZ_WARNING(ME, "Failed to enable '%s' as WANMode", wan_modes_to_set);
+            wan_mode_set_status(new_wan_mode_obj, WAN_Mode_Error);
+            goto exit;
+        }
+    }
+
+    if(restart_needed) {
         rc = restart();
     }
 
 exit:
-    if(rc != amxd_status_ok) {
-        wan_mode_set_status(new_wan_mode_obj, WAN_Mode_Error);
-    }
+    amxc_llist_clean(&active_list, amxc_string_list_it_free);
+    amxc_llist_clean(&new_list, amxc_string_list_it_free);
+    amxc_string_clean(&new_wan_modes_str);
+    amxc_string_clean(&active_wan_modes_str);
     SAH_TRACEZ_OUT(ME);
     return rc;
 }
@@ -415,15 +589,14 @@ exit:
  * @return amxd_status_t
  */
 static amxd_status_t wan_mode_intf_enable(amxd_object_t* interface,
+                                          const char* wanmode_name,
                                           nm_query_ll_info_t* ll_info,
                                           bool enable,
-                                          amxd_object_t* old_interface,
                                           const char* ipv4_mode_ovr,
                                           const char* ipv6_mode_ovr) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
     amxc_var_t parameters;
-    amxc_var_t* old_params = NULL;
     amxc_var_t* ipv4_var = NULL;
     amxc_var_t* ipv6_var = NULL;
     amxd_object_t* ipv4_addr = NULL;
@@ -444,6 +617,7 @@ static amxd_status_t wan_mode_intf_enable(amxd_object_t* interface,
 
     interface_path = amxd_object_get_path(interface, AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
     amxc_var_add_key(cstring_t, &parameters, "intf_obj_path", interface_path);
+    amxc_var_add_key(cstring_t, &parameters, "wanmode_name", wanmode_name);
 
     it = amxd_object_first_instance(amxd_object_findf(interface, ".IPv4Address."));
     ipv4_addr = amxc_container_of(it, amxd_object_t, it);
@@ -456,9 +630,6 @@ static amxd_status_t wan_mode_intf_enable(amxd_object_t* interface,
 
     amxd_object_get_params(ipv4_addr, ipv4_var, amxd_dm_access_private);
     amxd_object_get_params(ipv6_addr, ipv6_var, amxd_dm_access_private);
-
-    old_params = amxc_var_add_key(amxc_htable_t, &parameters, "old_interface_parameters", NULL);
-    amxd_object_get_params(old_interface, old_params, amxd_dm_access_private);
 
     // Get mode for IPv4 & IPv6
     mode = get_wan_mode_type(interface, true, ipv4_mode_ovr, ipv6_mode_ovr);
@@ -508,33 +679,27 @@ exit:
  * @param enable Enables the mode if set to true, otherwise it disables the mode
  * @return amxd_status_ok if the mode was enabled/disabled correctly, otherwise it returns an error
  */
-amxd_status_t wan_mode_enable(amxd_object_t* wan_mode, amxd_object_t* old_wan_mode, bool enable) {
+amxd_status_t wan_mode_enable(amxd_object_t* wan_mode, bool enable) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
     nm_query_ll_info_t* info = NULL;
-    const char* physical_type = NULL;
 
     when_null_trace(wan_mode, exit, ERROR, "bad wan mode object given");
-    physical_type = object_const_string(wan_mode, "PhysicalType");
 
-    info = get_nm_query_info(physical_type);
-    when_null_trace(info, exit, ERROR, "No info structure found for physical type '%s'", physical_type);
-    when_str_empty_trace(info->lower_layer, exit, ERROR, "LowerLayer for PhysicalType %s returned empty (or null)", physical_type);
+    info = (nm_query_ll_info_t*) wan_mode->priv;
+    when_null_trace(info, exit, ERROR, "No info structure found for physical type '%s'", physical_type_to_string(get_physical_type(wan_mode)));
+    when_str_empty_trace(info->lower_layer, exit, ERROR, "LowerLayer for PhysicalType %s returned empty (or null)", physical_type_to_string(get_physical_type(wan_mode)));
 
     if(!enable) {
         wan_mode_set_status(wan_mode, WAN_Mode_Disabled);
     } else {
-        toggle_upstream_intf(physical_type, true);
+        toggle_upstream_intf(info, true);
     }
 
     amxd_object_for_each(instance, it, amxd_object_findf(wan_mode, ".Intf.")) {
         amxd_object_t* interface = amxc_container_of(it, amxd_object_t, it);
-        amxd_object_t* old_interface = NULL;
-        if(old_wan_mode != NULL) {
-            const char* intf_name = object_const_string(interface, "Name");
-            old_interface = amxd_object_findf(old_wan_mode, ".Intf.[Name == '%s'].", intf_name);
-        }
-        rc = wan_mode_intf_enable(interface, info, enable, old_interface, NULL, NULL);
+        const char* wanmode_name = amxd_object_get_name(wan_mode, AMXD_OBJECT_NAMED);
+        rc = wan_mode_intf_enable(interface, wanmode_name, info, enable, NULL, NULL);
         when_failed_trace(rc, exit, ERROR, "Failed to %s interface '%s' with code %d", enable ? "enable" : "disable",
                           amxd_object_get_name(interface, AMXD_OBJECT_NAMED), rc);
     }
@@ -545,7 +710,6 @@ amxd_status_t wan_mode_enable(amxd_object_t* wan_mode, amxd_object_t* old_wan_mo
     } else {
         rc = dns_mode_unset();
         nm_close_sensing_queries();
-        toggle_upstream_intf(physical_type, false);
     }
     when_failed_trace(rc, exit, ERROR, "failed with code %d, unable to %s the DNS mode", rc, enable ? "set" : "unset");
 
@@ -589,51 +753,6 @@ exit:
     return current_wan_mode_str;
 }
 
-/**
- * @brief This function can be used to get datamodel object for the mode currently set in the WANMode parameter
- * @return The pointer to the amxd_object_t for the WANMode that is currently configured
- */
-amxd_object_t* get_current_wan_mode(void) {
-    SAH_TRACEZ_IN(ME);
-    amxd_object_t* wan_mode_obj = NULL;
-    const char* current_wan_mode_str = get_current_wan_mode_str();
-
-    when_str_empty_trace(current_wan_mode_str, exit, ERROR, "Failed to get the current wanmode");
-
-    wan_mode_obj = get_wan_mode(current_wan_mode_str);
-    when_null_trace(wan_mode_obj, exit, ERROR, "Cannot get current WANMode object");
-
-exit:
-    SAH_TRACEZ_OUT(ME);
-    return wan_mode_obj;
-}
-
-static bool wan_mode_different_physical_type(amxd_object_t* const current, amxd_object_t* const new_mode) {
-    SAH_TRACEZ_IN(ME);
-    bool rc = true;
-    amxc_var_t physical_type_current;
-    amxc_var_t physical_type_new;
-    int result = -1;
-
-    amxc_var_init(&physical_type_current);
-    amxc_var_init(&physical_type_new);
-
-    when_null(current, exit);
-    when_null(new_mode, exit);
-
-    when_failed(amxd_object_get_param(current, "PhysicalType", &physical_type_current), exit);
-    when_failed(amxd_object_get_param(new_mode, "PhysicalType", &physical_type_new), exit);
-    when_failed(amxc_var_compare(&physical_type_current, &physical_type_new, &result), exit);
-
-    rc = (0 != result);
-
-exit:
-    amxc_var_clean(&physical_type_new);
-    amxc_var_clean(&physical_type_current);
-    SAH_TRACEZ_OUT(ME);
-    return rc;
-}
-
 static const char* wan_mode_status_to_str(wan_mode_status_t status) {
     SAH_TRACEZ_IN(ME);
     const char* rv = ((WAN_Mode_Enabled <= status) && (WAN_Mode_Nr_ > status))
@@ -663,23 +782,29 @@ exit:
     return rc;
 }
 
-mode_ctrl_t wan_mode_convert_from_str(const char* mode, bool ipv4) {
+mode_ctrl_t wan_mode_convert_from_str(const char* mode, const ipversion_t ipversion) {
     SAH_TRACEZ_IN(ME);
     mode_cnv_t* lookup = mode_cnv;
     mode_ctrl_t rc = IP_None;
+
+    when_false(ipversion_valid(ipversion), exit);
+    when_null(mode, exit);
+
     while(lookup->str != NULL) {
         if(0 == strcmp(mode, lookup->str)) {
             rc = lookup->mode;
             // keywords static and link are used in both parameter IPv4Mode & IPv6Mode
-            if((rc == IPv4_STATIC) && (ipv4 == false)) {
+            if((rc == IPv4_STATIC) && (ipversion != IPv4)) {
                 rc = IPv6_STATIC;
-            } else if((rc == IPv4_LINK) && (ipv4 == false)) {
+            } else if((rc == IPv4_LINK) && (ipversion != IPv4)) {
                 rc = IPv6_LINK;
             }
             break;
         }
         lookup++;
     }
+
+exit:
     SAH_TRACEZ_OUT(ME);
     return rc;
 }
@@ -702,16 +827,16 @@ static mode_ctrl_t get_wan_mode_type(amxd_object_t* interface,
     if(include_type == true) {
         type = GET_CHAR(&data, "Type");
         when_str_empty_trace(type, exit, ERROR, "Empty 'Type' parameter");
-        mode = (int) wan_mode_convert_from_str(type, false);
+        mode = (int) wan_mode_convert_from_str(type, IPv6);
     }
 
     ipv4mode = custom_ipv4_mode == NULL ? GET_CHAR(&data, "IPv4Mode") : custom_ipv4_mode;
     when_str_empty_trace(ipv4mode, exit, ERROR, "Empty 'IPv4Mode' parameter");
-    mode |= (int) wan_mode_convert_from_str(ipv4mode, true);
+    mode |= (int) wan_mode_convert_from_str(ipv4mode, IPv4);
 
     ipv6mode = custom_ipv6_mode == NULL ? GET_CHAR(&data, "IPv6Mode") : custom_ipv6_mode;
     when_str_empty_trace(ipv6mode, exit, ERROR, "Empty 'IPv6Mode' parameter");
-    mode |= (int) wan_mode_convert_from_str(ipv6mode, false);
+    mode |= (int) wan_mode_convert_from_str(ipv6mode, IPv6);
 
     SAH_TRACEZ_INFO(ME, "Type '%s', ipv4 '%s', ipv6 '%s': mode %#06X",
                     include_type ? type : "", ipv4mode, ipv6mode, mode);
@@ -726,10 +851,13 @@ void _update_autosensing(UNUSED const char* const event_name,
                          const amxc_var_t* const event_data,
                          UNUSED void* const priv) {
     SAH_TRACEZ_IN(ME);
+    const char* sensing_policy = object_const_string(wan_manager, "SensingPolicy");
+
     SAH_TRACEZ_INFO(ME, "Toggling OperationMode from %s to %s",
                     GETP_CHAR(event_data, "parameters.OperationMode.from"),
                     GETP_CHAR(event_data, "parameters.OperationMode.to"));
-    update_operation_mode(GETP_CHAR(event_data, "parameters.OperationMode.to"));
+
+    update_operation_mode(GETP_CHAR(event_data, "parameters.OperationMode.to"), sensing_policy, false);
     SAH_TRACEZ_OUT(ME);
 }
 
@@ -749,28 +877,30 @@ void _wan_sensing_toggled(UNUSED const char* const event_name,
     SAH_TRACEZ_OUT(ME);
 }
 
-static void ip_mode_toggled(const amxc_var_t* const event_data, bool ipv4) {
+void _wan_sensing_priority_changed(UNUSED const char* const event_name,
+                                   UNUSED const amxc_var_t* const event_data,
+                                   UNUSED void* const priv) {
     SAH_TRACEZ_IN(ME);
-    const char* ip_type = ipv4 ? "IPv4Mode" : "IPv6Mode";
+    update_sensing();
+    SAH_TRACEZ_OUT(ME);
+}
+
+static void ip_mode_toggled(const amxc_var_t* const event_data, const ipversion_t ipversion) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
     nm_query_ll_info_t* info = NULL;
     amxd_object_t* wan_mode_obj = NULL;
     amxd_object_t* intf_obj = NULL;
-    amxc_var_t* ip_mode_arg = GET_ARG(GET_ARG(event_data, "parameters"), ip_type);
+    amxc_var_t* ip_mode_arg = NULL;
     const char* new_ip_mode = NULL;
     const char* ipv4_mode_ovr = NULL;
     const char* ipv6_mode_ovr = NULL;
-    const char* physical_type = NULL;
     const char* current_operation_mode = object_const_string(get_wan_manager_obj(), "OperationMode");
     const char* wan_mode_name = NULL;
+    const char* current_wan_mode = get_current_wan_mode_str();
 
-    new_ip_mode = GET_CHAR(ip_mode_arg, "to");
-    if(ipv4) {
-        ipv4_mode_ovr = GET_CHAR(ip_mode_arg, "from");
-    } else {
-        ipv6_mode_ovr = GET_CHAR(ip_mode_arg, "from");
-    }
-
+    when_false(ipversion_valid(ipversion), exit);
+    when_null_trace(current_wan_mode, exit, ERROR, "Could not get current wan modes");
     when_str_empty_trace(current_operation_mode, exit, ERROR, "Could not get current operation mode");
     when_true_trace(strcmp(current_operation_mode, "Automatic") == 0, exit, WARNING, "Ignoring changes made when autosensing is active");
 
@@ -782,23 +912,29 @@ static void ip_mode_toggled(const amxc_var_t* const event_data, bool ipv4) {
     wan_mode_name = amxd_object_get_name(wan_mode_obj, AMXD_OBJECT_NAMED);
     when_str_empty_trace(wan_mode_name, exit, ERROR, "The event WANMode is null or empty");
 
+    ip_mode_arg = GET_ARG(GET_ARG(event_data, "parameters"), ipversion == IPv4 ? "IPv4Mode" : "IPv6Mode");
+    new_ip_mode = GET_CHAR(ip_mode_arg, "to");
+    if(ipversion == IPv4) {
+        ipv4_mode_ovr = GET_CHAR(ip_mode_arg, "from");
+    } else {
+        ipv6_mode_ovr = GET_CHAR(ip_mode_arg, "from");
+    }
+
     // If the event WANMode is different than the current WANMode, then do nothing
-    if(strcmp(wan_mode_name, get_current_wan_mode_str()) != 0) {
-        SAH_TRACEZ_WARNING(ME, "The event WANMode {%s} is different than current: %s ", wan_mode_name, get_current_wan_mode_str());
+    if(strcmp(wan_mode_name, current_wan_mode) != 0) {
+        SAH_TRACEZ_WARNING(ME, "The event WANMode {%s} is different than current: %s ", wan_mode_name, current_wan_mode);
         rc = amxd_status_ok;
         goto exit;
     }
 
-    physical_type = object_const_string(wan_mode_obj, "PhysicalType");
-
-    info = get_nm_query_info(physical_type);
-    when_null_trace(info, exit, ERROR, "No info structure found for PhysicalType '%s'", physical_type);
+    info = (nm_query_ll_info_t*) wan_mode_obj->priv;
+    when_null_trace(info, exit, ERROR, "No info structure found");
 
     // Disable the previous ip mode of the interface
-    rc = wan_mode_intf_enable(intf_obj, info, false, intf_obj, ipv4_mode_ovr, ipv6_mode_ovr);
+    rc = wan_mode_intf_enable(intf_obj, wan_mode_name, info, false, ipv4_mode_ovr, ipv6_mode_ovr);
     when_failed_trace(rc, exit, ERROR, "Failed to disable IPMode '%s' in the datamodel", GET_CHAR(ip_mode_arg, "from"));
     // Enable the current ip mode of the interface object
-    rc = wan_mode_intf_enable(intf_obj, info, true, intf_obj, NULL, NULL);
+    rc = wan_mode_intf_enable(intf_obj, wan_mode_name, info, true, NULL, NULL);
     when_failed_trace(rc, exit, ERROR, "Failed to enable '%s' as IPMode", new_ip_mode);
 
     (void) new_ip_mode;
@@ -815,7 +951,7 @@ void _ipv4_mode_toggled(UNUSED const char* const event_name,
                         const amxc_var_t* const event_data,
                         UNUSED void* const priv) {
     SAH_TRACEZ_IN(ME);
-    ip_mode_toggled(event_data, true);
+    ip_mode_toggled(event_data, IPv4);
     SAH_TRACEZ_OUT(ME);
     return;
 }
@@ -824,7 +960,7 @@ void _ipv6_mode_toggled(UNUSED const char* const event_name,
                         const amxc_var_t* const event_data,
                         UNUSED void* const priv) {
     SAH_TRACEZ_IN(ME);
-    ip_mode_toggled(event_data, false);
+    ip_mode_toggled(event_data, IPv6);
     SAH_TRACEZ_OUT(ME);
     return;
 }
@@ -839,7 +975,6 @@ void _app_start(UNUSED const char* const event_name,
 
     amxd_object_for_each(instance, it, wan_obj) {
         amxd_object_t* instance = amxc_container_of(it, amxd_object_t, it);
-        const char* phy_type = object_const_string(instance, "PhysicalType");
-        nm_query_ll_add(phy_type);
+        nm_query_ll_add(instance);
     }
 }

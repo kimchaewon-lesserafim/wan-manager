@@ -117,6 +117,8 @@ void test_wan_manager_change_wan_mode_intf_type(UNUSED void** state) {
     amxd_trans_set_value(cstring_t, &transaction, "PhysicalType", "Ethernet");
     amxd_trans_apply(&transaction, test_get_dm());
 
+    expect_netmodel_openQuery_getIntfs("eth_intf && upstream");
+    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0.");
     test_handle_events();
 
     intf = amxd_object_get_value(cstring_t, wan_mode, "PhysicalType", NULL);
@@ -147,29 +149,6 @@ void test_wan_manager_automatic_mode_enable_autosensing_module(UNUSED void** sta
     free(operation_mode);
 }
 
-/**
- * This test makes sure that
- *      * the _getCurrentWANModeStatus provides the correct values to the netmodel_isUp function,
- *        this check is done by the __wrap_netmodel_isUp function
- *      * the function correctly populates the return with the netmodel_isUp result
- *        mocked by setting the return with the set_isUp_result function
- */
-void test_getCurrentWANModeStatus(UNUSED void** state) {
-    amxc_var_t ret;
-
-    set_isUp_result(false);
-    amxc_var_init(&ret);
-    assert_int_equal(0, _getCurrentWANModeStatus(NULL, NULL, NULL, &ret));
-    assert_false(GET_BOOL(&ret, "active"));
-    amxc_var_clean(&ret);
-
-    set_isUp_result(true);
-    amxc_var_init(&ret);
-    assert_int_equal(0, _getCurrentWANModeStatus(NULL, NULL, NULL, &ret));
-    assert_true(GET_BOOL(&ret, "active"));
-    amxc_var_clean(&ret);
-}
-
 static void reset_apply_at_next_boot(amxd_object_t* wanm_obj) {
     amxd_trans_t trans;
     amxd_trans_init(&trans);
@@ -182,24 +161,40 @@ static void reset_apply_at_next_boot(amxd_object_t* wanm_obj) {
 }
 
 void test_apply_at_next_boot(UNUSED void** state) {
+    const char* current_wanmodes = get_current_wan_mode_str();
+    amxc_string_t current_wan_modes_str;
+    amxc_llist_t current_list;
     amxd_object_t* wanm_obj = amxd_dm_findf(wan_get_dm(), "WANManager.");
     bool apply = amxd_object_get_value(bool, wanm_obj, "ApplyAtNextBoot", NULL);
+
+    amxc_string_init(&current_wan_modes_str, 0);
+    amxc_llist_init(&current_list);
+
     assert_false(apply);
+    assert_non_null(current_wanmodes);
 
-    reset_apply_at_next_boot(wanm_obj);
-    apply = amxd_object_get_value(bool, wanm_obj, "ApplyAtNextBoot", NULL);
-    assert_true(apply);
+    amxc_string_set(&current_wan_modes_str, current_wanmodes);
+    amxc_string_split_to_llist(&current_wan_modes_str, &current_list, ',');
+    amxc_llist_for_each(it, &current_list) {
+        physical_type_t physical_type = physical_type_last;
+        const char* wan_mode = amxc_string_get(amxc_string_from_llist_it(it), 0);
+        amxd_object_t* wan_mode_obj = get_wan_mode(wan_mode);
 
-    amxd_object_t* wan_mode_inst = get_current_wan_mode();
-    char* physical_type = NULL;
+        assert_non_null(wan_mode_obj);
 
-    assert_non_null(wan_mode_inst);
-    physical_type = amxd_object_get_value(cstring_t, wan_mode_inst, "PhysicalType", NULL);
-    assert_non_null(physical_type);
+        reset_apply_at_next_boot(wanm_obj);
+        apply = amxd_object_get_value(bool, wanm_obj, "ApplyAtNextBoot", NULL);
+        assert_true(apply);
 
-    wan_manager_found_ll(physical_type);
+        physical_type = get_physical_type(wan_mode_obj);
+        assert_false(physical_type == physical_type_last);
 
-    apply = amxd_object_get_value(bool, wanm_obj, "ApplyAtNextBoot", NULL);
-    assert_false(apply);
-    free(physical_type);
+        wan_manager_found_ll(physical_type);
+
+        apply = amxd_object_get_value(bool, wanm_obj, "ApplyAtNextBoot", NULL);
+        assert_false(apply);
+    }
+
+    amxc_llist_clean(&current_list, amxc_string_list_it_free);
+    amxc_string_clean(&current_wan_modes_str);
 }
