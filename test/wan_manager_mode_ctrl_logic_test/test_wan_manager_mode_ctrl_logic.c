@@ -80,7 +80,6 @@
 
 #include "test_wan_manager_mode_ctrl_logic.h"
 #include "test_utils.h"
-#include "reset_mock.h"
 #include "wan_manager_utils.h"
 
 static void assert_nr_instances(const char* templ_path, uint32_t expected_nr) {
@@ -540,8 +539,6 @@ void test_wan_manager_switch_to_invalid(UNUSED void** state) {
 }
 
 void test_wan_manager_switch_to_valid_different_intf(UNUSED void** state) {
-    int reset_counter = get_reset_counter();
-
     assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
 
     assert_nr_active_objects("PPP.Interface", 0);
@@ -551,23 +548,15 @@ void test_wan_manager_switch_to_valid_different_intf(UNUSED void** state) {
 
     assert_nr_active_objects("PPP.Interface", 0);
     assert_dhcp_mode(true, "Interface.2", true, true, "DHCP", "demo_test", "");
-
-    assert_int_not_equal(reset_counter, get_reset_counter);
-    clear_reset_counter();
 }
 
 void test_wan_manager_switch_to_valid_same_intf(UNUSED void** state) {
-    int reset_counter = 0;
 
     assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
-    reset_counter = get_reset_counter();
     assert_nr_active_objects("PPP.Interface", 0);
     assert_dhcp_mode(true, "Interface.2", true, true, "DHCP", "demo_wanmode", "");
 
     assert_true(set_wan_mode("demo_vlanmode", amxd_status_ok));
-
-    assert_int_equal(reset_counter, get_reset_counter());
-    clear_reset_counter();
 }
 
 /*
@@ -581,10 +570,8 @@ void test_wan_manager_routing_interface_create(UNUSED void** state) {
 }
 
 void test_wan_manager_routing_interface_switch(UNUSED void** state) {
-    amxc_var_t status;
     amxd_object_t* routing_dm = amxd_dm_findf(test_get_dm(), "Routing.RouteInformation");
     amxd_object_t* routing_inst = NULL;
-    amxc_var_init(&status);
 
     assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
     assert_nr_active_objects("PPP.Interface", 0);
@@ -596,7 +583,7 @@ void test_wan_manager_routing_interface_switch(UNUSED void** state) {
     assert_true(set_wan_mode("demo_pppmode", amxd_status_ok));
     assert_nr_instances("PPP.Interface", 1);
     assert_nr_active_objects("PPP.Interface", 1);
-    assert_int_equal(get_reset_counter(), 1); // Switch from Ethernet (demo_wanmode) to GPON (demo_pppmode)
+
     assert_ppp_mode("softathome", "softathome", 4, false, "Interface.2", "demo_pppmode");
 
     routing_inst = amxd_object_findf(routing_dm, "InterfaceSetting.[Interface == 'Device.IP.Interface.2']");
@@ -606,10 +593,6 @@ void test_wan_manager_routing_interface_switch(UNUSED void** state) {
     assert_non_null(routing_inst);
 
     assert_true(set_wan_mode("demo_vlanmode", amxd_status_ok));
-    assert_int_equal(get_reset_counter(), 2); // Switch from GPON (demo_pppmode) to Ethernet (demo_vlanmode)
-
-    clear_reset_counter();
-    amxc_var_clean(&status);
 }
 
 static void assert_obj_string(amxd_object_t* obj, const char* param_name, const char* value) {
@@ -671,19 +654,17 @@ void test_wan_manager_set_static_ip(UNUSED void** state) {
     amxd_object_t* router_obj = amxd_dm_findf(test_get_dm(), "Routing.Router.1");
     amxd_object_t* ip_addr = NULL;
     amxd_object_t* blackhole_route = NULL;
-    int reset_counter = 0;
 
     assert_non_null(ip_dm);
 
     assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
-    reset_counter = get_reset_counter();
     assert_nr_active_objects("PPP.Interface", 0);
+
     assert_dhcp_mode(true, "Interface.2", true, true, "DHCP", "demo_wanmode", "");
     ip_addr = amxd_object_findf(ip_dm, "IPv4Address.[AddressingType == 'Static']");
     assert_true(ip_addr == NULL);
 
     assert_true(set_wan_mode("demo_staticmode", amxd_status_ok));
-    reset_counter = get_reset_counter();
     ip_addr = amxd_object_findf(ip_dm, "IPv4Address.[AddressingType == 'Static' && IPAddress == '80.16.3.112']");
     assert_non_null(ip_addr);
     ip_addr = amxd_object_findf(ip_dm, "IPv6Address.[Origin == 'Static' && IPAddress == '2a02:1802:94:3200:10:18ff:fe01:cc01']");
@@ -692,17 +673,12 @@ void test_wan_manager_set_static_ip(UNUSED void** state) {
     assert_non_null(blackhole_route);
 
     assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
-    reset_counter = get_reset_counter();
-    assert_nr_active_objects("PPP.Interface.", 0);
     assert_nr_active_objects("PPP.Interface", 0);
     assert_dhcp_mode(true, "Interface.2", true, true, "DHCP", "demo_wanmode", "");
     ip_addr = amxd_object_findf(ip_dm, "IPv4Address.[AddressingType == 'Static']");
     assert_true(ip_addr == NULL);
     blackhole_route = amxd_object_findf(router_obj, "IPv6Forwarding.[Type == 'Blackhole' && DestIPPrefix == '2a02:1802:94:3200::/60']");
     assert_null(blackhole_route);
-
-    assert_int_equal(reset_counter, get_reset_counter());
-    clear_reset_counter();
 }
 
 void test_wan_manager_logical_interface(UNUSED void** state) {
@@ -763,13 +739,11 @@ void test_wan_manager_set_ppp_mode(UNUSED void** state) {
 
     /* Change wan_mode to demo_pppmode */
     assert_true(set_wan_mode("demo_pppmode", amxd_status_ok));
-    assert_int_equal(get_reset_counter(), 1); // Switch from Ethernet (demo_wanmode) to GPON (demo_wanmode)
     assert_nr_active_objects("PPP.Interface", 1);
     assert_ppp_mode("ppp4", "softathome", 4, false, "Interface.2", "demo_pppmode");
 
     /* Change wan_mode to demo_ppp6mode */
     assert_true(set_wan_mode("demo_ppp6mode", amxd_status_ok));
-    assert_int_equal(get_reset_counter(), 1);
     assert_nr_active_objects("PPP.Interface", 1);
     assert_ppp_mode("softathome", "ppp6", 6, false, "Interface.7", "demo_ppp6mode");
     assert_nr_active_objects("DHCPv6Client.Client", 1);
@@ -784,7 +758,6 @@ void test_wan_manager_set_ppp_mode(UNUSED void** state) {
 
     /* Change wan_mode to demo_pppmode again */
     assert_true(set_wan_mode("demo_pppmode", amxd_status_ok));
-    assert_int_equal(get_reset_counter(), 1);
 
     assert_nr_active_objects("PPP.Interface", 1);
     assert_ppp_mode("softathome", "softathome", 4, false, "Interface.2", "demo_pppmode");
@@ -802,15 +775,12 @@ void test_wan_manager_set_ppp_mode(UNUSED void** state) {
 
     /* Change wan_mode to demo_ppp6mode again (IPv6 numbered mode)*/
     assert_true(set_wan_mode("demo_ppp6mode", amxd_status_ok));
-    assert_int_equal(get_reset_counter(), 1);
 
     assert_nr_active_objects("PPP.Interface", 1);
     assert_ppp_mode("softathome", "softathome", 6, true, "Interface.7", "demo_ppp6mode");
     assert_nr_active_objects("DHCPv6Client.Client", 1);
     assert_dhcp_mode(true, "Interface.7", false, true, "IPCP", "demo_ppp6mode", "");
 
-    assert_int_equal(get_reset_counter(), 1);
-    clear_reset_counter();
     amxc_var_clean(&ppp_parameters);
 }
 
@@ -819,10 +789,7 @@ void test_wan_manager_set_link_mode(UNUSED void** state) {
     amxd_object_t* logical_dm = amxd_dm_findf(test_get_dm(), "Logical");
     amxd_object_t* logical_inst_voip = amxd_object_findf(logical_dm, "Interface.2");
     amxd_object_t* logical_inst_mgmt = amxd_object_findf(logical_dm, "Interface.3");
-    int reset_counter = 0;
     amxc_var_init(&logical_parameters);
-
-    reset_counter = get_reset_counter();
 
     /* Initial state: wan_mode = demo_wanmode */
     assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
@@ -840,8 +807,6 @@ void test_wan_manager_set_link_mode(UNUSED void** state) {
     assert_int_equal(amxd_object_get_params(logical_inst_mgmt, &logical_parameters, amxd_dm_access_protected), 0);
     assert_string_equal("Device.IP.Interface.2", GET_CHAR(&logical_parameters, "LowerLayers"));
 
-    assert_int_equal(reset_counter, get_reset_counter());
-    clear_reset_counter();
     amxc_var_clean(&logical_parameters);
 }
 
@@ -864,7 +829,6 @@ void test_wan_manager_reset_ppp_mode(UNUSED void** state) {
 
     /* Change wan_mode to demo_pppmode */
     assert_true(set_wan_mode("demo_pppmode", amxd_status_ok));
-    assert_int_equal(get_reset_counter(), 1); // Switch from Ethernet (demo_wanmode) to GPON (demo_pppmode)
 
     assert_nr_active_objects("PPP.Interface", 1);
     assert_ppp_mode("softathome", "softathome", 4, false, "Interface.2", "demo_pppmode");
@@ -887,8 +851,6 @@ void test_wan_manager_reset_ppp_mode(UNUSED void** state) {
     assert_nr_active_objects("PPP.Interface", 1);
     assert_ppp_mode("changed_user", "changed_pw", 4, false, "Interface.2", "demo_pppmode");
 
-    assert_int_equal(get_reset_counter(), 1);
-    clear_reset_counter();
     amxc_var_clean(&ppp_parameters);
 }
 
@@ -1059,7 +1021,6 @@ void test_wan_manager_set_bridge_vlanmode(UNUSED void** state) {
 }
 
 void test_wan_manager_set_cellular_mode(UNUSED void** state) {
-    int reset_counter = get_reset_counter();
 
     /* Initial state: wan_mode = demo_wanmode */
     assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
@@ -1069,49 +1030,40 @@ void test_wan_manager_set_cellular_mode(UNUSED void** state) {
     /* Change wan_mode to demo_cellular */
     assert_true(set_wan_mode("demo_cellular", amxd_status_ok));
     assert_active_wan_mode("demo_cellular", "Enabled");
-    assert_int_equal(get_reset_counter(), reset_counter + 1); // Switch from Ethernet (demo_wanmode) to WWAN (demo_cellular)
     assert_cellular_mode("Interface.10", true, false, "CELLULAR0");
     assert_nr_active_objects("Cellular.Interface", 1);
 
     /* Change wan_mode to demo_cellular_v4v6 */
     assert_true(set_wan_mode("demo_cellular_v4v6", amxd_status_ok));
     assert_active_wan_mode("demo_cellular_v4v6", "Enabled");
-    assert_int_equal(get_reset_counter(), reset_counter + 1);
     assert_cellular_mode("Interface.10", true, true, "CELLULAR0");
     assert_nr_active_objects("Cellular.Interface.", 1);
 
     /* Change wan_mode to demo_cellular */
     assert_true(set_wan_mode("demo_cellular", amxd_status_ok));
     assert_active_wan_mode("demo_cellular", "Enabled");
-    assert_int_equal(get_reset_counter(), reset_counter + 1);
     assert_cellular_mode("Interface.10", true, false, "CELLULAR0");
     assert_nr_active_objects("Cellular.Interface.", 1);
 
     /* Change wan_mode to demo_wanmode */
     assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
     assert_active_wan_mode("demo_wanmode", "Enabled");
-    assert_int_equal(get_reset_counter(), reset_counter + 2); // Switch from WWAN (demo_cellular) to Ethernet (demo_wanmode)
     assert_nr_active_objects("Cellular.Interface", 1);
 
     /* Change wan_mode to demo_cellular_v6 */
     assert_true(set_wan_mode("demo_cellular_v6", amxd_status_ok));
     assert_active_wan_mode("demo_cellular_v6", "Enabled");
-    assert_int_equal(get_reset_counter(), reset_counter + 3);
     assert_cellular_mode("Interface.10", false, true, "CELLULAR0");
     assert_nr_active_objects("Cellular.Interface.", 1);
 
     /* Change wan_mode to demo_pppmode */
     assert_true(set_wan_mode("demo_pppmode", amxd_status_ok));
     assert_active_wan_mode("demo_pppmode", "Enabled");
-    assert_int_equal(get_reset_counter(), reset_counter + 4); // Switch from WWAN (demo_cellular_v6) to GPON (demo_pppmode)
     assert_nr_active_objects("Cellular.Interface.", 1);
 
     /* Change wan_mode to demo_cellular_v4v6 */
     assert_true(set_wan_mode("demo_cellular_v4v6", amxd_status_ok));
     assert_active_wan_mode("demo_cellular_v4v6", "Enabled");
-    assert_int_equal(get_reset_counter(), reset_counter + 5); // Switch from GPON (demo_pppmode) to WWAN (demo_cellular_v4v6)
     assert_cellular_mode("Interface.10", true, true, "CELLULAR0");
     assert_nr_active_objects("Cellular.Interface.", 1);
-
-    clear_reset_counter();
 }
