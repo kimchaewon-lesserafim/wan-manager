@@ -78,7 +78,6 @@
 
 #include "dm_wan-manager.h"
 #include "dm_wan_mode.h"
-#include "ctrl/restart.h"
 #include "netmodel/nm_query.h"
 #include "autosensing/autosensing.h"
 #include "wan_manager_utils.h"
