@@ -1,3 +1,9 @@
+wan-manager (1.16.0) unstable; urgency=medium
+
+  * [Plugin][tr181-device] Jenkins tests are failing with prefix changes done
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 31 Mar 2025 09:47:37 +0000
+
 wan-manager (1.15.1) unstable; urgency=medium
 
 
