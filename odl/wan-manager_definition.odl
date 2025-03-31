@@ -16,7 +16,7 @@
         *
         * @version 1.0
         */
-        %protected %read-only csv_string ExtensionModules = "mod-network-selector,mod-wanmgr-sfp,mod-wanmgr-system";
+        %protected %read-only csv_string ExtensionModules = "${extension_modules}";
 
         /**
         * Configures the module that should be used for autosensing.
@@ -37,6 +37,24 @@
         %persistent %protected bool ApplyAtNextBoot = true {
             userflags %upc;
         }
+
+        /**
+         * Enable WAN mode. Only succeeds when the WANMode has a different Physical Type as the already enabled WANModes.
+         * @param WANMode - list of WANModes to enable
+         * @param Autosensing - Change requested by WANAutosensing
+         * @return - true on success
+         * @version 1.0
+         */
+        bool WANModeEnable(%in %mandatory string WANMode, %in bool Autosensing);
+
+        /**
+         * Disable WAN mode
+         * @param WANMode - list of WANModes to disable
+         * @param Autosensing - Change requested by WANAutosensing
+         * @return - true on success
+         * @version 1.0
+         */
+        bool WANModeDisable(%in %mandatory string WANMode, %in bool Autosensing);
 
         /**
          * Set WAN mode
@@ -73,13 +91,6 @@
         void Reset();
 
         /**
-         * Get status of current WAN mode. Use by WANAutosensing
-         * @return - true when WANMode status is Enabled and configured interface obtain IP address
-         * @version 1.0
-         */
-        bool getCurrentWANModeStatus();
-
-        /**
          *
          * Get WAN mode
          * @return - complete map with the whole configuration
@@ -93,6 +104,7 @@
          */
         %persistent string WANMode {
             on action validate call check_maximum_length 64;
+            on action validate call check_wan_mode;
             default "";
             userflags %usersetting;
         }
@@ -110,13 +122,14 @@
 
         /**
          * WANMode sensing Policy: Defines how the autosensing mechanism should work. Different behavior can be applied
-         * * Policy = AtBoot: WAN Sensing will be started at boot, once a WANMode is detected, it will be set 'fixed'
-         * * Policy = Continuous: The WANMode selection procedure will be continuous looping over all applicable WANModes
-         *   until we found a working WANMode.
+         * * Policy = AtBoot:     WAN Sensing will be started at boot, once a WANMode is detected, it will be set 'fixed'
+         * * Policy = Continuous: The WANMode selection procedure will be continuous looping over all applicable WANModes until we found a working WANMode.
+         * *                      After that it will immediately switch to a higher sensing priority mode when a changed hardware configuration is detected.
+         * * Policy = Sticky:     WAN Sensing will only start if the current WANMode is interrupted.
          * @version 1.0
          */
          %persistent string SensingPolicy {
-            on action validate call check_enum ["AtBoot", "Continuous"];
+            on action validate call check_enum ["AtBoot", "Continuous", "Sticky"];
             default "AtBoot";
          }
 

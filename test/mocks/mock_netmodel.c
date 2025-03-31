@@ -66,6 +66,21 @@
 
 bool isUp_result = false;
 
+void expect_netmodel_openQuery_getFirstParameter(const char* interface) {
+    expect_string(__wrap_netmodel_openQuery_getFirstParameter, intf, interface);
+    expect_string(__wrap_netmodel_openQuery_getFirstParameter, subscriber, "wan-manager");
+    expect_string(__wrap_netmodel_openQuery_getFirstParameter, name, "InterfacePath");
+    expect_string(__wrap_netmodel_openQuery_getFirstParameter, flag, "");
+    expect_string(__wrap_netmodel_openQuery_getFirstParameter, traverse, netmodel_traverse_one_level_up);
+}
+
+void expect_netmodel_openQuery_getIntfs(const char* flags) {
+    expect_string(__wrap_netmodel_openQuery_getIntfs, intf, "NetModel.Intf.resolver.");
+    expect_string(__wrap_netmodel_openQuery_getIntfs, subscriber, "wan-manager");
+    expect_string(__wrap_netmodel_openQuery_getIntfs, flag, flags);
+    expect_string(__wrap_netmodel_openQuery_getIntfs, traverse, "all");
+}
+
 bool __wrap_netmodel_initialize(void) {
     return true;
 }
@@ -77,27 +92,30 @@ void __wrap_netmodel_cleanup(void) {
 netmodel_query_t* __wrap_netmodel_openQuery_getFirstParameter(const char* intf,
                                                               const char* subscriber,
                                                               const char* name,
-                                                              UNUSED const char* flag,
+                                                              const char* flag,
                                                               const char* traverse,
                                                               amxp_slot_fn_t handler,
                                                               void* userdata) {
     amxc_var_t data;
     amxc_var_init(&data);
 
+    check_expected(intf);
+    check_expected(subscriber);
+    check_expected(name);
+    check_expected(flag);
+    check_expected(traverse);
+
     assert_non_null(intf);
-    assert_non_null(subscriber);
-    assert_non_null(traverse);
     assert_non_null(handler);
-    assert_non_null(name);
     assert_string_equal(subscriber, "wan-manager");
     assert_string_equal(name, "InterfacePath");
 
     netmodel_query_t* q = malloc(sizeof(netmodel_query_t*));
 
-    if(strcmp(intf, "NetModel.Intf.ethIntf-ETH0.") == 0) {
+    if((strcmp(intf, "NetModel.Intf.ethIntf-ETH0.") == 0) || (strcmp(intf, "Device.Ethernet.Interface.1") == 0)) {
         nm_query_ll_info_t* info = (nm_query_ll_info_t*) userdata;
-        // info->index for "Ethernet" is 0 (index in array)
-        assert_int_equal(info->index, 0);
+        // info->physical_type for "Ethernet" is 0 (index in physical_type_t)
+        assert_int_equal(info->physical_type, 0);
         // 1. call function with no data
         handler("sig_name", &data, userdata);
         // 2. call function with empty string
@@ -108,10 +126,10 @@ netmodel_query_t* __wrap_netmodel_openQuery_getFirstParameter(const char* intf,
         handler("sig_name", &data, userdata);
         // 4. call with same data
         handler("sig_name", &data, userdata);
-    } else if(strcmp(intf, "NetModel.Intf.xpon-cpe-EthernetUNI-1.") == 0) {
+    } else if((strcmp(intf, "NetModel.Intf.xpon-cpe-EthernetUNI-1.") == 0) || (strcmp(intf, "Device.XPON.ONU.1.EthernetUNI.1.") == 0)) {
         nm_query_ll_info_t* info = (nm_query_ll_info_t*) userdata;
-        // info->index for "GPON" is 5 (index in array)
-        assert_int_equal(info->index, 5);
+        // info->physical_type for "GPON" is 5 (index in physical_type_t)
+        assert_int_equal(info->physical_type, 5);
         // 1. call function with no data
         handler("sig_name", &data, userdata);
         // 2. call function with empty string
@@ -121,6 +139,12 @@ netmodel_query_t* __wrap_netmodel_openQuery_getFirstParameter(const char* intf,
         amxc_var_set(cstring_t, &data, "Device.Ethernet.Link.6.");
         handler("sig_name", &data, userdata);
         // 4. call with same data
+        handler("sig_name", &data, userdata);
+    } else if(strcmp(intf, "NetModel.Intf.bridge-eth_port2.") == 0) {
+        nm_query_ll_info_t* info = (nm_query_ll_info_t*) userdata;
+        // info->physical_type for "Bridge" is 1 (index in physical_type_t)
+        assert_int_equal(info->physical_type, 1);
+        amxc_var_set(cstring_t, &data, "Device.Bridging.Bridge.1.Port.2");
         handler("sig_name", &data, userdata);
     } else {
         assert_string_equal(name, "NetModel.Intf.unknown.");
@@ -137,14 +161,12 @@ netmodel_query_t* __wrap_netmodel_openQuery_getIntfs(const char* intf,
                                                      void* userdata) {
     amxc_var_t data;
     amxc_var_init(&data);
+    check_expected(intf);
+    check_expected(subscriber);
+    check_expected(flag);
+    check_expected(traverse);
 
-    assert_non_null(intf);
-    assert_non_null(subscriber);
-    assert_non_null(flag);
-    assert_non_null(traverse);
     assert_non_null(handler);
-    assert_string_equal(subscriber, "wan-manager");
-    assert_string_equal(intf, "NetModel.Intf.resolver.");
 
     netmodel_query_t* q = malloc(sizeof(netmodel_query_t*));
 
@@ -152,8 +174,8 @@ netmodel_query_t* __wrap_netmodel_openQuery_getIntfs(const char* intf,
 
     if(strcmp(flag, "eth_intf && upstream") == 0) {
         nm_query_ll_info_t* info = (nm_query_ll_info_t*) userdata;
-        // info->index for "Ethernet" is 0 (index in array)
-        assert_int_equal(info->index, 0);
+        // info->physical_type for "Ethernet" is 0 (index in physical_type_t)
+        assert_int_equal(info->physical_type, 0);
         // 1. call function with no data
         handler("sig_name", &data, userdata);
         // 2. call function with empty string
@@ -166,14 +188,17 @@ netmodel_query_t* __wrap_netmodel_openQuery_getIntfs(const char* intf,
         handler("sig_name", &data, userdata);
     } else if(strcmp(flag, "bridge && upstream") == 0) {
         nm_query_ll_info_t* info = (nm_query_ll_info_t*) userdata;
-        // info->index for "Bridge" is 1 (index in array)
-        assert_int_equal(info->index, 1);
+        // info->physical_type for "Bridge" is 1 (index in physical_type_t)
+        assert_int_equal(info->physical_type, 1);
         // 1. call function with no data
+        handler("sig_name", &data, userdata);
+        // 2. call with usefull data
+        amxc_var_add(cstring_t, &data, "bridge-eth_port2");
         handler("sig_name", &data, userdata);
     } else if(strcmp(flag, "xpon && upstream") == 0) {
         nm_query_ll_info_t* info = (nm_query_ll_info_t*) userdata;
-        // info->index for "GPON" is 5 (index in array)
-        assert_int_equal(info->index, 5);
+        // info->physical_type for "GPON" is 5 (index in physical_type_t)
+        assert_int_equal(info->physical_type, 5);
         amxc_var_add(cstring_t, &data, "xpon-cpe-EthernetUNI-1");
         handler("sig_name", &data, userdata);
     } else {
@@ -190,36 +215,65 @@ netmodel_query_t* __wrap_netmodel_openQuery_isUp(const char* intf,
                                                  netmodel_callback_t handler,
                                                  UNUSED void* userdata) {
     netmodel_query_t* q = malloc(sizeof(netmodel_query_t*));
-    amxd_object_t* priv_obj = (amxd_object_t*) userdata;
-    amxd_object_t* wanmode_obj = get_current_wan_mode();
+    amxd_object_t* priv_obj = NULL;
+    const char* current_wanmodes = get_current_wan_mode_str();
+    amxc_string_t current_wan_modes_str;
+    amxc_llist_t current_list;
     amxd_object_t* intf_obj = NULL;
-    char* ip_reference = NULL;
+
+    amxc_string_init(&current_wan_modes_str, 0);
+    amxc_llist_init(&current_list);
+
+    if(!str_empty(flag)) {
+        priv_obj = (amxd_object_t*) userdata;
+        assert_non_null(priv_obj);
+    }
 
     assert_non_null(intf);
     assert_non_null(subscriber);
     assert_non_null(flag);
     assert_non_null(traverse);
     assert_non_null(handler);
-    assert_non_null(priv_obj);
-    // Check to see if interface object in userdata is an interface from the current wanmode
-    intf_obj = amxd_object_findf(wanmode_obj, "Intf.%s.", priv_obj->name);
-    assert_non_null(intf_obj);
+    assert_non_null(current_wanmodes);
+    assert_string_equal(traverse, netmodel_traverse_this);
+    assert_string_equal(subscriber, "wan-manager");
 
-    if(strcmp(flag, "ipv4-up") == 0) {
-        ip_reference = amxd_object_get_value(cstring_t, intf_obj, "IPv4Reference", NULL);
-    } else if(strcmp(flag, "ipv6-up") == 0) {
-        ip_reference = amxd_object_get_value(cstring_t, intf_obj, "IPv6Reference", NULL);
-    } else {
-        // This is to generate an error if the flag is not ipv4-up or ipv6-up
-        assert_string_equal(flag, "ipv4-up or ipv6-up");
+    amxc_string_set(&current_wan_modes_str, current_wanmodes);
+    amxc_string_split_to_llist(&current_wan_modes_str, &current_list, ',');
+    amxc_llist_for_each(it, &current_list) {
+        const char* wan_mode = amxc_string_get(amxc_string_from_llist_it(it), 0);
+        amxd_object_t* wan_mode_obj = get_wan_mode(wan_mode);
+        char* ip_reference = NULL;
+        assert_non_null(wan_mode_obj);
+
+        // Check to see if interface object in userdata is an interface from the current wanmode
+        if(!str_empty(flag)) {
+            intf_obj = amxd_object_findf(wan_mode_obj, "Intf.%s.", priv_obj->name);
+            if(intf_obj != priv_obj) {
+                continue;
+            }
+            assert_non_null(intf_obj);
+        }
+
+        if(strcmp(flag, "ipv4-up") == 0) {
+            ip_reference = amxd_object_get_value(cstring_t, intf_obj, "IPv4Reference", NULL);
+            assert_non_null(ip_reference);
+            assert_string_equal(intf, ip_reference);
+            free(ip_reference);
+        } else if(strcmp(flag, "ipv6-up") == 0) {
+            ip_reference = amxd_object_get_value(cstring_t, intf_obj, "IPv6Reference", NULL);
+            assert_non_null(ip_reference);
+            assert_string_equal(intf, ip_reference);
+            free(ip_reference);
+        } else {
+            assert_string_equal(flag, "");
+        }
+
+
     }
 
-    assert_non_null(ip_reference);
-    assert_string_equal(intf, ip_reference);
-    assert_string_equal(subscriber, "wan-manager");
-    assert_string_equal(traverse, netmodel_traverse_this);
-
-    free(ip_reference);
+    amxc_llist_clean(&current_list, amxc_string_list_it_free);
+    amxc_string_clean(&current_wan_modes_str);
     return q;
 }
 
@@ -234,25 +288,41 @@ void set_isUp_result(bool result) {
 bool __wrap_netmodel_isUp(const char* const interface,
                           const char* const flag,
                           const char* const traverse) {
-    amxd_object_t* current_mode_obj = get_current_wan_mode();
-    char* ip_reference = NULL;
+    const char* current_wanmodes = get_current_wan_mode_str();
+    amxc_string_t current_wan_modes_str;
+    amxc_llist_t current_list;
 
-    assert_non_null(current_mode_obj);
+    amxc_string_init(&current_wan_modes_str, 0);
+    amxc_llist_init(&current_list);
+
+    assert_non_null(current_wanmodes);
     assert_non_null(interface);
     assert_non_null(flag);
     assert_non_null(traverse);
 
-    amxd_object_for_each(instance, it, amxd_object_findf(current_mode_obj, ".Intf.")) {
-        amxd_object_t* interface_obj = amxc_container_of(it, amxd_object_t, it);
-        ip_reference = amxd_object_get_value(cstring_t, interface_obj, "IPv4Reference", NULL);
-        assert_non_null(ip_reference);
-        assert_string_equal(interface, ip_reference);
-        assert_string_equal(flag, "ipv4-up");
-        assert_string_equal(traverse, "this");
-        break;
+    amxc_string_set(&current_wan_modes_str, current_wanmodes);
+    amxc_string_split_to_llist(&current_wan_modes_str, &current_list, ',');
+    amxc_llist_for_each(it, &current_list) {
+        char* ip_reference = NULL;
+        const char* wan_mode = amxc_string_get(amxc_string_from_llist_it(it), 0);
+        amxd_object_t* wan_mode_obj = get_wan_mode(wan_mode);
+        assert_non_null(wan_mode_obj);
+
+        amxd_object_for_each(instance, it, amxd_object_findf(wan_mode_obj, ".Intf.")) {
+            amxd_object_t* interface_obj = amxc_container_of(it, amxd_object_t, it);
+            ip_reference = amxd_object_get_value(cstring_t, interface_obj, "IPv4Reference", NULL);
+            assert_non_null(ip_reference);
+            assert_string_equal(interface, ip_reference);
+            assert_string_equal(flag, "ipv4-up");
+            assert_string_equal(traverse, "this");
+            break;
+        }
+
+        free(ip_reference);
     }
 
-    free(ip_reference);
+    amxc_llist_clean(&current_list, amxc_string_list_it_free);
+    amxc_string_clean(&current_wan_modes_str);
     return isUp_result;
 }
 
@@ -269,13 +339,13 @@ amxc_var_t* __wrap_netmodel_getFirstParameter(const char* intf, const char* name
 
     if(strcmp(intf, "NetModel.Intf.ethIntf-ETH0.") == 0) {
         assert_string_equal(traverse, netmodel_traverse_this);
-        amxc_var_set(cstring_t, data, "Device.Ethernet.Interface.1.");
+        amxc_var_set(cstring_t, data, "Device.Ethernet.Interface.1");
     } else if(strcmp(intf, "NetModel.Intf.xpon-cpe-EthernetUNI-1.") == 0) {
         assert_string_equal(traverse, netmodel_traverse_this);
         amxc_var_set(cstring_t, data, "Device.XPON.ONU.1.EthernetUNI.1.");
-    } else if(strcmp(intf, "NetModel.Intf.xpon-cpe-EthernetUNI-1.") == 0) {
+    } else if(strcmp(intf, "NetModel.Intf.bridge-eth_port2.") == 0) {
         assert_string_equal(traverse, netmodel_traverse_this);
-        amxc_var_set(cstring_t, data, "Device.XPON.ONU.1.EthernetUNI.1.");
+        amxc_var_set(cstring_t, data, "NetModel.Intf.bridge-eth_port2");
     } else if(strcmp(intf, "Device.Bridging.Bridge.1.") == 0) {
         assert_string_equal(traverse, netmodel_traverse_one_level_up);
         amxc_var_set(cstring_t, data, "Device.Ethernet.Link.3.");

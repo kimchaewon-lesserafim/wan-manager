@@ -82,6 +82,24 @@
 #include "wan_manager_utils.h"
 #define ME "wan-man"
 
+#define SUPPORT_OLD_PATH_IMPL
+
+bool ipversion_valid(const ipversion_t ip_version) {
+    return ip_version != IPvInvalid && (ip_version == IPv4 || ip_version == IPv6);
+}
+
+ipversion_t get_ipversion(const mode_ctrl_t ipmode) {
+    ipversion_t ipversion = IPvInvalid;
+
+    if((ipmode & MASK_IPv4) != 0) {
+        ipversion = IPv4;
+    } else if((ipmode & MASK_IPv6) != 0) {
+        ipversion = IPv6;
+    }
+
+    return ipversion;
+}
+
 amxb_bus_ctx_t* ip_get_context(void) {
     return amxb_be_who_has("IP.");
 }
@@ -130,6 +148,86 @@ amxb_bus_ctx_t* xpon_get_context(void) {
     return amxb_be_who_has("XPON.");
 }
 
+const char* get_ip_path(const amxc_var_t* const parameters, const ipversion_t ip_version) {
+    const char* path = NULL;
+
+    when_false_trace(ipversion_valid(ip_version), exit, ERROR, "Ipversion %d not valid", ip_version);
+    path = GET_CHAR(parameters, (ip_version == IPv4 ? IPV4_REFERENCE_PATH : IPV6_REFERENCE_PATH));
+
+exit:
+    return path;
+}
+
+const char* get_ppp_path(const amxc_var_t* const parameters, const ipversion_t ip_version) {
+    const char* path = NULL;
+
+    when_false_trace(ipversion_valid(ip_version), exit, ERROR, "Ipversion %d not valid", ip_version);
+
+    path = GET_CHAR(parameters, (ip_version == IPv4 ? PPPV4_REFERENCE_PATH : PPPV6_REFERENCE_PATH));
+    #ifdef SUPPORT_OLD_PATH_IMPL
+    // This code is considered deprecated and should not be changed.
+    // Use the PPP Reference path instead
+    if(str_empty(path)) {
+        path = "Device.PPP.Interface.1.";
+    }
+    #endif
+
+exit:
+    return path;
+}
+
+const char* get_dhcp_path(const amxc_var_t* const parameters, const ipversion_t ip_version) {
+    const char* path = NULL;
+
+    when_false_trace(ipversion_valid(ip_version), exit, ERROR, "Ipversion %d not valid", ip_version);
+    path = GET_CHAR(parameters, (ip_version == IPv4 ? DHCPV4_REFERENCE_PATH : DHCPV6_REFERENCE_PATH));
+
+exit:
+    return path;
+}
+
+const char* get_nd_path(const amxc_var_t* const parameters) {
+    const char* path = GET_CHAR(parameters, NEIGH_REFERENCE_PATH);
+
+    #ifdef SUPPORT_OLD_PATH_IMPL
+    // This code is considered deprecated and should not be changed.
+    // Use the NeighborDiscovery reference path instead
+    if(str_empty(path)) {
+        path = "Device.NeighborDiscovery.InterfaceSetting.1.";
+    }
+    #endif
+
+    return path;
+}
+
+const char* get_dslite_path(const amxc_var_t* const parameters) {
+    const char* path = GET_CHAR(parameters, DSLITE_REFERENCE_PATH);
+
+    #ifdef SUPPORT_OLD_PATH_IMPL
+    // This code is considered deprecated and should not be changed.
+    // Use the DSLite Reference path instead
+    if(str_empty(path)) {
+        path = "Device.DSLite.InterfaceSetting.1.";
+    }
+    #endif
+
+    return path;
+}
+
+const char* get_pcp_path(const amxc_var_t* const parameters) {
+    const char* path = GET_CHAR(parameters, PCP_REFERENCE_PATH);
+
+    #ifdef SUPPORT_OLD_PATH_IMPL
+    // This code is considered deprecated and should not be changed.
+    // Use the PCP Reference path instead
+    if(str_empty(path)) {
+        path = "Device.PCP.Client.1.";
+    }
+    #endif
+
+    return path;
+}
+
 amxd_status_t ipv6_prefix_lan_toggle(const char* intf_alias, const char* prefix_alias, bool enable) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
@@ -161,7 +259,7 @@ exit:
     return rc;
 }
 
-amxd_status_t ipv6_addr_toggle(const char* intf_path, amxc_var_t* ip_addr, const char* addr_type, bool enable) {
+amxd_status_t ipv6_addr_toggle(const char* intf_path, amxc_var_t* ip_addr, bool enable) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
     amxc_var_t params;
@@ -176,14 +274,12 @@ amxd_status_t ipv6_addr_toggle(const char* intf_path, amxc_var_t* ip_addr, const
     amxc_var_set_type(&params, AMXC_VAR_ID_HTABLE);
 
     when_str_empty_trace(intf_path, exit, ERROR, "Interface path for the ipv6 address is empty");
-    when_str_empty_trace(addr_type, exit, ERROR, "Addressing type of the ipv6 address is empty");
 
     amxc_string_setf(&addr_path, "%sIPv6Address.[Alias == '%s']", intf_path, alias);
     path = component_get_path_instance(ip_get_context(), amxc_string_get(&addr_path, 0));
     when_null_trace(path, exit, ERROR, "Could not update the static IPv6 instance %s to IP-Manager", alias);
 
     if(enable) {
-
         //Setting up the new ipv6 address
         amxc_var_add_key(cstring_t, &params, "IPAddress", GET_CHAR(ip_addr, ip_param));
         amxc_var_add_key(bool, &params, "Enable", false);
@@ -204,7 +300,6 @@ amxd_status_t ipv6_addr_toggle(const char* intf_path, amxc_var_t* ip_addr, const
         rc = component_set_enable(path, ip_get_context(), false);
         when_failed_trace(rc, exit, ERROR, "Could not disable the %s IPv6 address.", gua);
     } else {
-
         //Setting up the empty ipv6 address
         amxc_var_add_key(cstring_t, &params, "IPAddress", "");
         amxc_var_add_key(bool, &params, "Enable", false);
@@ -442,9 +537,9 @@ int ip_parent_prefix_toggle(const char* interfaces, const char* old_reference_pa
     int rv = -1;
     amxc_var_init(&ret);
 
-    when_str_empty_trace(new_reference_path, exit, ERROR, "New IPv6Reference not provided");
+    when_str_empty_trace(new_reference_path, exit, ERROR, "New " IPV6_REFERENCE_PATH " not provided");
     rv = 0;
-    when_str_empty_trace(old_reference_path, exit, INFO, "No old IPv6Reference provided");
+    when_str_empty_trace(old_reference_path, exit, INFO, "No old " IPV6_REFERENCE_PATH " provided");
     when_str_empty_trace(interfaces, exit, INFO, "No deferred interfaces");
 
     if(strcmp(old_reference_path, new_reference_path) != 0) {
@@ -473,6 +568,7 @@ amxd_status_t routing_default_route_set_origin(const char* route_path, const cha
 
     when_str_empty_trace(route_path, exit, ERROR, "No forwarding instance specified for default route");
     when_str_empty_trace(routing_origin, exit, ERROR, "Routing Origin parameter empty");
+    when_str_empty_trace(ip_path, exit, ERROR, "IP Path parameter empty");
 
     amxc_var_set_type(&params, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &params, "Origin", routing_origin);
@@ -559,22 +655,6 @@ exit:
     amxc_string_clean(&alias);
     amxc_string_clean(&route_path);
     free(path);
-    SAH_TRACEZ_OUT(ME);
-    return rc;
-}
-
-amxd_status_t nd_interface_setting_toggle(const char* intf_alias, const char* param, bool enable) {
-    SAH_TRACEZ_IN(ME);
-    char* nd_path = NULL;
-    amxd_status_t rc = amxd_status_ok;
-
-    nd_path = create_neighbor_discovery_path(intf_alias);
-
-    rc = component_set_bool(nd_path, neighbor_discovery_get_context(), param, enable);
-    when_failed_trace(rc, exit, ERROR, "Could not %s '%s' in '%s'", enable ? "enable" : "disable", param, nd_path);
-
-exit:
-    free(nd_path);
     SAH_TRACEZ_OUT(ME);
     return rc;
 }
@@ -683,20 +763,6 @@ char* create_logical_path(const char* intf_name) {
     amxc_string_setf(&logical_intf, DEVICE_PATH "Logical.Interface.%s.", intf_name);
     path = amxc_string_take_buffer(&logical_intf);
     amxc_string_clean(&logical_intf);
-
-    SAH_TRACEZ_OUT(ME);
-    return path;
-}
-
-char* create_neighbor_discovery_path(const char* intf_alias) {
-    SAH_TRACEZ_IN(ME);
-    char* path = NULL;
-    amxc_string_t nd_path;
-
-    amxc_string_init(&nd_path, 0);
-    amxc_string_setf(&nd_path, DEVICE_PATH "NeighborDiscovery.InterfaceSetting.[Alias == 'cpe-%s']", intf_alias);
-    path = amxc_string_take_buffer(&nd_path);
-    amxc_string_clean(&nd_path);
 
     SAH_TRACEZ_OUT(ME);
     return path;

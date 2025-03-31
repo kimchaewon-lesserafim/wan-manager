@@ -57,8 +57,10 @@
 #include "wan_manager_utils.h"
 #include "ctrl/restart.h"
 #include "sfp/sfp.h"
+#include "autosensing/autosensing.h"
 
 #define ME "wanmgr_sfp"
+extern bool network_selector_can_start;
 
 /**
  * @brief update_sfp_type
@@ -105,6 +107,11 @@ static int update_sfp_type(UNUSED const char* function_name,
     wanm_obj = get_wan_manager_obj();
     when_null_trace(wanm_obj, exit, ERROR, "Could not find wan manager object");
 
+    if(strcmp(sfpType, "SFP_UNKNOWN") != 0) {
+        SAH_TRACEZ_ERROR(ME, "Stop autosening when SFP detected, SFP %s", sfpType);
+        mod_autosensing_stop();
+    }
+
     // Iterating through each instance of the WAN object
     amxd_object_for_each(instance, it, amxd_object_findf(wanm_obj, "WAN.")) {
         // Reading the current WAN mode object
@@ -114,13 +121,13 @@ static int update_sfp_type(UNUSED const char* function_name,
         // Selecting the WAN mode object for transaction
         amxd_trans_select_object(&trans, winstance);
         wanm_sfpType = object_const_string(winstance, "SFPType");
-        supported_sfp = object_const_string(winstance, "SupportedSFP_Types");
+        supported_sfp = object_const_string(winstance, "SupportedSFPTypes");
         when_null_trace(wanm_sfpType, exit, ERROR, "SFPType returned a NULL value");
-        when_null_trace(supported_sfp, exit, ERROR, "SupportedSFP_Types returned a NULL value");
+        when_null_trace(supported_sfp, exit, ERROR, "SupportedSFPTypes returned a NULL value");
 
         /*
          * Iterating through each WAN instance interface and updating the sfp type param
-         * by comparing SupportedSFP_Types from WANManager.WAN. object and
+         * by comparing SupportedSFPTypes from WANManager.WAN. object and
          * SFPCategory from Device.SFPs.Cage.1.SFP.Transceiver. object
          */
         if(strstr(supported_sfp, sfpType)) {
@@ -133,7 +140,7 @@ static int update_sfp_type(UNUSED const char* function_name,
                 wanIntf = amxd_object_get_name(intf_instance, AMXD_OBJECT_NAMED);
                 when_str_empty_trace(wanIntf, exit, ERROR, "The interface name is null or empty");
                 /* Update SFPType parameter under WANManager.WAN. object
-                 * if and only if Interface Name and SupportedSFP_Types matches
+                 * if and only if Interface Name and SupportedSFPTypes matches
                  */
                 if(strncmp(wanIntf, sfpIntf, INTF_LENGTH) == 0) {
                     if(strnlen(wanm_sfpType, sizeof(wanm_sfpType)) && strstr(sfpType, wanm_sfpType)) {
@@ -147,7 +154,7 @@ static int update_sfp_type(UNUSED const char* function_name,
         }
         /* Updating the SFPType parameter
          * 1. If SFPCategory is SFP_UNKNOWN then SFPType is set as an empty string for all the wan instances.
-         * 2. If SFPCategory matches any of the SupportedSFP_Types then SFPType is updated accordingly.
+         * 2. If SFPCategory matches any of the SupportedSFPTypes then SFPType is updated accordingly.
          */
         amxd_trans_set_value(cstring_t, &trans, "SFPType", value);
         // Resetting the value to empty string
@@ -158,6 +165,9 @@ static int update_sfp_type(UNUSED const char* function_name,
     rc = amxd_trans_apply(&trans, wan_get_dm());
     if(rc != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to update SFPType parameter in WANManager : '%s'", sfpType);
+    } else {
+        // network_selector_can_start is set to false when SFP removed or not present
+        network_selector_can_start = (strstr(sfpType, "SFP_UNKNOWN") == NULL);
     }
 
 exit:
@@ -198,7 +208,7 @@ exit:
  *
  * @return 0 on success, -1 on failure.
  */
-static int get_sfp_type(void) {
+int get_sfp_type(void) {
     int rv = amxd_status_unknown_error;
     amxc_var_t data;
     amxc_var_t ret;
@@ -240,11 +250,6 @@ static int check_sfp_type(void) {
     amxc_var_t ret;
     amxc_var_init(&ret);
 
-    rv = get_sfp_type();
-    if(rv != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to execute get-sfp-type function '%d'", rv);
-     }
-
     /* Call to mod-wanmgr-sfp module to get information of the changed SFP type
      * Shared object to be executed is mod-wanmgr-sfp and function is
      * "sfp-category-change" in the module "mod-wanmgr-sfp" with unused args
@@ -262,6 +267,37 @@ static int check_sfp_type(void) {
     amxc_var_clean(&data);
     amxc_var_clean(&ret);
 
+    return rv;
+}
+
+/**
+ * @brief read_sfp_category
+ *
+ * @detail Executes a function in mod-wanmgr-sfp and returns result in ret param.
+ *
+ * @param[out] ret a pointer to return the SFPCategory.
+ *
+ * @return 0 on success, -1 on failure.
+ */
+int read_sfp_category(amxc_var_t* ret) {
+    SAH_TRACEZ_IN(ME);
+    int rv = amxd_status_unknown_error;
+    amxc_var_t data;
+    amxc_var_init(&data);
+
+    when_null_trace(ret, exit, ERROR, "argument ret is NULL");
+
+    // Call to mod-wanmgr-sfp module to read SFPCategory.
+    rv = amxm_execute_function("mod-wanmgr-sfp",
+                               MOD_WANMGR_SFP,
+                               MOD_WANMGR_SFP_READ_FUNC,
+                               &data,
+                               ret);
+    when_failed_trace(rv, exit, ERROR, "Failed to execute read-sfpcategory function, '%d'", rv);
+
+exit:
+    amxc_var_clean(&data);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 

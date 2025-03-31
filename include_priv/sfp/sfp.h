@@ -47,9 +47,12 @@ extern "C" {
 #define MOD_WANMGR_SFP_GET_FUNC   "get-sfp-type"
 #define MOD_WANMGR_SFP_CHECK_FUNC "sfp-category-change"
 #define MOD_WANMGR_UPDATE_FUNC    "update-sfp-type"
+#define MOD_WANMGR_SFP_READ_FUNC  "read-sfp-category"
 #define INTF_LENGTH               16
 
 int mod_wanmgr_sfp_init(void);
+int read_sfp_category(amxc_var_t* ret);
+int get_sfp_type(void);
 
 #ifdef __cplusplus
 }
