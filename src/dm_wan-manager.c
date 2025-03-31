@@ -130,7 +130,6 @@ int _wan_manager_main(int reason,
         nm_close_sensing_queries();
         netmodel_cleanup();
         amxm_close_all();
-
         wan_mode_cleanup();
         app.dm = NULL;
         app.parser = NULL;
