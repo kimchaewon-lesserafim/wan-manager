@@ -576,7 +576,7 @@ amxd_status_t wan_mode_set(const char* wan_modes_to_set, const char* active_wan_
                                    &data,
                                    &ret);
         if(rc != 0) {
-           SAH_TRACEZ_ERROR(ME, "Request system update failed, rc = %d", rc);
+            SAH_TRACEZ_ERROR(ME, "Request system update failed, rc = %d", rc);
         }
     }
 
