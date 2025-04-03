@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2023 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2025 AT&T
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -62,23 +62,69 @@
 **
 ****************************************************************************/
 
-#if !defined(__RESTART_H__)
-#define __RESTART_H__
+#include <stdlib.h>
+#include <stdio.h>
+#include <setjmp.h>
+#include <stdarg.h>
+#include <cmocka.h>
 
-#ifdef __cplusplus
-extern "C"
-{
-#endif
+#include <amxc/amxc.h>
+#include <amxc/amxc_macros.h>
+#include <amxm/amxm.h>
 
-#include <stdbool.h>
-#include <amxp/amxp.h>
-#include <amxd/amxd_dm.h>
-#include <amxd/amxd_object.h>
+#include "dm_wan-manager.h"
+#include "dm_wan_mode.h"
+#include "netmodel/nm_query.h"
+#include "test_wan_manager_sfp.h"
+#include "test_utils.h"
 
-amxd_status_t restart(void);
+#include "sfp/sfp.h"
 
-#ifdef __cplusplus
+/**
+ * @brief Test the functionality of updating the SFP type in WANManager.
+ *
+ * This function:
+ * - Intializes transaction and selects a WAN interface object.
+ * - Updates the "SupportedSFPTypes" parameter with a test value.
+ * - Verifies the "update-sfp-type" function excution using test data.
+ * - Ensures proper cleanup of allocated resources.
+ *
+ * @param state unused parameter for the test state (for compatiblity with CMocka)
+ */
+void test_wan_manager_sfp_update_sfp_type(UNUSED void** state) {
+    amxc_var_t* data = NULL;
+    amxc_var_t* ret = NULL;
+    amxd_object_t* wanm_obj = NULL;
+    amxd_object_t* intf_obj = NULL;
+    amxd_dm_t* dm = NULL;
+
+    amxd_trans_t transaction;
+
+    wanm_obj = get_wan_manager_obj();
+    intf_obj = amxd_object_findf(wanm_obj, "WAN.test_mode.");
+    dm = test_get_dm();
+
+    amxc_var_new(&ret);
+
+    // we are updating SupportedSFPTypes
+    amxd_trans_init(&transaction);
+    amxd_trans_select_object(&transaction, intf_obj);
+    amxd_trans_set_value(cstring_t, &transaction, "SupportedSFPTypes", "SFP_GPON");
+    amxd_trans_apply(&transaction, dm);
+    test_handle_events();
+    amxd_trans_clean(&transaction);
+
+    // Incase of the negative test case
+    data = read_json_from_file("test_data/test_mode_no_name.json");
+    assert_int_equal(amxm_execute_function("self", MOD_DM_MNGR, "update-sfp-type", data, ret), -1);
+    amxc_var_delete(&data);
+
+    // Incase for positive case test
+    data = read_json_from_file("test_data/test_mode.json");
+    assert_int_equal(amxm_execute_function("self", MOD_DM_MNGR, "update-sfp-type", data, ret), 0);
+    assert_non_null(intf_obj);
+
+    amxc_var_delete(&data);
+    amxc_var_delete(&ret);
 }
-#endif
 
-#endif // __RESTART_H__

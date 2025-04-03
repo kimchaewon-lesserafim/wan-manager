@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2023 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2025 AT&T
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -62,34 +62,17 @@
 **
 ****************************************************************************/
 
-#include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
+#include <setjmp.h>
+#include <stdarg.h>
+#include <cmocka.h>
 
-#include <amxc/amxc.h>
-#include <amxc/amxc_macros.h>
-#include <amxp/amxp.h>
-#include <amxd/amxd_dm.h>
-#include <amxd/amxd_object.h>
-#include <amxd/amxd_object_event.h>
-#include <amxd/amxd_transaction.h>
-#include <amxd/amxd_action.h>
+#include "test_wan_manager_sfp.h"
+#include "test_utils.h"
 
-#include "dm_wan-manager.h"
-#include "ctrl/restart.h"
-#include "reset_mock.h"
-
-static int reset_counter = 0;
-
-int get_reset_counter(void) {
-    return reset_counter;
-}
-
-void clear_reset_counter(void) {
-    reset_counter = 0;
-}
-
-amxd_status_t __wrap_restart(void) {
-    reset_counter++;
-    return amxd_status_ok;
+int main(void) {
+    const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_wan_manager_sfp_update_sfp_type)
+    };
+    return cmocka_run_group_tests(tests, test_wan_manager_setup, test_wan_manager_teardown);
 }
