@@ -77,11 +77,8 @@
 #include "netmodel/nm_query.h"
 #include "test_wan_manager_autosensing.h"
 #include "test_utils.h"
-#include "reset_mock.h"
 
 #include "autosensing/autosensing.h"
-
-static const char* odl_mod_mock = "../mocks/mod_mock.odl";
 
 /**
  * Tests the init for autosensing

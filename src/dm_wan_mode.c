@@ -78,7 +78,6 @@
 
 #include "dm_wan-manager.h"
 #include "dm_wan_mode.h"
-#include "ctrl/restart.h"
 #include "netmodel/nm_query.h"
 #include "autosensing/autosensing.h"
 #include "wan_manager_utils.h"
@@ -88,6 +87,7 @@
 #include "ethernet/ethernet.h"
 #include "bridge_mode.h"
 #include "network-selector/network_selector.h"
+#include "sfp/sfp.h"
 
 #define ME "wan-man"
 
@@ -255,8 +255,31 @@ void wan_manager_found_ll(physical_type_t found_phys_type) {
     amxc_llist_t current_list;
     bool wan_mode_enabled = false;
 
+    const char* sfp_type = NULL;
+    int retval = amxd_status_unknown_error;
+    int retval_get = amxd_status_unknown_error;
+    amxc_var_t ret;
+    amxc_var_init(&ret);
+    amxc_var_set_type(&ret, AMXC_VAR_ID_HTABLE);
+
     amxc_string_init(&current_wan_modes_str, 0);
     amxc_llist_init(&current_list);
+
+    retval = read_sfp_category(&ret);
+    if(retval != 0) {
+        SAH_TRACEZ_ERROR(ME, "Unable to read sfp_category, '%d'", retval);
+        goto exit;
+    }
+
+    sfp_type = GET_CHAR(&ret, "SFPCategory");
+    when_null_trace(sfp_type, exit, ERROR, "SFPType returned a NULL value");
+    if(strcmp("SFP_UNKNOWN", sfp_type) != 0) {
+        retval_get = get_sfp_type();
+        if(retval_get != 0) {
+            SAH_TRACEZ_ERROR(ME, "Failed to execute get-sfp-type function '%d'", retval_get);
+        }
+        goto exit;
+    }
 
     if(strcmp(operation_mode, "Automatic") == 0) {
         startup_wan_autosensing();
@@ -297,6 +320,7 @@ void wan_manager_found_ll(physical_type_t found_phys_type) {
     }
 
 exit:
+    amxc_var_clean(&ret);
     amxc_llist_clean(&current_list, amxc_string_list_it_free);
     amxc_string_clean(&current_wan_modes_str);
     SAH_TRACEZ_OUT(ME);
@@ -464,6 +488,10 @@ amxd_status_t wan_mode_set(const char* wan_modes_to_set, const char* active_wan_
     amxc_llist_t new_list;
     amxc_llist_t active_list;
     bool restart_needed = false;
+    amxc_var_t data;
+    amxc_var_t ret;
+    amxc_var_init(&data);
+    amxc_var_init(&ret);
 
     amxc_string_init(&active_wan_modes_str, 0);
     amxc_string_init(&new_wan_modes_str, 0);
@@ -473,7 +501,6 @@ amxd_status_t wan_mode_set(const char* wan_modes_to_set, const char* active_wan_
     when_str_empty_status(active_wan_modes, exit, rc = amxd_status_ok);
     when_str_empty_status(wan_modes_to_set, exit, rc = amxd_status_ok);
     SAH_TRACEZ_INFO(ME, "Change mode: [From = %s, To = %s]", active_wan_modes, wan_modes_to_set);
-
 
     if(wan_mode_different_physical_type(active_wan_modes, wan_modes_to_set)) {
         restart_needed = true;
@@ -538,7 +565,19 @@ amxd_status_t wan_mode_set(const char* wan_modes_to_set, const char* active_wan_
     }
 
     if(restart_needed) {
-        rc = restart();
+        /* Calls "request-system-update" from the "mod-wanmgr-system" module to
+         * update the system configuration for the active WAN mode.
+         * Returns 0 if the system configuration is successful.
+         * Returns -1 if there is a failure.
+         */
+        rc = amxm_execute_function(MOD_WAN_SYS_NAME,
+                                   MOD_WAN_SYS_CTRL,
+                                   MOD_WAN_SYS_FUNC,
+                                   &data,
+                                   &ret);
+        if(rc != 0) {
+            SAH_TRACEZ_ERROR(ME, "Request system update failed, rc = %d", rc);
+        }
     }
 
 exit:
@@ -546,6 +585,8 @@ exit:
     amxc_llist_clean(&new_list, amxc_string_list_it_free);
     amxc_string_clean(&new_wan_modes_str);
     amxc_string_clean(&active_wan_modes_str);
+    amxc_var_clean(&data);
+    amxc_var_clean(&ret);
     SAH_TRACEZ_OUT(ME);
     return rc;
 }
