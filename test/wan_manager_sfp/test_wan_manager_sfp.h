@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2023 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2025 AT&T
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -62,12 +62,21 @@
 **
 ****************************************************************************/
 
-#ifndef __TR181_RESETMOCK_H__
-#define __TR181_RESETMOCK_H__
+#ifndef __TEST_WAN_MANAGER_AUTOSENSING_H__
+#define __TEST_WAN_MANAGER_AUTOSENSING_H__
 
+#include <amxc/amxc.h>
+#include <amxp/amxp.h>
+#include <amxd/amxd_dm.h>
+#include <amxd/amxd_object.h>
+#include <amxd/amxd_object_event.h>
+#include <amxd/amxd_transaction.h>
+#include <amxd/amxd_action.h>
 
-int get_reset_counter(void);
-void clear_reset_counter(void);
-amxd_status_t __wrap_restart(void);
+#include <amxb/amxb.h>
 
-#endif //__TR181_RESETMOCK_H__
+#include <amxo/amxo.h>
+#include <amxo/amxo_save.h>
+
+void test_wan_manager_sfp_update_sfp_type(void** state);
+#endif //__TEST_WAN_MANAGER_AUTOSENSING_H__
