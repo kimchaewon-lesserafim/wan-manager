@@ -1,3 +1,9 @@
+wan-manager (1.17.0) unstable; urgency=medium
+
+  * - Implementation of hooks for modularity
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 07 Apr 2025 10:50:15 +0000
+
 wan-manager (1.16.0) unstable; urgency=medium
 
   * [Plugin][tr181-device] Jenkins tests are failing with prefix changes done

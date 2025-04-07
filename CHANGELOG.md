@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.17.0 - 2025-04-07(10:50:14 +0000)
+
+### Other
+
+- - Implementation of hooks for modularity
+
 ## Release v1.16.0 - 2025-03-31(09:47:36 +0000)
 
 ### Other
