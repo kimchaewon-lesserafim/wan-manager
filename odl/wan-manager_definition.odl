@@ -91,6 +91,13 @@
         void Reset();
 
         /**
+         * Function called by mod_pcm_svc when it loads its stored data.
+         * @version V1.0
+         * type command
+         */
+        void PostExport();
+
+        /**
          *
          * Get WAN mode
          * @return - complete map with the whole configuration

@@ -132,6 +132,7 @@ static const char* wan_mode_status_str[WAN_Mode_Nr_] = {
 };
 
 static amxd_object_t* wan_manager = NULL;
+static char* imported_wan_mode = NULL;
 static bool wan_autosensing_can_start = false;
 
 static mode_ctrl_t get_wan_mode_type(amxd_object_t* interface,
@@ -208,6 +209,9 @@ amxd_object_t* get_wan_manager_obj(void) {
 void wan_mode_cleanup(void) {
     SAH_TRACEZ_IN(ME);
     wan_manager = NULL;
+
+    free(imported_wan_mode);
+    imported_wan_mode = NULL;
     SAH_TRACEZ_OUT(ME);
 }
 
@@ -474,18 +478,39 @@ amxd_status_t wan_mode_set(const char* wan_modes_to_set, const char* active_wan_
 
     when_str_empty_status(active_wan_modes, exit, rc = amxd_status_ok);
     when_str_empty_status(wan_modes_to_set, exit, rc = amxd_status_ok);
-    SAH_TRACEZ_INFO(ME, "Change mode: [From = %s, To = %s]", active_wan_modes, wan_modes_to_set);
-
-
-    if(wan_mode_different_physical_type(active_wan_modes, wan_modes_to_set)) {
-        restart_needed = true;
-    }
 
     amxc_string_set(&active_wan_modes_str, active_wan_modes);
     amxc_string_set(&new_wan_modes_str, wan_modes_to_set);
 
     amxc_string_split_to_llist(&new_wan_modes_str, &new_list, ',');
     amxc_string_split_to_llist(&active_wan_modes_str, &active_list, ',');
+
+    /*
+       Upgrade persistent settings that are imported will overwrite the default ODL settings.
+       This means that the restored wanmode in theory needs to be set again since it might not be the same as the ODL default.
+
+       However the WANMode and relevant settings of other plugins (for example: IP, DHCP, PPP, ...)
+       are also restored by their upgrade persistent settings.
+       This means we don't have to set the WANMode again.
+     */
+    if((!str_empty(imported_wan_mode)) && (strcmp(wan_modes_to_set, imported_wan_mode) == 0)) {
+        amxc_llist_for_each(it, &new_list) {
+            // Just set the status of these WANModes to Enabled
+            const char* new_wan_mode = amxc_string_get(amxc_string_from_llist_it(it), 0);
+            wan_mode_set_status(get_wan_mode(new_wan_mode), WAN_Mode_Enabled);
+        }
+
+        free(imported_wan_mode);
+        imported_wan_mode = NULL;
+        rc = amxd_status_ok;
+        goto exit;
+    }
+
+    SAH_TRACEZ_INFO(ME, "Change mode: [From = %s, To = %s]", active_wan_modes, wan_modes_to_set);
+
+    if(wan_mode_different_physical_type(active_wan_modes, wan_modes_to_set)) {
+        restart_needed = true;
+    }
 
     /*
        First we have to check which of the already active wanmodes need to stay active.
@@ -994,4 +1019,21 @@ void _app_start(UNUSED const char* const event_name,
         amxd_object_t* instance = amxc_container_of(it, amxd_object_t, it);
         nm_query_ll_add(instance);
     }
+}
+
+amxd_status_t _PostExport(UNUSED amxd_object_t* object,
+                          UNUSED amxd_function_t* func,
+                          UNUSED amxc_var_t* args,
+                          UNUSED amxc_var_t* ret) {
+    SAH_TRACEZ_IN(ME);
+    amxd_status_t status = amxd_status_unknown_error;
+    const char* current_wan_mode = get_current_wan_mode_str();
+
+    when_not_null(imported_wan_mode, exit);
+    when_str_empty(current_wan_mode, exit);
+    imported_wan_mode = strdup(current_wan_mode);
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return status;
 }

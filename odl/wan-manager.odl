@@ -28,7 +28,8 @@
         "static-ctrl" = "${default_trace_zone_level}",
         "hooks" = "${default_trace_zone_level}",
         "mod-wanm-hooks" = "${default_trace_zone_level}",
-        "mod-autosensing" = "${default_trace_zone_level}"
+        "mod-autosensing" = "${default_trace_zone_level}",
+        "mod_pcm_svc" = "${default_trace_zone_level}"
     };
 
     // main files
@@ -50,7 +51,8 @@
     external-mod-dir = "/usr/lib/amx/modules";
 
     pcm_svc_config = {
-        "Objects" = "WANManager"
+        "Objects" = "WANManager",
+        "PostExport" = "PostExport"
     };
 
     // default value(s) for Device.IP.Interface reference
