@@ -1,3 +1,9 @@
+wan-manager (1.17.1) unstable; urgency=medium
+
+  * [Plugin][wan-manager][Branch 'import_dev_prefix'] failed to be loaded at runtime
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 15 Apr 2025 08:48:15 +0000
+
 wan-manager (1.17.0) unstable; urgency=medium
 
   * - Implementation of hooks for modularity

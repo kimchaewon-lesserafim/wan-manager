@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.17.1 - 2025-04-15(08:48:15 +0000)
+
+### Other
+
+- [Plugin][wan-manager][Branch 'import_dev_prefix'] failed to be loaded at runtime
+
 ## Release v1.17.0 - 2025-04-07(10:50:14 +0000)
 
 ### Other
