@@ -71,7 +71,7 @@ artifacts:
     permissions: "0644"
   - source: "odl/extensions/*"
     destination: "/etc/amx/$(COMPONENT)/extensions/"
-    permissions: "0644
+    permissions: "0644"
   - source: "odl/$(COMPONENT)_mapping.odl"
     destination: "/etc/amx/tr181-device/extensions/01_device-x_prpl-com_wanmanager_mapping.odl"
     permissions: "0644"
