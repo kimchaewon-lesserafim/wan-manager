@@ -147,7 +147,7 @@ static int update_sfp_type(UNUSED const char* function_name,
     }
 
     // Iterating through each instance of the WAN object
-    amxd_object_for_each(instance, it, amxd_object_findf(wanm_obj, "WAN.")) {
+    amxd_object_iterate(instance, it, amxd_object_findf(wanm_obj, "WAN.")) {
         // Reading the current WAN mode object
         winstance = amxc_container_of(it, amxd_object_t, it);
         when_null_trace(winstance, exit, ERROR, "Cannot get winstance object");
@@ -166,7 +166,7 @@ static int update_sfp_type(UNUSED const char* function_name,
          */
         if(strstr(supported_sfp, sfpType)) {
             // Iterating through each WAN mode interfaces of the WAN object
-            amxd_object_for_each(instance, wit, amxd_object_findf(winstance, ".Intf.")) {
+            amxd_object_iterate(instance, wit, amxd_object_findf(winstance, ".Intf.")) {
                 intf_instance = amxc_container_of(wit, amxd_object_t, it);
                 when_null_trace(intf_instance, exit, ERROR, "No interface found under WAN instance");
 
