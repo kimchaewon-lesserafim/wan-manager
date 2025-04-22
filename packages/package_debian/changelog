@@ -1,3 +1,9 @@
+wan-manager (1.17.2) unstable; urgency=medium
+
+  * [JSON Files] Removal of Hardcoded Prefix in ACL
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 22 Apr 2025 13:29:51 +0000
+
 wan-manager (1.17.1) unstable; urgency=medium
 
   * [Plugin][wan-manager][Branch 'import_dev_prefix'] failed to be loaded at runtime
