@@ -1,9 +1,9 @@
 {
-    "Device.${global_vendor_prefix_}WANManager.": {
+    "Device.X_PRPL-COM_WANManager.": {
         "Order": 1,
         "Param": "rw-n"
     },
-    "Device.${global_vendor_prefix_}WANManager.WAN.": {
+    "Device.X_PRPL-COM_WANManager.WAN.": {
         "Order": 1,
         "Param": "rw-n",
         "Obj": "-w--"

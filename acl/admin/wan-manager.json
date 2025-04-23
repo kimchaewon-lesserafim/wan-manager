@@ -1,29 +1,29 @@
 {
-    "Device.${global_vendor_prefix_}WANManager.": {
+    "Device.X_PRPL-COM_WANManager.": {
         "Order": 1,
         "Param": "r--n"
     },
-    "Device.${global_vendor_prefix_}WANManager.WANMode": {
+    "Device.X_PRPL-COM_WANManager.WANMode": {
         "Order": 2,
         "Param": "rw-n"
     },
-    "Device.${global_vendor_prefix_}WANManager.getWANMode": {
+    "Device.X_PRPL-COM_WANManager.getWANMode": {
         "Order": 2,
         "CommandEvent": "--x-"
     },
-    "Device.${global_vendor_prefix_}WANManager.setWANMode": {
+    "Device.X_PRPL-COM_WANManager.setWANMode": {
         "Order": 2,
         "CommandEvent": "--x-"
     },
-    "Device.${global_vendor_prefix_}WANManager.WANModeEnable": {
+    "Device.X_PRPL-COM_WANManager.WANModeEnable": {
         "Order": 2,
         "CommandEvent": "--x-"
     },
-    "Device.${global_vendor_prefix_}WANManager.WANModeDisable": {
+    "Device.X_PRPL-COM_WANManager.WANModeDisable": {
         "Order": 2,
         "CommandEvent": "--x-"
     },
-    "Device.${global_vendor_prefix_}WANManager.WAN.*.Intf.1.": {
+    "Device.X_PRPL-COM_WANManager.WAN.*.Intf.1.": {
         "Order": 2,
         "Param": "rw-n"
     }
