@@ -38,6 +38,7 @@
     wan_mode_definition_file = "${name}_WAN_definition.odl";
     wan_mode_intf_definition_file = "${name}_WAN_Intf_definition.odl";
 
+    extensions-dir = "extensions";
     // Use ODL persistent storage
     storage-path = "${rw_data_path}/${name}";
     odl = {
@@ -69,7 +70,6 @@
     %global ip_intf_mgmt = "Device.IP.Interface.11.";
 }
 #include "global_ip_interfaces.odl";
-#include "extensions";
 
 import "${name}.so" as "${name}";
 import "mod-dmext.so";
