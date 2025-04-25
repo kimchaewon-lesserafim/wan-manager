@@ -85,10 +85,12 @@
             * Parameter that define the way how to configure the DNS servers. Enumeration of:
             * - Static
             * - Dynamic
+            * - Any
+            * - None
             * @version 1.0
             */
             %persistent string DNSMode {
-                on action validate call check_enum ["Static", "Dynamic", ""];
+                on action validate call check_enum ["Static", "Dynamic", "Any", "None", ""];
                 default "Dynamic";
                 userflags %upc;
             }
@@ -97,10 +99,12 @@
             * Parameter that define the way how to configure the DNS servers. Enumeration of:
             * - Static
             * - Dynamic
+            * - Any
+            * - None
             * @version 1.0
             */
             %persistent string IPv6DNSMode {
-                on action validate call check_enum ["Static", "Dynamic", ""];
+                on action validate call check_enum ["Static", "Dynamic", "Any", "None", ""];
                 default "Dynamic";
                 userflags %upc;
             }
