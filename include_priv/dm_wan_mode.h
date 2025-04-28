@@ -110,7 +110,7 @@ void _ipv4_mode_toggled(const char* const event_name,
 void _ipv6_mode_toggled(const char* const event_name,
                         const amxc_var_t* const event_data,
                         void* const priv);
-
+amxd_status_t restart(void);
 mode_ctrl_t wan_mode_convert_from_str(const char* mode, const ipversion_t ipversion);
 
 #ifdef __cplusplus
