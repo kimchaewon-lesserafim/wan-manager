@@ -76,7 +76,7 @@
             * Status parameter to indicate the WAN Mode is active, in error state or disabled
             * @version 1.0
             */
-            %persistent %read-only string Status {
+            %read-only string Status {
                 on action validate call check_enum ["Enabled", "Disabled", "Error"];
                 default "Disabled";
             }
