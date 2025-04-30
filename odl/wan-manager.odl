@@ -5,7 +5,6 @@
 %config {
     name = "wan-manager";
     import-dbg = false;
-    extension_modules = "";
 
     vendor_prefix = {
         "dns" = "${global_vendor_prefix_}"
@@ -38,7 +37,6 @@
     wan_mode_definition_file = "${name}_WAN_definition.odl";
     wan_mode_intf_definition_file = "${name}_WAN_Intf_definition.odl";
 
-    extensions-dir = "extensions";
     // Use ODL persistent storage
     storage-path = "${rw_data_path}/${name}";
     odl = {
