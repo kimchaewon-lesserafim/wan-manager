@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.17.5 - 2025-05-07(10:09:20 +0000)
+
+### Other
+
+- - Support a 'no DNS' mode
+
 ## Release v1.17.4 - 2025-04-24(11:05:34 +0000)
 
 ### Other

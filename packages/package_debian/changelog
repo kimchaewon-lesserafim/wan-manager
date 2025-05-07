@@ -1,3 +1,9 @@
+wan-manager (1.17.5) unstable; urgency=medium
+
+  * - Support a 'no DNS' mode
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 07 May 2025 10:09:21 +0000
+
 wan-manager (1.17.4) unstable; urgency=medium
 
   * - tr181-dhcpv4client Enable is set back to 1 on instances after upgrade in GPON_DHCP WAN Mode
