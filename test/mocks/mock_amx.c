@@ -55,23 +55,7 @@
 #include <stdlib.h>
 
 #include "mock_amx.h"
-
-static char* remove_device_prefix(const char* str) {
-    amxc_string_t object_path;
-    char* res = NULL;
-    amxc_string_init(&object_path, 0);
-    amxc_string_setf(&object_path, "%s", str);
-    amxc_string_replace(&object_path, "Device.DHCPv4.", "DHCPv4Client.", UINT32_MAX);
-    amxc_string_replace(&object_path, "Device.DHCPv6.", "DHCPv6Client.", UINT32_MAX);
-    if(amxc_string_search(&object_path, "Device.", 0) == 0) {
-        amxc_string_replace(&object_path, "Device.", "", 1);
-    }
-
-    res = strdup(amxc_string_get(&object_path, 0));
-
-    amxc_string_clean(&object_path);
-    return res;
-}
+#include "test_utils.h"
 
 int __wrap_amxb_set(amxb_bus_ctx_t* const bus_ctx, const char* object, amxc_var_t* values, amxc_var_t* ret, int timeout) {
     int rv = -1;
@@ -146,4 +130,14 @@ int __wrap_amxb_del(amxb_bus_ctx_t* const bus_ctx, const char* object, uint32_t 
     free(real_object);
 
     return rv;
+}
+
+int __wrap_amxm_execute_function(const char* const shared_object_name, const char* const module_name, const char* const func_name, amxc_var_t* args, amxc_var_t* ret) {
+    // Simulate succesfull call of request-system-update for reboot purposes
+    if((strcmp(shared_object_name, "mod-wanmgr-system") == 0) &&
+       (strcmp(module_name, "mod-wmmsys-ctrl") == 0) &&
+       (strcmp(func_name, "request-system-update") == 0)) {
+        return 0;
+    }
+    return __real_amxm_execute_function(shared_object_name, module_name, func_name, args, ret);
 }

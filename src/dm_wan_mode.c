@@ -113,11 +113,13 @@ static mode_cnv_t mode_cnv[] = {
     { IPv4_PPP, "ppp4" },
     { IPv4_STATIC, "static" },
     { IPv4_LINK, "link" },
+    { IPv4_CELLULAR, "3gpp-nas" },
+    { IPv4_DSLITE, "dslite" },
     { IPv6_DHCP, "dhcp6" },
     { IPv6_PPP, "ppp6" },
     { IPv6_STATIC, "static" },
-    { IPv4_DSLITE, "dslite" },
     { IPv6_LINK, "link"},
+    { IPv6_CELLULAR, "3gpp-nas" },
     { TYPE_VLAN, "vlan" },
     { TYPE_UNTAGGED, "untagged" },
     { TYPE_ATM, "atm" },
@@ -132,6 +134,7 @@ static const char* wan_mode_status_str[WAN_Mode_Nr_] = {
 
 static amxd_object_t* wan_manager = NULL;
 static bool wan_autosensing_can_start = false;
+static bool mod_sys_loaded = false;
 
 static mode_ctrl_t get_wan_mode_type(amxd_object_t* interface,
                                      bool include_type,
@@ -141,6 +144,10 @@ static const char* wan_mode_status_to_str(wan_mode_status_t status);
 static amxd_status_t wan_mode_set_status(amxd_object_t* const object, wan_mode_status_t status);
 static void update_operation_mode(const char* new_operation_mode, const char* sensing_policy, bool override_boot);
 static void startup_wan_autosensing(void);
+
+bool system_module_loaded(void) {
+    return mod_sys_loaded;
+}
 
 void update_sensing(void) {
     SAH_TRACEZ_IN(ME);
@@ -190,6 +197,9 @@ void wan_mode_init(void) {
         rv = amxm_so_open(&module_so, name, amxc_string_get(&mod_path, 0));
         SAH_TRACEZ_INFO(ME, "Loading controller '%s' %s", name, rv ? "failed" : "successful");
         when_failed(rv, exit);
+        if(strcmp(name, MOD_WAN_SYS_NAME) == 0) {
+            mod_sys_loaded = true;
+        }
     }
 exit:
     amxc_string_clean(&mod_path);
@@ -244,6 +254,34 @@ exit:
     return result;
 }
 
+static amxd_status_t check_sfp(void) {
+    const char* sfp_type = NULL;
+    amxd_status_t retval = amxd_status_unknown_error;
+    amxc_var_t ret;
+
+    amxc_var_init(&ret);
+
+    when_false_status(sfp_module_loaded_correctly(), exit, retval = amxd_status_ok);
+    amxc_var_set_type(&ret, AMXC_VAR_ID_HTABLE);
+
+    retval = read_sfp_category(&ret);
+    when_failed_trace(retval, exit, ERROR, "Unable to read sfp_category, '%d'", retval);
+
+    sfp_type = GET_CHAR(&ret, "SFPCategory");
+    when_null_trace(sfp_type, exit, ERROR, "SFPType returned a NULL value");
+    if(strcmp("SFP_UNKNOWN", sfp_type) != 0) {
+        retval = get_sfp_type();
+        if(retval != 0) {
+            SAH_TRACEZ_ERROR(ME, "Failed to execute get-sfp-type function '%d'", retval);
+        }
+        goto exit;
+    }
+
+exit:
+    amxc_var_clean(&ret);
+    return retval;
+}
+
 void wan_manager_found_ll(physical_type_t found_phys_type) {
     SAH_TRACEZ_IN(ME);
     const char* operation_mode = object_const_string(wan_manager, "OperationMode");
@@ -255,31 +293,10 @@ void wan_manager_found_ll(physical_type_t found_phys_type) {
     amxc_llist_t current_list;
     bool wan_mode_enabled = false;
 
-    const char* sfp_type = NULL;
-    int retval = amxd_status_unknown_error;
-    int retval_get = amxd_status_unknown_error;
-    amxc_var_t ret;
-    amxc_var_init(&ret);
-    amxc_var_set_type(&ret, AMXC_VAR_ID_HTABLE);
-
     amxc_string_init(&current_wan_modes_str, 0);
     amxc_llist_init(&current_list);
 
-    retval = read_sfp_category(&ret);
-    if(retval != 0) {
-        SAH_TRACEZ_ERROR(ME, "Unable to read sfp_category, '%d'", retval);
-        goto exit;
-    }
-
-    sfp_type = GET_CHAR(&ret, "SFPCategory");
-    when_null_trace(sfp_type, exit, ERROR, "SFPType returned a NULL value");
-    if(strcmp("SFP_UNKNOWN", sfp_type) != 0) {
-        retval_get = get_sfp_type();
-        if(retval_get != 0) {
-            SAH_TRACEZ_ERROR(ME, "Failed to execute get-sfp-type function '%d'", retval_get);
-        }
-        goto exit;
-    }
+    when_failed(check_sfp(), exit);
 
     if(strcmp(operation_mode, "Automatic") == 0) {
         startup_wan_autosensing();
@@ -320,7 +337,6 @@ void wan_manager_found_ll(physical_type_t found_phys_type) {
     }
 
 exit:
-    amxc_var_clean(&ret);
     amxc_llist_clean(&current_list, amxc_string_list_it_free);
     amxc_string_clean(&current_wan_modes_str);
     SAH_TRACEZ_OUT(ME);
@@ -510,39 +526,45 @@ amxd_status_t wan_mode_set(const char* wan_modes_to_set, const char* active_wan_
     amxc_string_set(&new_wan_modes_str, wan_modes_to_set);
 
     amxc_string_split_to_llist(&new_wan_modes_str, &new_list, ',');
+    amxc_string_split_to_llist(&active_wan_modes_str, &active_list, ',');
 
     /*
        First we have to check which of the already active wanmodes need to stay active.
-       These ones are removed from active_wan_modes_str, and new_list.
-       The end result is that active_wan_mode_str contains a list of wanmodes that are no longer needed
+       These ones are removed from both active_list and new_list.
+       The end result is that active_list contains a list of wanmodes that are no longer needed
        and new_list contains a list of wanmodes that need to be setup.
 
-       NOTE: When wan_modes_to_set and active_wan_modes are equal,
+       NOTE: When wan_modes_to_set and active_wan_modes are equal (for example when calling WanManager.Reset()),
        all the wanmodes need to be teared down and setup again. This means we have to skip this step.
      */
     if(strcmp(wan_modes_to_set, active_wan_modes) != 0) {
-        amxc_llist_for_each(it, &new_list) {
-            const char* new_wan_mode = amxc_string_get(amxc_string_from_llist_it(it), 0);
-            if(amxc_string_replace(&active_wan_modes_str, new_wan_mode, "", UINT32_MAX) > 0) {
-                amxc_llist_it_take(it);
-                amxc_string_list_it_free(it);
+        amxc_llist_for_each(it_new, &new_list) {
+            const char* new_wan_mode = amxc_string_get(amxc_string_from_llist_it(it_new), 0);
+
+            amxc_llist_for_each(it_active, &active_list) {
+                const char* active_wan_mode = amxc_string_get(amxc_string_from_llist_it(it_active), 0);
+                if(strcmp(new_wan_mode, active_wan_mode) == 0) {
+                    amxc_llist_it_take(it_new);
+                    amxc_string_list_it_free(it_new);
+                    amxc_llist_it_take(it_active);
+                    amxc_string_list_it_free(it_active);
+                }
             }
         }
     }
 
     /* Disable the WANModes that are no longer needed */
-    amxc_string_split_to_llist(&active_wan_modes_str, &active_list, ',');
     amxc_llist_for_each(active_it, &active_list) {
         amxd_object_t* active_wan_mode_obj = NULL;
-        const char* new_wan_mode = amxc_string_get(amxc_string_from_llist_it(active_it), 0);
-        if(str_empty(new_wan_mode)) {
+        const char* active_wan_mode = amxc_string_get(amxc_string_from_llist_it(active_it), 0);
+        if(str_empty(active_wan_mode)) {
             continue;
         }
-        active_wan_mode_obj = get_wan_mode(new_wan_mode);
-        when_null_trace(active_wan_mode_obj, exit, ERROR, "Current wanmode object could not be found");
+        active_wan_mode_obj = get_wan_mode(active_wan_mode);
+        when_null_trace(active_wan_mode_obj, exit, ERROR, "Wanmode object for current WANMode '%s' could not be found", active_wan_mode);
 
         rc = wan_mode_enable(active_wan_mode_obj, false);
-        when_failed_trace(rc, exit, ERROR, "Failed to disable %s", new_wan_mode);
+        when_failed_trace(rc, exit, ERROR, "Failed to disable %s", active_wan_mode);
     }
 
     rc = wan_mode_dm_set(wan_modes_to_set, NULL);
@@ -564,7 +586,7 @@ amxd_status_t wan_mode_set(const char* wan_modes_to_set, const char* active_wan_
         }
     }
 
-    if(restart_needed) {
+    if(restart_needed && system_module_loaded()) {
         /* Calls "request-system-update" from the "mod-wanmgr-system" module to
          * update the system configuration for the active WAN mode.
          * Returns 0 if the system configuration is successful.
@@ -581,6 +603,20 @@ amxd_status_t wan_mode_set(const char* wan_modes_to_set, const char* active_wan_
     }
 
 exit:
+
+    if(rc != amxd_status_ok) {
+        amxc_llist_t set_wan_modes_list;
+        amxc_llist_init(&set_wan_modes_list);
+        amxc_string_split_to_llist(&new_wan_modes_str, &set_wan_modes_list, ',');
+
+        amxc_llist_for_each(it, &set_wan_modes_list) {
+            const char* new_wan_mode = amxc_string_get(amxc_string_from_llist_it(it), 0);
+            wan_mode_set_status(get_wan_mode(new_wan_mode), WAN_Mode_Error);
+        }
+
+        amxc_llist_clean(&set_wan_modes_list, amxc_string_list_it_free);
+    }
+
     amxc_llist_clean(&active_list, amxc_string_list_it_free);
     amxc_llist_clean(&new_list, amxc_string_list_it_free);
     amxc_string_clean(&new_wan_modes_str);
@@ -832,6 +868,8 @@ mode_ctrl_t wan_mode_convert_from_str(const char* mode, const ipversion_t ipvers
                 rc = IPv6_STATIC;
             } else if((rc == IPv4_LINK) && (ipversion != IPv4)) {
                 rc = IPv6_LINK;
+            } else if((rc == IPv4_CELLULAR) && (ipversion != IPv4)) {
+                rc = IPv6_CELLULAR;
             }
             break;
         }

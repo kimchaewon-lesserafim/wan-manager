@@ -111,6 +111,7 @@ static const char* odl_dhcp_mock = "../mocks/mock_dhcp.odl";
 static const char* odl_dslite_mock = "../mocks/mock_dslite.odl";
 static const char* odl_pcp_mock = "../mocks/mock_pcp.odl";
 static const char* odl_mod_mock = "../mocks/mod_mock.odl";
+static const char* odl_cellular_mock = "../mocks/mock_cellular.odl";
 
 static amxd_status_t _AddPort(UNUSED amxd_object_t* bridge_obj, UNUSED amxd_function_t* func, amxc_var_t* args, UNUSED amxc_var_t* ret) {
     amxd_status_t status = amxd_status_unknown_error;
@@ -216,6 +217,7 @@ int test_wan_manager_setup(UNUSED void** state) {
     assert_int_equal(amxo_parser_parse_file(&parser, odl_dslite_mock, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_pcp_mock, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_mod_mock, root_obj), 0);
+    assert_int_equal(amxo_parser_parse_file(&parser, odl_cellular_mock, root_obj), 0);
     // Bridging rpc mocks
     assert_int_equal(amxo_resolver_ftab_add(&parser, "AddPort", AMXO_FUNC(_AddPort)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "DisablePort", AMXO_FUNC(_DisablePort)), 0);
@@ -256,6 +258,12 @@ int test_wan_manager_setup(UNUSED void** state) {
     expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0.");
     expect_netmodel_openQuery_getIntfs("eth_intf && upstream"); // Bridge_vlanmode
     expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0.");
+    // Do no expect netmodel_openQuery_getIntfs because PhysicalReference is set for demo_cellular.
+    expect_netmodel_openQuery_getFirstParameter("Device.Cellular.Interface.1.");
+    // Do no expect netmodel_openQuery_getIntfs because PhysicalReference is set for demo_cellular_v4v6.
+    expect_netmodel_openQuery_getFirstParameter("Device.Cellular.Interface.1.");
+    // Do no expect netmodel_openQuery_getIntfs because PhysicalReference is set for demo_cellular_v6.
+    expect_netmodel_openQuery_getFirstParameter("Device.Cellular.Interface.1.");
     // SKIP demo_SFP since there is no physical flag defined
     expect_netmodel_openQuery_getIntfs("eth_intf && upstream"); // demo_test
     expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0.");
@@ -277,6 +285,23 @@ int test_wan_manager_teardown(UNUSED void** state) {
     amxd_dm_clean(&dm);
 
     return 0;
+}
+
+char* remove_device_prefix(const char* str) {
+    amxc_string_t object_path;
+    char* res = NULL;
+    amxc_string_init(&object_path, 0);
+    amxc_string_setf(&object_path, "%s", str);
+    amxc_string_replace(&object_path, "Device.DHCPv4.", "DHCPv4Client.", UINT32_MAX);
+    amxc_string_replace(&object_path, "Device.DHCPv6.", "DHCPv6Client.", UINT32_MAX);
+    if(amxc_string_search(&object_path, "Device.", 0) == 0) {
+        amxc_string_replace(&object_path, "Device.", "", 1);
+    }
+
+    res = amxc_string_take_buffer(&object_path);
+
+    amxc_string_clean(&object_path);
+    return res;
 }
 
 amxd_dm_t* test_get_dm(void) {
@@ -390,8 +415,45 @@ bool set_wan_mode(const char* mode_to_set, amxd_status_t expected_status) {
     rc = GET_BOOL(&ret, "status");
 
     test_handle_events();
+    if(rc) {
+        assert_active_wan_mode(mode_to_set, "Enabled");
+    }
 
     amxc_var_clean(&args);
     amxc_var_clean(&ret);
     return rc;
+}
+
+void assert_active_wan_mode(const char* wan_modes, const char* status) {
+    amxc_var_t wan_manager_parameters;
+    amxc_string_t wanmodes_string;
+    amxc_llist_t wanmodes_list;
+    amxd_object_t* wan_manager_dm = amxd_dm_findf(test_get_dm(), "WANManager.");
+
+    amxc_string_init(&wanmodes_string, 0);
+    amxc_llist_init(&wanmodes_list);
+
+    assert_non_null(wan_manager_dm);
+
+    amxc_var_init(&wan_manager_parameters);
+    assert_int_equal(amxd_object_get_param(wan_manager_dm, "WANMode", &wan_manager_parameters), 0);
+    assert_string_equal(wan_modes, GET_CHAR(&wan_manager_parameters, NULL));
+
+    amxc_string_set(&wanmodes_string, wan_modes);
+    assert_int_equal(amxc_string_split_to_llist(&wanmodes_string, &wanmodes_list, ','), 0);
+    amxc_llist_for_each(it, &wanmodes_list) {
+        const char* wan_mode = amxc_string_get(amxc_string_from_llist_it(it), 0);
+        amxd_object_t* wan_manager_inst = amxd_object_findf(wan_manager_dm, "WAN.%s", wan_mode);
+        amxc_var_t wan_manager_inst_parameters;
+
+        assert_non_null(wan_manager_inst);
+        amxc_var_init(&wan_manager_inst_parameters);
+        assert_int_equal(amxd_object_get_params(wan_manager_inst, &wan_manager_inst_parameters, amxd_dm_access_protected), 0);
+        assert_string_equal(status, GET_CHAR(&wan_manager_inst_parameters, "Status"));
+        amxc_var_clean(&wan_manager_inst_parameters);
+    }
+
+    amxc_llist_clean(&wanmodes_list, amxc_string_list_it_free);
+    amxc_string_clean(&wanmodes_string);
+    amxc_var_clean(&wan_manager_parameters);
 }
