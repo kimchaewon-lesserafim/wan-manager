@@ -83,6 +83,12 @@ int __real_amxb_call(amxb_bus_ctx_t* const bus_ctx, const char* object, const ch
 int __wrap_amxb_set_multiple(amxb_bus_ctx_t* const bus_ctx, uint32_t flags, amxc_var_t* req_paths, amxc_var_t* ret, int timeout);
 int __real_amxb_set_multiple(amxb_bus_ctx_t* const bus_ctx, uint32_t flags, amxc_var_t* req_paths, amxc_var_t* ret, int timeout);
 
+void __wrap_amxc_llist_it_take(amxc_llist_it_t* const it);
+void __real_amxc_llist_it_take(amxc_llist_it_t* const it);
+
+void __wrap_amxc_string_list_it_free(amxc_llist_it_t* it);
+void __real_amxc_string_list_it_free(amxc_llist_it_t* it);
+
 #ifdef __cplusplus
 }
 #endif

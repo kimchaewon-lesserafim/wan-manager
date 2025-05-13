@@ -26,6 +26,8 @@ MOCK_WRAP = netmodel_initialize		\
             amxb_get \
             amxb_add \
             amxb_del \
+            amxc_llist_it_take \
+            amxc_string_list_it_free \
             amxb_call
 
 LDFLAGS += -g $(addprefix $(WRAP_FUNC),$(MOCK_WRAP))
