@@ -1,3 +1,9 @@
+wan-manager (1.18.0) unstable; urgency=medium
+
+  * - import sfp, system and network-selector changes
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 15 May 2025 10:14:39 +0000
+
 wan-manager (1.17.7) unstable; urgency=medium
 
   * [Plugin shutdown] Plugins Accessing Already-Stopped Dependencies
