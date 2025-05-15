@@ -1,3 +1,9 @@
+wan-manager (1.17.7) unstable; urgency=medium
+
+  * [Plugin shutdown] Plugins Accessing Already-Stopped Dependencies
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 15 May 2025 09:31:05 +0000
+
 wan-manager (1.17.6) unstable; urgency=medium
 
   * - Illegal memory access in wan_mode_set
