@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.17.6 - 2025-05-15(09:20:06 +0000)
+
+### Other
+
+- - Illegal memory access in wan_mode_set
+
 ## Release v1.17.5 - 2025-05-07(10:09:20 +0000)
 
 ### Other
