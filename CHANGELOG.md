@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.19.0 - 2025-05-23(14:27:05 +0000)
+
+### Other
+
+- [JSON Files] Removal of Hardcoded Prefix in ACL
+
 ## Release v1.18.0 - 2025-05-15(10:14:38 +0000)
 
 ### Other
