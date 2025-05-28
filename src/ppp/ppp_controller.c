@@ -156,7 +156,6 @@ static amxd_status_t ppp_enable_upper(mode_ctrl_t mode,
     amxd_status_t rc = amxd_status_unknown_error;
     const char* intf_path = NULL;
     const char* dhcpv6_path = NULL;
-    char* route_path = NULL;
     const char* neigh_disc_path = NULL;
 
     when_false(ipversion_valid(ip_version), exit);
@@ -164,10 +163,6 @@ static amxd_status_t ppp_enable_upper(mode_ctrl_t mode,
 
     intf_path = get_ip_path(parameters, IPv6);
     when_str_empty_trace(intf_path, exit, ERROR, "Failed to get IP interface path");
-
-    route_path = routing_get_interfacesetting(intf_path);
-    rc = component_set_str_param(route_path, routing_get_context(), "Interface", intf_path);
-    when_failed_trace(rc, exit, ERROR, "Failed to set the routing interface to %s'", intf_path);
 
     // Enable NeighborDiscovery for the wan
     neigh_disc_path = get_nd_path(parameters);
@@ -187,7 +182,6 @@ static amxd_status_t ppp_enable_upper(mode_ctrl_t mode,
     rc = amxd_status_ok;
 
 exit:
-    free(route_path);
     SAH_TRACEZ_OUT(ME);
     return rc;
 }
@@ -238,7 +232,6 @@ static amxd_status_t ppp_disable_upper(mode_ctrl_t mode,
     const ipversion_t ip_version = get_ipversion(mode & MASK_PPP_IPvX);
     const char* dhcpv6_path = NULL;
     const char* intf_path = NULL;
-    char* route_path = NULL;
     const char* neigh_disc_path = NULL;
 
     when_false(ipversion_valid(ip_version), exit);
@@ -261,12 +254,7 @@ static amxd_status_t ppp_disable_upper(mode_ctrl_t mode,
     rc = component_set_str_param(dhcpv6_path, dhcpv6_get_context(), "Interface", "");
     when_failed_trace(rc, exit, ERROR, "Failed to clear " DHCPV6_REFERENCE_PATH " Interface");
 
-    route_path = routing_get_interfacesetting(intf_path);
-    rc = component_set_str_param(route_path, routing_get_context(), "Interface", "");
-    when_failed_trace(rc, exit, ERROR, "Failed to remove the routing interface");
-
 exit:
-    free(route_path);
     SAH_TRACEZ_OUT(ME);
     return rc;
 }
