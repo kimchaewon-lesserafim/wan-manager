@@ -693,7 +693,7 @@ static amxd_status_t wan_mode_intf_enable(amxd_object_t* interface,
     // Get mode for IPv4 & IPv6
     mode = get_wan_mode_type(interface, true, ipv4_mode_ovr, ipv6_mode_ovr);
 
-    bridge_reference = GET_CHAR(&parameters, "BridgeReference");
+    bridge_reference = get_bridge_path(&parameters);
     bridge = !str_empty(bridge_reference);
     if(enable && bridge) {
         const char* full_bridging_path = NULL;
@@ -707,7 +707,7 @@ static amxd_status_t wan_mode_intf_enable(amxd_object_t* interface,
         amxc_string_setf(&search_path, "%sPort.[ManagementPort == true].", bridge_reference);
 
         // Can only return one instance by ManagementPort definition
-        rc = amxb_get(bus_ctx, amxc_string_get(&search_path, strlen(DEVICE_PATH)), 0, &ret, 5);
+        rc = amxb_get(bus_ctx, amxc_string_get(&search_path, 0), 0, &ret, 5);
         full_bridging_path = amxc_var_key(GETP_ARG(&ret, "0.0"));
         if(str_empty(full_bridging_path)) {
             SAH_TRACEZ_ERROR(ME, "Failed to find the management port path for '%s'", bridge_reference);

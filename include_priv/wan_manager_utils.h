@@ -134,12 +134,14 @@ amxb_bus_ctx_t* pcp_get_context(void);
 amxb_bus_ctx_t* xpon_get_context(void);
 amxb_bus_ctx_t* cellular_get_context(void);
 
-const char* get_ip_path(const amxc_var_t* const parameters, const ipversion_t ip_version);
-const char* get_ppp_path(const amxc_var_t* const parameters, const ipversion_t ip_version);
-const char* get_dhcp_path(const amxc_var_t* const parameters, const ipversion_t ip_version);
+const char* get_ip_path(const amxc_var_t* const parameters, const ipversion_t ip_version, bool prefixed);
+const char* get_ppp_path(const amxc_var_t* const parameters, const ipversion_t ip_version, bool prefixed);
+char* get_dhcp_path(const amxc_var_t* const parameters, const ipversion_t ip_version);
 const char* get_nd_path(const amxc_var_t* const parameters);
 const char* get_dslite_path(const amxc_var_t* const parameters);
 const char* get_pcp_path(const amxc_var_t* const parameters);
+const char* get_bridge_path(const amxc_var_t* const parameters);
+const char* get_default_router_path(const amxc_var_t* const parameters);
 
 amxd_status_t ipv6_addr_toggle(const char* intf_path, amxc_var_t* ip_addr, bool enable);
 amxd_status_t ipv4_addr_toggle(const char* intf_path, amxc_var_t* ip_addr, const char* addr_type, bool enable);
@@ -151,7 +153,7 @@ amxd_status_t routing_default_ipv6_route_mod_inst(const char* routing_origin, co
 char* routing_get_interfacesetting(const char* intf_path);
 void add_str_to_list(amxc_var_t* list, const char* str);
 void remove_str_from_list(amxc_var_t* list, const char* str);
-char* create_logical_path(const char* intf_name);
+char* create_logical_path(const char* intf_name, bool prefixed);
 
 const char* object_const_string(amxd_object_t* object, const char* name);
 char* trim_final_dot(const char* path);

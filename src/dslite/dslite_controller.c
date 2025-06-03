@@ -80,23 +80,20 @@
 
 #define ME "dslite-ctrl"
 
-#define DSLITE_DEVICE_PATH DEVICE_PATH DSLITE_PATH
-#define PCP_DEVICE_PATH DEVICE_PATH PCP_PATH
-
 static amxd_status_t dslite_enable(UNUSED mode_ctrl_t mode,
                                    amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    const char* ipv4_path = NULL;
-    const char* dhcpv6_path = NULL;
+    const char* prefixed_ipv4_path = NULL;
+    char* dhcpv6_path = NULL;
     const char* dslite_path = NULL;
     const char* pcp_path = NULL;
     const char* dslite_wan_if = NULL;
     amxc_var_t wan_if;
 
     amxc_var_init(&wan_if);
-    ipv4_path = get_ip_path(parameters, IPv4);
-    when_str_empty_trace(ipv4_path, exit, ERROR, "No IPv4 interface path found");
+    prefixed_ipv4_path = get_ip_path(parameters, IPv4, true);
+    when_str_empty_trace(prefixed_ipv4_path, exit, ERROR, "No IPv4 interface path found");
 
     dhcpv6_path = get_dhcp_path(parameters, IPv6);
     when_str_empty_trace(dhcpv6_path, exit, ERROR, "Failed to get DHCPv6 client instance path");
@@ -108,13 +105,13 @@ static amxd_status_t dslite_enable(UNUSED mode_ctrl_t mode,
     when_str_empty_trace(pcp_path, exit, ERROR, "Failed to get PCP client path");
 
     // Enable DSLite
-    rc = component_set_enable(DSLITE_DEVICE_PATH, dslite_get_context(), true);
+    rc = component_set_enable(DSLITE_PATH, dslite_get_context(), true);
     when_failed_trace(rc, exit, ERROR, "Failed to enable DSLite");
     rc = component_set_enable(dslite_path, dslite_get_context(), true);
     when_failed_trace(rc, exit, ERROR, "Failed to enable DSLite Interface '%s'", dslite_path);
 
     // Enable PCP
-    rc = component_set_enable(PCP_DEVICE_PATH, pcp_get_context(), true);
+    rc = component_set_enable(PCP_PATH, pcp_get_context(), true);
     when_failed_trace(rc, exit, ERROR, "Failed to enable PCP");
     rc = component_set_enable(pcp_path, pcp_get_context(), true);
     when_failed_trace(rc, exit, ERROR, "Failed to enable PCP Client %s", pcp_path);
@@ -128,6 +125,7 @@ static amxd_status_t dslite_enable(UNUSED mode_ctrl_t mode,
     component_set_enable(dhcpv6_path, dhcpv6_get_context(), true);
 
 exit:
+    free(dhcpv6_path);
     amxc_var_clean(&wan_if);
     SAH_TRACEZ_OUT(ME);
     return rc;
@@ -137,7 +135,7 @@ static amxd_status_t dslite_disable(UNUSED mode_ctrl_t mode,
                                     amxc_var_t* const parameters) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    const char* dhcpv6_path = get_dhcp_path(parameters, IPv6);
+    char* dhcpv6_path = get_dhcp_path(parameters, IPv6);
     const char* dslite_path = NULL;
     const char* pcp_path = NULL;
 
@@ -160,6 +158,7 @@ static amxd_status_t dslite_disable(UNUSED mode_ctrl_t mode,
     when_failed_trace(rc, exit, ERROR, "Failed to disable PCP");
 
 exit:
+    free(dhcpv6_path);
     SAH_TRACEZ_OUT(ME);
     return rc;
 }
