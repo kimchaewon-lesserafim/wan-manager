@@ -1,3 +1,9 @@
+wan-manager (1.19.2) unstable; urgency=medium
+
+  * - Cellular WANMode should use wan logical interface
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 05 Jun 2025 10:03:21 +0000
+
 wan-manager (1.19.1) unstable; urgency=medium
 
   * - Enable/disable ipv4 default route reference when changing wanmodes

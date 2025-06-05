@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.19.2 - 2025-06-05(10:03:21 +0000)
+
+### Other
+
+- - Cellular WANMode should use wan logical interface
+
 ## Release v1.19.1 - 2025-06-05(09:36:31 +0000)
 
 ### Other
