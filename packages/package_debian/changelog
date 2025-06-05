@@ -1,3 +1,9 @@
+wan-manager (1.19.1) unstable; urgency=medium
+
+  * - Enable/disable ipv4 default route reference when changing wanmodes
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 05 Jun 2025 09:36:31 +0000
+
 wan-manager (1.19.0) unstable; urgency=medium
 
   * [JSON Files] Removal of Hardcoded Prefix in ACL
