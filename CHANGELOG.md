@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.19.3 - 2025-06-06(09:58:55 +0000)
+
+### Other
+
+- TR-181: Device.Routing data model issues 19.03.2024
+
 ## Release v1.19.2 - 2025-06-05(10:03:21 +0000)
 
 ### Other
