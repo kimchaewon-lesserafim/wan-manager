@@ -103,7 +103,7 @@
          * @return - complete map with the whole configuration
          * @version 1.0
          */
-        string getWANMode();
+        string getWANMode(%out htable WANConfiguration);
 
         /**
          * Mode to which WAN interface is configured to

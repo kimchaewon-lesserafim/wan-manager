@@ -361,7 +361,7 @@ exit:
 
 amxd_status_t _getWANMode(amxd_object_t* object,
                           UNUSED amxd_function_t* func,
-                          UNUSED amxc_var_t* args,
+                          amxc_var_t* args,
                           amxc_var_t* ret) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_unknown_error;
@@ -412,6 +412,7 @@ amxd_status_t _getWANMode(amxd_object_t* object,
             when_failed_trace(rv, exit, ERROR, "Failed to fetch current IPv6Address configuration");
         }
     }
+    amxc_var_add_key(amxc_htable_t, args, "WANConfiguration", amxc_var_constcast(amxc_htable_t, ret));
 
 exit:
     SAH_TRACEZ_OUT(ME);
