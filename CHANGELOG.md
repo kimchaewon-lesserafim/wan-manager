@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.19.4 - 2025-06-10(12:47:29 +0000)
+
+### Other
+
+- - Crash in libnetmodel when setting wan-mode
+
 ## Release v1.19.3 - 2025-06-06(09:58:55 +0000)
 
 ### Other
