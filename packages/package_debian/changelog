@@ -1,3 +1,9 @@
+wan-manager (1.19.5) unstable; urgency=medium
+
+  * Some WAN related commands are missing %out arguments
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 12 Jun 2025 11:57:20 +0000
+
 wan-manager (1.19.4) unstable; urgency=medium
 
   * - Crash in libnetmodel when setting wan-mode

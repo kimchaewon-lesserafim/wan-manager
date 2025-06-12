@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.19.5 - 2025-06-12(11:57:20 +0000)
+
+### Other
+
+- Some WAN related commands are missing %out arguments
+
 ## Release v1.19.4 - 2025-06-10(12:47:29 +0000)
 
 ### Other
