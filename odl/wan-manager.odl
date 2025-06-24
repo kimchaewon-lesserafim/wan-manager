@@ -37,6 +37,9 @@
     wan_mode_definition_file = "${name}_WAN_definition.odl";
     wan_mode_intf_definition_file = "${name}_WAN_Intf_definition.odl";
 
+    // included by plugin
+    wan_manager_events_file = "${cfg-dir}/${name}/${name}_events.odl";
+
     // Use ODL persistent storage
     storage-path = "${rw_data_path}/${name}";
     odl = {

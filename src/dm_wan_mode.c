@@ -133,7 +133,6 @@ static const char* wan_mode_status_str[WAN_Mode_Nr_] = {
 };
 
 static amxd_object_t* wan_manager = NULL;
-static char* imported_wan_mode = NULL;
 static bool mod_sys_loaded = false;
 
 static mode_ctrl_t get_wan_mode_type(amxd_object_t* interface,
@@ -242,9 +241,6 @@ amxd_object_t* get_wan_manager_obj(void) {
 void wan_mode_cleanup(void) {
     SAH_TRACEZ_IN(ME);
     wan_manager = NULL;
-
-    free(imported_wan_mode);
-    imported_wan_mode = NULL;
     SAH_TRACEZ_OUT(ME);
 }
 
@@ -536,27 +532,6 @@ amxd_status_t wan_mode_set(const char* wan_modes_to_set, const char* active_wan_
 
     amxc_string_split_to_llist(&new_wan_modes_str, &new_list, ',');
     amxc_string_split_to_llist(&active_wan_modes_str, &active_list, ',');
-
-    /*
-       Upgrade persistent settings that are imported will overwrite the default ODL settings.
-       This means that the restored wanmode in theory needs to be set again since it might not be the same as the ODL default.
-
-       However the WANMode and relevant settings of other plugins (for example: IP, DHCP, PPP, ...)
-       are also restored by their upgrade persistent settings.
-       This means we don't have to set the WANMode again.
-     */
-    if((!str_empty(imported_wan_mode)) && (strcmp(wan_modes_to_set, imported_wan_mode) == 0)) {
-        amxc_llist_for_each(it, &new_list) {
-            // Just set the status of these WANModes to Enabled
-            const char* new_wan_mode = amxc_string_get(amxc_string_from_llist_it(it), 0);
-            wan_mode_set_status(get_wan_mode(new_wan_mode), WAN_Mode_Enabled);
-        }
-
-        free(imported_wan_mode);
-        imported_wan_mode = NULL;
-        rc = amxd_status_ok;
-        goto exit;
-    }
 
     SAH_TRACEZ_INFO(ME, "Change mode: [From = %s, To = %s]", active_wan_modes, wan_modes_to_set);
 
@@ -1074,18 +1049,59 @@ void _ipv6_mode_toggled(UNUSED const char* const event_name,
     return;
 }
 
-void _app_start(UNUSED const char* const event_name,
-                UNUSED const amxc_var_t* const event_data,
-                UNUSED void* const priv) {
+static bool mod_pcm_svc_loaded(void) {
+    SAH_TRACEZ_IN(ME);
+    amxc_var_t* config = amxo_parser_get_config(wan_get_parser(), "mod_pcm_svc_loaded");
+    SAH_TRACEZ_OUT(ME);
+    return GET_BOOL(config, NULL);
+}
+
+static void add_netmodel_queries(void) {
+    SAH_TRACEZ_IN(ME);
     amxd_object_t* wanm_obj = get_wan_manager_obj();
     amxd_object_t* wan_obj = amxd_object_get(wanm_obj, "WAN");
-
-    SAH_TRACEZ_INFO(ME, "app:start event is triggered");
 
     amxd_object_for_each(instance, it, wan_obj) {
         amxd_object_t* instance = amxc_container_of(it, amxd_object_t, it);
         nm_query_ll_add(instance);
     }
+    SAH_TRACEZ_OUT(ME);
+}
+
+static int load_dm_events(void) {
+    SAH_TRACEZ_IN(ME);
+    amxo_parser_t* parser = wan_get_parser();
+    int rv = amxo_parser_parse_string(parser, "include '${wan_manager_events_file}';", amxd_dm_get_root(wan_get_dm()));
+    when_failed_trace(rv, exit, ERROR, "ODL parsing failed: %s (%d)", amxo_parser_get_message(parser), amxo_parser_get_status(parser));
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+
+void _app_start(UNUSED const char* const event_name,
+                UNUSED const amxc_var_t* const event_data,
+                UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
+
+    SAH_TRACEZ_INFO(ME, "app:start event is triggered");
+    /*
+       We first have to check whether mod_pcm_svc is actually loaded.
+
+       If this is the case it's possible that the module will overwrite the default ODL settings
+       (Upgrade persistent settings that are imported will overwrite the default ODL settings).
+
+       However this does not mean that the restored wanmode needs to be set again because
+       all relevant settings of other plugins (for example: IP, DHCP, PPP, ...) are also restored by their upgrade persistent settings.
+       To prevent wan-manager from actually setting the restored wanmode again we will only start listening for datamodel events
+       and netmodel changes after mod-pcm-svc has finished with the potential import of settings (see _PostExport).
+     */
+    if(!mod_pcm_svc_loaded()) {
+        add_netmodel_queries();
+        load_dm_events();
+    }
+
+    SAH_TRACEZ_OUT(ME);
 }
 
 amxd_status_t _PostExport(UNUSED amxd_object_t* object,
@@ -1095,12 +1111,30 @@ amxd_status_t _PostExport(UNUSED amxd_object_t* object,
     SAH_TRACEZ_IN(ME);
     amxd_status_t status = amxd_status_unknown_error;
     const char* current_wan_mode = get_current_wan_mode_str();
+    amxc_string_t wan_modes_str;
+    amxc_llist_t wan_modes_list;
 
-    when_not_null(imported_wan_mode, exit);
+    amxc_string_init(&wan_modes_str, 0);
+    amxc_llist_init(&wan_modes_list);
+
     when_str_empty(current_wan_mode, exit);
-    imported_wan_mode = strdup(current_wan_mode);
+
+    // Set the status of the current WANModes to Enabled
+    amxc_string_set(&wan_modes_str, current_wan_mode);
+    amxc_string_split_to_llist(&wan_modes_str, &wan_modes_list, ',');
+    amxc_llist_for_each(it, &wan_modes_list) {
+        const char* new_wan_mode = amxc_string_get(amxc_string_from_llist_it(it), 0);
+        wan_mode_set_status(get_wan_mode(new_wan_mode), WAN_Mode_Enabled);
+    }
+
+    add_netmodel_queries();
+    load_dm_events();
+
+    status = amxd_status_ok;
 
 exit:
+    amxc_llist_clean(&wan_modes_list, amxc_string_list_it_free);
+    amxc_string_clean(&wan_modes_str);
     SAH_TRACEZ_OUT(ME);
     return status;
 }

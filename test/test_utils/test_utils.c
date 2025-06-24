@@ -200,6 +200,8 @@ int test_wan_manager_setup(UNUSED void** state) {
     assert_int_equal(amxo_resolver_ftab_add(&parser, "ipv6_mode_toggled", AMXO_FUNC(_ipv6_mode_toggled)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "setIPv4Mode", AMXO_FUNC(_setIPv4Mode)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "setIPv6Mode", AMXO_FUNC(_setIPv6Mode)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "PostExport", AMXO_FUNC(_PostExport)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "app_start", AMXO_FUNC(_app_start)), 0);
 
     // Dummy functions
     assert_int_equal(amxo_resolver_ftab_add(&parser, "check_is_empty_or_in", AMXO_FUNC(_dummy)), 0);
@@ -238,6 +240,8 @@ int test_wan_manager_setup(UNUSED void** state) {
     assert_true(apply);
 
     _wan_manager_main(0, &dm, &parser);
+    amxp_sigmngr_emit_signal(&dm.sigmngr, "app:start", NULL);
+
     // Do no expect netmodel_openQuery_getIntfs because PhysicalReference is set for demo_wanmode.
     expect_netmodel_openQuery_getFirstParameter("Device.Ethernet.Interface.1");
     expect_netmodel_openQuery_getIntfs("eth_intf && upstream"); // demo_vlanmode

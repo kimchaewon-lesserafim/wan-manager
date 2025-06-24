@@ -150,13 +150,3 @@
          }
     }
 }
-
-%populate {
-    on event "dm:object-changed" call set_wan_mode
-        filter 'path == "WANManager." && contains("parameters.WANMode")';
-    on event "dm:object-changed" call update_autosensing
-        filter 'path == "WANManager." && contains("parameters.OperationMode")';
-    on event "dm:object-changed" call update_sensing_policy
-        filter 'path == "WANManager." && contains("parameters.SensingPolicy")';
-
-}

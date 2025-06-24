@@ -3,6 +3,8 @@
     import-dbg = false;
     extension_modules = "";
 
+    wan_manager_events_file = "../../odl/${name}_events.odl";
+
     ip_intf_lo = "Device.IP.Interface.1";
     global_vendor_prefix_ = "TEST_";
 }
@@ -14,6 +16,10 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
 
 %define{
     object 'WANAutoSensing'{}
+}
+
+%populate {
+    on event "app:start" call app_start;
 }
 
 %populate {

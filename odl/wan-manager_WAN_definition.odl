@@ -137,19 +137,3 @@
         }
     }
 }
-
-%populate {
-    on event "dm:object-changed" call dm_wan_manager_physical_type_changed
-        filter 'path matches "WANManager\.WAN\.[0-9]+\.$" && (
-            (contains("parameters.PhysicalType")) ||
-            (contains("parameters.PhysicalReference"))
-        )';
-    on event "dm:object-changed" call wan_sensing_priority_changed
-        filter 'path matches "WANManager\.WAN\.[0-9]+\.$" && (
-            (contains("parameters.SensingPriority"))
-        )';
-    on event "dm:object-changed" call update_network_selector
-        filter 'path matches "WANManager." and contains("parameters.SFPType")';
-    on event "dm:instance-added" call dm_wan_manager_wan_added
-        filter 'path matches "WANManager\.WAN\.$"';
-}

@@ -1,0 +1,30 @@
+%populate {
+    on event "dm:object-changed" call set_wan_mode
+        filter 'path == "WANManager." && contains("parameters.WANMode")';
+    on event "dm:object-changed" call update_autosensing
+        filter 'path == "WANManager." && contains("parameters.OperationMode")';
+    on event "dm:object-changed" call update_sensing_policy
+        filter 'path == "WANManager." && contains("parameters.SensingPolicy")';
+
+    on event "dm:object-changed" call dm_wan_manager_physical_type_changed
+        filter 'path matches "WANManager\.WAN\.[0-9]+\.$" && (
+            (contains("parameters.PhysicalType")) ||
+            (contains("parameters.PhysicalReference"))
+        )';
+    on event "dm:object-changed" call wan_sensing_priority_changed
+        filter 'path matches "WANManager\.WAN\.[0-9]+\.$" && (
+            (contains("parameters.SensingPriority"))
+        )';
+    on event "dm:object-changed" call update_network_selector
+        filter 'path matches "WANManager." and contains("parameters.SFPType")';
+    on event "dm:instance-added" call dm_wan_manager_wan_added
+        filter 'path matches "WANManager\.WAN\.$"';
+
+    on event "dm:object-changed" call wan_sensing_toggled
+        filter 'path matches "WANManager\.WAN\.[0-9]+\.$" and contains("parameters.EnableSensing")';
+    on event "dm:object-changed" call ipv4_mode_toggled
+        filter 'path matches "WANManager\.WAN\.[0-9]+\.Intf\.[0-9]+\.$" and contains("parameters.IPv4Mode")';
+    on event "dm:object-changed" call ipv6_mode_toggled
+        filter 'path matches "WANManager\.WAN\.[0-9]+\.Intf\.[0-9]+\.$" and contains("parameters.IPv6Mode")';
+}
+
