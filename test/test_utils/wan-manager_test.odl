@@ -209,7 +209,7 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
             parameter NeighborDiscoveryReference = "Device.NeighborDiscovery.InterfaceSetting.1";
             parameter DHCPv4Reference = "Device.DHCPv4.Client.1";
             parameter DHCPv6Reference = "Device.DHCPv6.Client.1";
-            parameter LogicalReference = "Device.Logical.Interface.1";
+            // No LogicalReference here to test backwards compatiblity in hooks test
         }
         instance add(0,"voip"){
             parameter Type = "untagged";

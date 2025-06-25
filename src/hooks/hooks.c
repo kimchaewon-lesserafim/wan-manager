@@ -107,17 +107,17 @@ static char* get_interface_ref(hooktype_t hook_type, amxd_object_t* wan_mode, am
     if(is_equal(hook_type, PRE_LOGICAL_HOOK) || is_equal(hook_type, POST_LOGICAL_HOOK)) {
         result_str = get_logical_path(&intf_params);
     } else if(is_equal(hook_type, PRE_DHCPv4_HOOK) || is_equal(hook_type, POST_DHCPv4_HOOK)) {
-        buffer = GET_CHAR(&intf_params, DHCPV4_REFERENCE_PATH);
+        buffer = get_dhcp_path(&intf_params, IPv4);
     } else if(is_equal(hook_type, PRE_DHCPv6_HOOK) || is_equal(hook_type, POST_DHCPv6_HOOK)) {
-        buffer = GET_CHAR(&intf_params, DHCPV6_REFERENCE_PATH);
+        buffer = get_dhcp_path(&intf_params, IPv6);
     } else if(is_equal(hook_type, PRE_IPv4_HOOK) || is_equal(hook_type, POST_IPv4_HOOK)) {
-        buffer = GET_CHAR(&intf_params, IPV4_REFERENCE_PATH);
+        buffer = get_ip_path(&intf_params, IPv4);
     } else if(is_equal(hook_type, PRE_IPv6_HOOK) || is_equal(hook_type, POST_IPv6_HOOK)) {
-        buffer = GET_CHAR(&intf_params, IPV6_REFERENCE_PATH);
+        buffer = get_ip_path(&intf_params, IPv6);
     } else if(is_equal(hook_type, PRE_PPPv4_HOOK) || is_equal(hook_type, POST_PPPv4_HOOK)) {
-        buffer = GET_CHAR(&intf_params, PPPV4_REFERENCE_PATH);
+        buffer = get_ppp_path(&intf_params, IPv4);
     } else if(is_equal(hook_type, PRE_PPPv6_HOOK) || is_equal(hook_type, POST_PPPv6_HOOK)) {
-        buffer = GET_CHAR(&intf_params, PPPV6_REFERENCE_PATH);
+        buffer = get_ppp_path(&intf_params, IPv6);
     } else if(is_equal(hook_type, PRE_VLAN_HOOK) || is_equal(hook_type, POST_VLAN_HOOK)) {
         amxc_string_t vlan_path_str;
         nm_query_ll_info_t* info = (nm_query_ll_info_t*) wan_mode->priv;
@@ -132,7 +132,7 @@ static char* get_interface_ref(hooktype_t hook_type, amxd_object_t* wan_mode, am
         amxc_string_clean(&vlan_path_str);
         free(temp);
     } else if(is_equal(hook_type, PRE_DSLITE_HOOK) || is_equal(hook_type, POST_DSLITE_HOOK)) {
-        buffer = GET_CHAR(&intf_params, DSLITE_REFERENCE_PATH);
+        buffer = get_dslite_path(&intf_params);
     }
 
 skip_other_hooks:
