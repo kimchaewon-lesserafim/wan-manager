@@ -81,6 +81,7 @@
 #include "test_wan_manager_mode_ctrl_logic.h"
 #include "test_utils.h"
 #include "wan_manager_utils.h"
+#include "mock_netmodel.h"
 
 static void assert_nr_instances(const char* templ_path, uint32_t expected_nr) {
     amxd_object_t* templ_obj = amxd_dm_findf(test_get_dm(), templ_path);
@@ -433,7 +434,7 @@ static void reset_wan_mode() {
 }
 
 void test_wan_manager_set_invalid_mode(UNUSED void** state) {
-    assert_false(set_wan_mode("test", amxd_status_invalid_attr));
+    assert_false(SET_WAN_MODE_VERBOSE("test", amxd_status_invalid_attr, false));
     assert_active_wan_mode("demo_ppp6mode", "Enabled");
     assert_nr_active_objects("PPP.Interface", 1);
     assert_dhcp_mode(true, "Interface.7", false, true, "DHCP", "demo_ppp6mode", "Device.IP.Interface.3.");
@@ -445,7 +446,7 @@ void test_wan_manager_set_valid_mode(UNUSED void** state) {
 
     amxc_var_init(&status);
 
-    assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_wanmode", amxd_status_ok, true));
     assert_nr_active_objects("PPP.Interface.", 0);
     assert_dhcp_mode(true, "Interface.2", true, true, "DHCP", "demo_wanmode", "");
 
@@ -460,14 +461,16 @@ void test_wan_manager_set_multiple_valid_modes(UNUSED void** state) {
     assert_nr_active_objects("PPP.Interface", 0);
     assert_dhcp_mode(true, "Interface.2", true, true, "DHCP", "demo_wanmode", "");
 
-    assert_true(set_wan_mode("demo_wanmode,demo_ppp6mode", amxd_status_ok));
+    expect_netmodel_openQuery_isUp("ipv4-up", __FILE__, __LINE__); // Manually set expected here. Doing it in SET_WAN_MODE_VERBOSE would create expected queries
+    expect_netmodel_openQuery_isUp("ipv6-up", __FILE__, __LINE__); // for both demo_wanmode and demo_ppp6mode
+    assert_true(SET_WAN_MODE_VERBOSE("demo_wanmode,demo_ppp6mode", amxd_status_ok, false));
     assert_ppp_mode("softathome", "ppp6", 6, false, "Interface.7", "demo_ppp6mode");
     assert_nr_active_objects("DHCPv6Client.Client", 2);
     assert_nr_active_objects("PPP.Interface", 1);
     assert_dhcp_mode(true, "Interface.7", false, true, "IPCP", "demo_ppp6mode", "Device.IP.Interface.3");
     assert_dhcp_mode(true, "Interface.2", true, true, "DHCP", "demo_wanmode", "");
 
-    assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_wanmode", amxd_status_ok, false)); // nm_queries are not created for demo_wanmode since we only disable demo_ppp6mode
     assert_nr_active_objects("DHCPv6Client.Client", 1);
     assert_nr_active_objects("PPP.Interface", 0);
     assert_dhcp_mode(true, "Interface.2", true, true, "DHCP", "demo_wanmode", "");
@@ -475,21 +478,21 @@ void test_wan_manager_set_multiple_valid_modes(UNUSED void** state) {
 }
 
 void test_wan_manager_set_multiple_invalid_modes(UNUSED void** state) {
-    assert_false(set_wan_mode("demo_wanmode,demo_vlanmode", amxd_status_invalid_value));
+    assert_false(SET_WAN_MODE_VERBOSE("demo_wanmode,demo_vlanmode", amxd_status_invalid_value, false)); // nm_queries are not created since setting wanmode fails
     assert_active_wan_mode("demo_wanmode", "Enabled");
 }
 
 void test_wan_manager_set_multiple_valid_used_modes(UNUSED void** state) {
-    assert_true(set_wan_mode("demo_vlanmode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_vlanmode", amxd_status_ok, true));
     assert_dhcp_mode(true, "Interface.2", true, false, "DHCP", "demo_vlanmode", "");
 
-    assert_true(set_wan_mode("demo_ppp6mode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_ppp6mode", amxd_status_ok, true));
     assert_ppp_mode("softathome", "ppp6", 6, false, "Interface.7", "demo_ppp6mode");
     assert_nr_active_objects("DHCPv6Client.Client", 1);
     assert_nr_active_objects("PPP.Interface", 1);
     assert_dhcp_mode(true, "Interface.7", false, true, "IPCP", "demo_ppp6mode", "Device.IP.Interface.3");
 
-    assert_true(enable_wan_mode("demo_wanmode", amxd_status_ok));
+    assert_true(enable_wan_mode("demo_wanmode", amxd_status_ok, __FILE__, __LINE__));
     assert_active_wan_mode("demo_ppp6mode,demo_wanmode", "Enabled");
     assert_ppp_mode("softathome", "ppp6", 6, false, "Interface.7", "demo_ppp6mode");
     assert_nr_active_objects("DHCPv6Client.Client", 2);
@@ -503,7 +506,7 @@ void test_wan_manager_set_multiple_valid_used_modes(UNUSED void** state) {
     assert_nr_active_objects("PPP.Interface", 0);
     assert_dhcp_mode(true, "Interface.2", true, true, "DHCP", "demo_wanmode", "");
 
-    assert_true(set_wan_mode("demo_ppp6mode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_ppp6mode", amxd_status_ok, true));
     assert_ppp_mode("softathome", "ppp6", 6, false, "Interface.7", "demo_ppp6mode");
     assert_nr_active_objects("DHCPv6Client.Client", 1);
     assert_nr_active_objects("PPP.Interface", 1);
@@ -511,23 +514,23 @@ void test_wan_manager_set_multiple_valid_used_modes(UNUSED void** state) {
 }
 
 void test_wan_manager_switch_to_invalid(UNUSED void** state) {
-    assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_wanmode", amxd_status_ok, true));
     assert_nr_active_objects("PPP.Interface", 0);
     assert_dhcp_mode(true, "Interface.2", true, true, "DHCP", "demo_wanmode", "");
 
-    assert_false(set_wan_mode("test", amxd_status_invalid_attr));
+    assert_false(SET_WAN_MODE_VERBOSE("test", amxd_status_invalid_attr, false));
     assert_active_wan_mode("demo_wanmode", "Enabled");
     assert_nr_active_objects("PPP.Interface.", 0);
     assert_dhcp_mode(true, "Interface.2", true, true, "DHCP", "demo_wanmode", "");
 }
 
 void test_wan_manager_switch_to_valid_different_intf(UNUSED void** state) {
-    assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
+    assert_active_wan_mode("demo_wanmode", "Enabled");
 
     assert_nr_active_objects("PPP.Interface", 0);
     assert_dhcp_mode(true, "Interface.2", true, true, "DHCP", "demo_wanmode", "");
 
-    assert_true(set_wan_mode("demo_test", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_test", amxd_status_ok, true));
 
     assert_nr_active_objects("PPP.Interface", 0);
     assert_dhcp_mode(true, "Interface.2", true, true, "DHCP", "demo_test", "");
@@ -535,11 +538,11 @@ void test_wan_manager_switch_to_valid_different_intf(UNUSED void** state) {
 
 void test_wan_manager_switch_to_valid_same_intf(UNUSED void** state) {
 
-    assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_wanmode", amxd_status_ok, true));
     assert_nr_active_objects("PPP.Interface", 0);
     assert_dhcp_mode(true, "Interface.2", true, true, "DHCP", "demo_wanmode", "");
 
-    assert_true(set_wan_mode("demo_vlanmode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_vlanmode", amxd_status_ok, true));
 }
 
 static void assert_obj_string(amxd_object_t* obj, const char* param_name, const char* value) {
@@ -557,7 +560,7 @@ void test_wan_manager_default_route(UNUSED void** state) {
 
     assert_non_null(routing_dm);
 
-    assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_wanmode", amxd_status_ok, true));
 
     default_route_inst = amxd_object_findf(routing_dm, "IPv4Forwarding.[Interface == 'Device.IP.Interface.2']");
     assert_non_null(default_route_inst);
@@ -566,7 +569,7 @@ void test_wan_manager_default_route(UNUSED void** state) {
     assert_obj_string(default_route_inst, "Origin", "DHCPv4");
     assert_obj_string(default_route_inst, "GatewayIPAddress", "");
 
-    assert_true(set_wan_mode("demo_dslite", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_dslite", amxd_status_ok, true));
     assert_dslite();
 
     default_route_inst = amxd_object_findf(routing_dm, "IPv4Forwarding.[Interface == 'Device.IP.Interface.7']");
@@ -577,7 +580,7 @@ void test_wan_manager_default_route(UNUSED void** state) {
 
     amxd_object_set_cstring_t(default_route_inst, "GatewayIPAddress", ""); // On target this is achieved through changing NetModel queries when changing wan modes
     test_handle_events();
-    assert_true(set_wan_mode("demo_pppmode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_pppmode", amxd_status_ok, true));
 
     assert_ppp_mode("softathome", "softathome", 4, false, "Interface.2", "demo_pppmode");
     assert_nr_active_objects("PPP.Interface", 1);
@@ -587,7 +590,7 @@ void test_wan_manager_default_route(UNUSED void** state) {
     assert_obj_string(default_route_inst, "Origin", "IPCP");
     assert_obj_string(default_route_inst, "GatewayIPAddress", "");
 
-    assert_true(set_wan_mode("demo_staticmode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_staticmode", amxd_status_ok, true));
 
     default_route_inst = amxd_object_findf(routing_dm, "IPv4Forwarding.[Interface == 'Device.IP.Interface.2']");
     assert_non_null(default_route_inst);
@@ -604,14 +607,14 @@ void test_wan_manager_set_static_ip(UNUSED void** state) {
 
     assert_non_null(ip_dm);
 
-    assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
+    assert_active_wan_mode("demo_wanmode", "Enabled");
     assert_nr_active_objects("PPP.Interface", 0);
 
     assert_dhcp_mode(true, "Interface.2", true, true, "DHCP", "demo_wanmode", "");
     ip_addr = amxd_object_findf(ip_dm, "IPv4Address.[AddressingType == 'Static']");
     assert_true(ip_addr == NULL);
 
-    assert_true(set_wan_mode("demo_staticmode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_staticmode", amxd_status_ok, true));
     ip_addr = amxd_object_findf(ip_dm, "IPv4Address.[AddressingType == 'Static' && IPAddress == '80.16.3.112']");
     assert_non_null(ip_addr);
     ip_addr = amxd_object_findf(ip_dm, "IPv6Address.[Origin == 'Static' && IPAddress == '2a02:1802:94:3200:10:18ff:fe01:cc01']");
@@ -619,7 +622,7 @@ void test_wan_manager_set_static_ip(UNUSED void** state) {
     blackhole_route = amxd_object_findf(router_obj, "IPv6Forwarding.[Type == 'Blackhole' && DestIPPrefix == '2a02:1802:94:3200::/60']");
     assert_non_null(blackhole_route);
 
-    assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_wanmode", amxd_status_ok, true));
     assert_nr_active_objects("PPP.Interface", 0);
     assert_dhcp_mode(true, "Interface.2", true, true, "DHCP", "demo_wanmode", "");
     ip_addr = amxd_object_findf(ip_dm, "IPv4Address.[AddressingType == 'Static']");
@@ -637,7 +640,7 @@ void test_wan_manager_logical_interface(UNUSED void** state) {
 
     assert_non_null(logical_intf);
 
-    assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_wanmode", amxd_status_ok, true));
     assert_nr_active_objects("PPP.Interface", 0);
     assert_dhcp_mode(true, "Interface.2", true, true, "DHCP", "demo_wanmode", "");
 
@@ -647,7 +650,7 @@ void test_wan_manager_logical_interface(UNUSED void** state) {
     assert_non_null(logical_ll);
     assert_string_equal("Device.IP.Interface.2", logical_ll);
 
-    assert_true(set_wan_mode("demo_dslite", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_dslite", amxd_status_ok, true));
     assert_dslite();
 
     amxd_object_get_param(logical_intf, "LowerLayers", &value);
@@ -656,7 +659,7 @@ void test_wan_manager_logical_interface(UNUSED void** state) {
     assert_non_null(logical_ll);
     assert_string_equal("Device.IP.Interface.7,Device.IP.Interface.2", logical_ll);
 
-    assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_wanmode", amxd_status_ok, true));
     assert_nr_active_objects("PPP.Interface", 0);
     assert_dhcp_mode(true, "Interface.2", true, true, "DHCP", "demo_wanmode", "");
 
@@ -678,19 +681,19 @@ void test_wan_manager_set_ppp_mode(UNUSED void** state) {
     amxc_var_init(&ppp_parameters);
 
     /* Initial state: wan_mode = demo_wanmode */
-    assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_wanmode", amxd_status_ok, true));
     assert_int_equal(amxd_object_get_params(ppp_inst, &ppp_parameters, amxd_dm_access_protected), 0);
     assert_false(GET_BOOL(&ppp_parameters, "Enable"));
     assert_string_equal("softathome", GET_CHAR(&ppp_parameters, "Username"));
     assert_string_equal("ppp6", GET_CHAR(&ppp_parameters, "Password"));
 
     /* Change wan_mode to demo_pppmode */
-    assert_true(set_wan_mode("demo_pppmode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_pppmode", amxd_status_ok, true));
     assert_nr_active_objects("PPP.Interface", 1);
     assert_ppp_mode("ppp4", "softathome", 4, false, "Interface.2", "demo_pppmode");
 
     /* Change wan_mode to demo_ppp6mode */
-    assert_true(set_wan_mode("demo_ppp6mode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_ppp6mode", amxd_status_ok, true));
     assert_nr_active_objects("PPP.Interface", 1);
     assert_ppp_mode("softathome", "ppp6", 6, false, "Interface.7", "demo_ppp6mode");
     assert_nr_active_objects("DHCPv6Client.Client", 1);
@@ -704,7 +707,7 @@ void test_wan_manager_set_ppp_mode(UNUSED void** state) {
     test_handle_events();
 
     /* Change wan_mode to demo_pppmode again */
-    assert_true(set_wan_mode("demo_pppmode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_pppmode", amxd_status_ok, true));
 
     assert_nr_active_objects("PPP.Interface", 1);
     assert_ppp_mode("softathome", "softathome", 4, false, "Interface.2", "demo_pppmode");
@@ -721,7 +724,7 @@ void test_wan_manager_set_ppp_mode(UNUSED void** state) {
     test_handle_events();
 
     /* Change wan_mode to demo_ppp6mode again (IPv6 numbered mode)*/
-    assert_true(set_wan_mode("demo_ppp6mode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_ppp6mode", amxd_status_ok, true));
 
     assert_nr_active_objects("PPP.Interface", 1);
     assert_ppp_mode("softathome", "softathome", 6, true, "Interface.7", "demo_ppp6mode");
@@ -739,7 +742,7 @@ void test_wan_manager_set_link_mode(UNUSED void** state) {
     amxc_var_init(&logical_parameters);
 
     /* Initial state: wan_mode = demo_wanmode */
-    assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
+    assert_active_wan_mode("demo_wanmode", "Enabled");
 
     assert_int_equal(amxd_object_get_params(logical_inst_voip, &logical_parameters, amxd_dm_access_protected), 0);
     assert_string_equal("", GET_CHAR(&logical_parameters, "LowerLayers"));
@@ -747,7 +750,7 @@ void test_wan_manager_set_link_mode(UNUSED void** state) {
     assert_string_equal("", GET_CHAR(&logical_parameters, "LowerLayers"));
 
     /* Change wan_mode to demo_link */
-    assert_true(set_wan_mode("demo_link", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_link", amxd_status_ok, true));
 
     assert_int_equal(amxd_object_get_params(logical_inst_voip, &logical_parameters, amxd_dm_access_protected), 0);
     assert_string_equal("Device.IP.Interface.2", GET_CHAR(&logical_parameters, "LowerLayers"));
@@ -767,7 +770,7 @@ void test_wan_manager_reset_ppp_mode(UNUSED void** state) {
     amxc_var_init(&ppp_parameters);
 
     /* Initial state: wan_mode = demo_wanmode */
-    assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_wanmode", amxd_status_ok, true));
 
     assert_int_equal(amxd_object_get_params(ppp_inst, &ppp_parameters, amxd_dm_access_protected), 0);
     assert_false(GET_BOOL(&ppp_parameters, "Enable"));
@@ -775,7 +778,7 @@ void test_wan_manager_reset_ppp_mode(UNUSED void** state) {
     assert_string_equal("softathome", GET_CHAR(&ppp_parameters, "Password"));
 
     /* Change wan_mode to demo_pppmode */
-    assert_true(set_wan_mode("demo_pppmode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_pppmode", amxd_status_ok, true));
 
     assert_nr_active_objects("PPP.Interface", 1);
     assert_ppp_mode("softathome", "softathome", 4, false, "Interface.2", "demo_pppmode");
@@ -809,7 +812,7 @@ void test_wan_manager_set_intf_ipv4_static_mode(UNUSED void** state) {
     const char* dns_mode_str = NULL;
 
     /* Initial state: wan_mode = demo_wanmode */
-    assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_wanmode", amxd_status_ok, true));
 
     test_handle_events();
 
@@ -856,7 +859,7 @@ void test_wan_manager_set_intf_ipv6_static_mode(UNUSED void** state) {
     const char* dns_mode_str = NULL;
 
     /* Initial state: wan_mode = demo_wanmode */
-    assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
+    assert_active_wan_mode("demo_wanmode", "Enabled");
 
     test_handle_events();
 
@@ -902,7 +905,7 @@ void test_wan_manager_set_bridge_mode(UNUSED void** state) {
     amxc_var_init(&params);
     amxc_var_set_type(&params, AMXC_VAR_ID_HTABLE);
 
-    assert_true(set_wan_mode("Bridge_mode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("Bridge_mode", amxd_status_ok, true));
     test_handle_events();
 
     amxd_object_get_params(obj, &params, amxd_dm_access_protected);
@@ -921,7 +924,7 @@ void test_wan_manager_set_bridge_mode(UNUSED void** state) {
     amxc_var_init(&params);
     amxc_var_set_type(&params, AMXC_VAR_ID_HTABLE);
 
-    assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_wanmode", amxd_status_ok, true));
     test_handle_events();
 
     amxd_object_get_params(obj, &params, amxd_dm_access_protected);
@@ -938,7 +941,7 @@ void test_wan_manager_set_bridge_vlanmode(UNUSED void** state) {
     amxc_var_init(&params);
     amxc_var_set_type(&params, AMXC_VAR_ID_HTABLE);
 
-    assert_true(set_wan_mode("Bridge_vlanmode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("Bridge_vlanmode", amxd_status_ok, true));
     test_handle_events();
 
     amxd_object_get_params(obj, &params, amxd_dm_access_protected);
@@ -957,7 +960,7 @@ void test_wan_manager_set_bridge_vlanmode(UNUSED void** state) {
     amxc_var_init(&params);
     amxc_var_set_type(&params, AMXC_VAR_ID_HTABLE);
 
-    assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_wanmode", amxd_status_ok, true));
     test_handle_events();
 
     amxd_object_get_params(obj, &params, amxd_dm_access_protected);
@@ -968,48 +971,46 @@ void test_wan_manager_set_bridge_vlanmode(UNUSED void** state) {
 }
 
 void test_wan_manager_set_cellular_mode(UNUSED void** state) {
-
     /* Initial state: wan_mode = demo_wanmode */
-    assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
     assert_active_wan_mode("demo_wanmode", "Enabled");
     assert_nr_active_objects("Cellular.Interface", 0);
 
     /* Change wan_mode to demo_cellular */
-    assert_true(set_wan_mode("demo_cellular", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_cellular", amxd_status_ok, true));
     assert_active_wan_mode("demo_cellular", "Enabled");
     assert_cellular_mode("Interface.10", true, false, "CELLULAR0");
     assert_nr_active_objects("Cellular.Interface", 1);
 
     /* Change wan_mode to demo_cellular_v4v6 */
-    assert_true(set_wan_mode("demo_cellular_v4v6", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_cellular_v4v6", amxd_status_ok, true));
     assert_active_wan_mode("demo_cellular_v4v6", "Enabled");
     assert_cellular_mode("Interface.10", true, true, "CELLULAR0");
     assert_nr_active_objects("Cellular.Interface.", 1);
 
     /* Change wan_mode to demo_cellular */
-    assert_true(set_wan_mode("demo_cellular", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_cellular", amxd_status_ok, true));
     assert_active_wan_mode("demo_cellular", "Enabled");
     assert_cellular_mode("Interface.10", true, false, "CELLULAR0");
     assert_nr_active_objects("Cellular.Interface.", 1);
 
     /* Change wan_mode to demo_wanmode */
-    assert_true(set_wan_mode("demo_wanmode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_wanmode", amxd_status_ok, true));
     assert_active_wan_mode("demo_wanmode", "Enabled");
     assert_nr_active_objects("Cellular.Interface", 1);
 
     /* Change wan_mode to demo_cellular_v6 */
-    assert_true(set_wan_mode("demo_cellular_v6", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_cellular_v6", amxd_status_ok, true));
     assert_active_wan_mode("demo_cellular_v6", "Enabled");
     assert_cellular_mode("Interface.10", false, true, "CELLULAR0");
     assert_nr_active_objects("Cellular.Interface.", 1);
 
     /* Change wan_mode to demo_pppmode */
-    assert_true(set_wan_mode("demo_pppmode", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_pppmode", amxd_status_ok, true));
     assert_active_wan_mode("demo_pppmode", "Enabled");
     assert_nr_active_objects("Cellular.Interface.", 1);
 
     /* Change wan_mode to demo_cellular_v4v6 */
-    assert_true(set_wan_mode("demo_cellular_v4v6", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_cellular_v4v6", amxd_status_ok, true));
     assert_active_wan_mode("demo_cellular_v4v6", "Enabled");
     assert_cellular_mode("Interface.10", true, true, "CELLULAR0");
     assert_nr_active_objects("Cellular.Interface.", 1);

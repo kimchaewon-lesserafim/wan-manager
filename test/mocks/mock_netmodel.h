@@ -59,9 +59,13 @@
 #include <amxc/amxc_macros.h>
 #include "netmodel/client.h"
 
-void expect_netmodel_openQuery_getFirstParameter(const char* interface);
+void expect_netmodel_openQuery_getFirstParameter(const char* interface, const char* file, int line);
+void expect_netmodel_openQuery_getIntfs(const char* flags, const char* file, int line);
+void expect_netmodel_openQuery_isUp(const char* flags, const char* file, int line);
 
-void expect_netmodel_openQuery_getIntfs(const char* flags);
+#define NM_OPEN_QUERY_GET_FIRST_PARAM_VERBOSE(interface) expect_netmodel_openQuery_getFirstParameter(interface, __FILE__, __LINE__)
+#define NM_OPEN_QUERY_GET_INTFS_VERBOSE(flags) expect_netmodel_openQuery_getIntfs(flags, __FILE__, __LINE__)
+#define NM_OPEN_QUERY_ISUP_VERBOSE(flags) expect_netmodel_openQuery_isUp(flags, __FILE__, __LINE__)
 
 bool __wrap_netmodel_initialize(void);
 

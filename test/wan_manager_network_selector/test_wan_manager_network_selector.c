@@ -79,6 +79,7 @@
 #include "netmodel/nm_query.h"
 #include "test_wan_manager_network_selector.h"
 #include "test_utils.h"
+#include "mock_netmodel.h"
 
 #include "network-selector/network_selector.h"
 
@@ -105,6 +106,19 @@ void test_wan_manager_network_selector_start(UNUSED void** state) {
 
     _update_network_selector(NULL, NULL, NULL);
     assert_int_equal(network_selector_start(), 0);
+
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_wanmode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_vlanmode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // test_mode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_pppmode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_ppp6mode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_dslite
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_link
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular_v4v6
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular_v6
+    // SKIP demo_SFP since there is no physical flag defined
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_test
 
     amxd_trans_init(&transaction);
     amxd_trans_select_object(&transaction, wan_manager);
@@ -139,6 +153,7 @@ void test_wan_manager_network_selector_set_wan_mode(UNUSED void** state) {
 
     amxc_var_delete(&data);
     data = read_json_from_file("test_data/test_mode.json");
+    expect_netmodel_openQuery_isUp("ipv4-up", __FILE__, __LINE__);
     assert_int_equal(amxm_execute_function("self", MOD_DM_MNGR, "set-wan-mode", data, ret), 0);
 
     wan_mode = amxd_object_get_value(cstring_t, wanm_obj, "WANMode", NULL);

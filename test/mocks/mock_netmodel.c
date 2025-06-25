@@ -66,7 +66,8 @@
 
 bool isUp_result = false;
 
-void expect_netmodel_openQuery_getFirstParameter(const char* interface) {
+void expect_netmodel_openQuery_getFirstParameter(const char* interface, const char* file, int line) {
+    print_message("expect_netmodel_openQuery_getFirstParameter called from %s:%d\n", file, line);
     expect_string(__wrap_netmodel_openQuery_getFirstParameter, intf, interface);
     expect_string(__wrap_netmodel_openQuery_getFirstParameter, subscriber, "wan-manager");
     expect_string(__wrap_netmodel_openQuery_getFirstParameter, name, "InterfacePath");
@@ -74,11 +75,20 @@ void expect_netmodel_openQuery_getFirstParameter(const char* interface) {
     expect_string(__wrap_netmodel_openQuery_getFirstParameter, traverse, netmodel_traverse_one_level_up);
 }
 
-void expect_netmodel_openQuery_getIntfs(const char* flags) {
+void expect_netmodel_openQuery_getIntfs(const char* flags, const char* file, int line) {
+    print_message("expect_netmodel_openQuery_getIntfs called from %s:%d\n", file, line);
     expect_string(__wrap_netmodel_openQuery_getIntfs, intf, "NetModel.Intf.resolver");
     expect_string(__wrap_netmodel_openQuery_getIntfs, subscriber, "wan-manager");
     expect_string(__wrap_netmodel_openQuery_getIntfs, flag, flags);
     expect_string(__wrap_netmodel_openQuery_getIntfs, traverse, "all");
+}
+
+void expect_netmodel_openQuery_isUp(const char* flags, const char* file, int line) {
+    print_message("expect_netmodel_openQuery_isUp called from %s:%d\n", file, line);
+    expect_string(__wrap_netmodel_openQuery_isUp, subscriber, "wan-manager");
+    expect_string(__wrap_netmodel_openQuery_isUp, flag, flags);
+    expect_string(__wrap_netmodel_openQuery_isUp, traverse, "this");
+
 }
 
 bool __wrap_netmodel_initialize(void) {
@@ -228,6 +238,10 @@ netmodel_query_t* __wrap_netmodel_openQuery_isUp(const char* intf,
     amxd_object_t* intf_obj = NULL;
     amxc_var_t data;
 
+    check_expected(subscriber);
+    check_expected(flag);
+    check_expected(traverse);
+
     amxc_var_init(&data);
     amxc_string_init(&current_wan_modes_str, 0);
     amxc_llist_init(&current_list);
@@ -238,13 +252,8 @@ netmodel_query_t* __wrap_netmodel_openQuery_isUp(const char* intf,
     }
 
     assert_non_null(intf);
-    assert_non_null(subscriber);
-    assert_non_null(flag);
-    assert_non_null(traverse);
     assert_non_null(handler);
     assert_non_null(current_wanmodes);
-    assert_string_equal(traverse, netmodel_traverse_this);
-    assert_string_equal(subscriber, "wan-manager");
 
     amxc_string_set(&current_wan_modes_str, current_wanmodes);
     amxc_string_split_to_llist(&current_wan_modes_str, &current_list, ',');
@@ -368,7 +377,6 @@ amxc_var_t* __wrap_netmodel_getFirstParameter(const char* intf, const char* name
 
     return data;
 }
-
 
 void __wrap_netmodel_clearFlag(const char* const intf, UNUSED const char* const flag, UNUSED const char* const condition, const char* const traverse) {
     assert_non_null(intf);

@@ -83,6 +83,7 @@
 #include "dm_wan-manager.h"
 #include "dm_wan_mode.h"
 #include "test_utils.h"
+#include "mock_netmodel.h"
 
 static void test_wan_manager_set_operation_mode(const char* mode) {
     amxd_dm_t* dm = test_get_dm();
@@ -117,8 +118,8 @@ void test_wan_manager_change_wan_mode_intf_type(UNUSED void** state) {
     amxd_trans_set_value(cstring_t, &transaction, "PhysicalType", "Ethernet");
     amxd_trans_apply(&transaction, test_get_dm());
 
-    expect_netmodel_openQuery_getIntfs("eth_intf && upstream");
-    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0");
+    NM_OPEN_QUERY_GET_INTFS_VERBOSE("eth_intf && upstream");
+    NM_OPEN_QUERY_GET_FIRST_PARAM_VERBOSE("NetModel.Intf.ethIntf-ETH0");
     test_handle_events();
 
     intf = amxd_object_get_value(cstring_t, wan_mode, "PhysicalType", NULL);
@@ -143,6 +144,18 @@ void test_wan_manager_automatic_mode_enable_autosensing_module(UNUSED void** sta
     assert_string_equal("Automatic", operation_mode);
     free(operation_mode);
 
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_wanmode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_vlanmode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // test_mode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_pppmode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_ppp6mode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_dslite
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_link
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular_v4v6
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular_v6
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_SFP (info->upstream_intf_path is filled in the meantime so there is a call for this wanmode)
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_test
     test_wan_manager_set_operation_mode("Manual");
     operation_mode = amxd_object_get_cstring_t(wan_manager, "OperationMode", NULL);
     assert_string_equal("Manual", operation_mode);
@@ -189,6 +202,8 @@ void test_apply_at_next_boot(UNUSED void** state) {
         physical_type = get_physical_type(wan_mode_obj);
         assert_false(physical_type == physical_type_last);
 
+        expect_netmodel_openQuery_isUp("ipv4-up", __FILE__, __LINE__); // Enables demo_wanmode
+        expect_netmodel_openQuery_isUp("ipv6-up", __FILE__, __LINE__);
         wan_manager_found_ll(physical_type);
 
         apply = amxd_object_get_value(bool, wanm_obj, "ApplyAtNextBoot", NULL);

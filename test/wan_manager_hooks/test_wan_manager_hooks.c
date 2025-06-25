@@ -196,16 +196,16 @@ void test_wan_manager_register_deregister_hooks(UNUSED void** state) {
     assert_int_equal(amxm_execute_function("self", "dm-mngr", "register-hook", data_register, &ret), -1);
 
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_enable);
-    set_wan_mode("demo_pppmode", amxd_status_ok);
+    SET_WAN_MODE_VERBOSE("demo_pppmode", amxd_status_ok, true);
 
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_disable);
-    set_wan_mode("demo_wanmode", amxd_status_ok);
+    SET_WAN_MODE_VERBOSE("demo_wanmode", amxd_status_ok, true);
 
     test_deregister_hook(hook_id);
     hook_id++;  // Increase expected hook_id for next test
 
     // No hooks called since we unregistered before
-    set_wan_mode("demo_pppmode", amxd_status_ok);
+    SET_WAN_MODE_VERBOSE("demo_pppmode", amxd_status_ok, true);
 
     amxc_var_delete(&cb_data_disable);
     amxc_var_delete(&cb_data_enable);
@@ -251,13 +251,13 @@ void test_wan_manager_dhcp_hooks(UNUSED void** state) {
 
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_enable_dhcpv4);
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_enable_dhcpv6);
-    set_wan_mode("demo_wanmode", amxd_status_ok);
+    SET_WAN_MODE_VERBOSE("demo_wanmode", amxd_status_ok, true);
 
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_disable_dhcpv4);
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_disable_dhcpv6);
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_enable_pre_phy);
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_enable_post_phy);
-    set_wan_mode("demo_pppmode", amxd_status_ok);
+    SET_WAN_MODE_VERBOSE("demo_pppmode", amxd_status_ok, true);
 
     test_deregister_hook(hook_id - 1);
     test_deregister_hook(hook_id - 2);
@@ -265,7 +265,7 @@ void test_wan_manager_dhcp_hooks(UNUSED void** state) {
     test_deregister_hook(hook_id - 4);
     test_deregister_hook(hook_id - 5);
 
-    set_wan_mode("demo_wanmode", amxd_status_ok);
+    SET_WAN_MODE_VERBOSE("demo_wanmode", amxd_status_ok, true);
 
     amxc_var_delete(&cb_data_enable_post_phy);
     amxc_var_delete(&cb_data_enable_pre_phy);
@@ -302,16 +302,16 @@ void test_wan_manager_ppp6_hooks(UNUSED void** state) {
 
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_enable_ppp);
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_enable_dslite);
-    set_wan_mode("demo_ppp6mode", amxd_status_ok);
+    SET_WAN_MODE_VERBOSE("demo_ppp6mode", amxd_status_ok, true);
 
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_disable_dslite);
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_disable_ppp);
-    set_wan_mode("demo_pppmode", amxd_status_ok);
+    SET_WAN_MODE_VERBOSE("demo_pppmode", amxd_status_ok, true);
 
     test_deregister_hook(hook_id - 1);
     test_deregister_hook(hook_id - 2);
 
-    set_wan_mode("demo_wanmode", amxd_status_ok);
+    SET_WAN_MODE_VERBOSE("demo_wanmode", amxd_status_ok, true);
 
     amxc_var_delete(&cb_data_disable_dslite);
     amxc_var_delete(&cb_data_enable_dslite);
@@ -350,13 +350,13 @@ void test_wan_manager_empty_wanmode_hooks(UNUSED void** state) {
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_ipv6_disable);
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_ipv4_ppp_enable);
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_ipv6_ppp_enable);
-    set_wan_mode("demo_pppmode", amxd_status_ok);
+    SET_WAN_MODE_VERBOSE("demo_pppmode", amxd_status_ok, true);
 
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_ipv4_ppp_disable);
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_ipv6_ppp_disable);
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_ipv4_enable);
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_ipv6_enable);
-    set_wan_mode("demo_wanmode", amxd_status_ok);
+    SET_WAN_MODE_VERBOSE("demo_wanmode", amxd_status_ok, true);
 
 
     test_deregister_hook(hook_id - 1);
@@ -398,7 +398,7 @@ void test_wan_manager_empty_wanmodeintf_hooks(UNUSED void** state) {
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_enable_voip);
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_enable_mgmt);
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_enable_mgmt);
-    set_wan_mode("demo_link", amxd_status_ok);
+    SET_WAN_MODE_VERBOSE("demo_link", amxd_status_ok, true);
 
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_disable_wan);
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_disable_wan);
@@ -406,7 +406,7 @@ void test_wan_manager_empty_wanmodeintf_hooks(UNUSED void** state) {
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_disable_voip);
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_disable_mgmt);
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_disable_mgmt);
-    set_wan_mode("demo_wanmode", amxd_status_ok);
+    SET_WAN_MODE_VERBOSE("demo_wanmode", amxd_status_ok, true);
 
     amxc_var_delete(&cb_data_disable_mgmt);
     amxc_var_delete(&cb_data_disable_voip);
@@ -438,11 +438,11 @@ void test_wan_manager_empty_wanmode_empty_wanmodeintf_hooks(UNUSED void** state)
 
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_pre_enable);
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_post_enable);
-    set_wan_mode("demo_vlanmode", amxd_status_ok);
+    SET_WAN_MODE_VERBOSE("demo_vlanmode", amxd_status_ok, true);
 
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_pre_disable);
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_pro_disable);
-    set_wan_mode("demo_wanmode", amxd_status_ok);
+    SET_WAN_MODE_VERBOSE("demo_wanmode", amxd_status_ok, true);
 
     amxc_var_delete(&cb_data_pro_disable);
     amxc_var_delete(&cb_data_pre_disable);

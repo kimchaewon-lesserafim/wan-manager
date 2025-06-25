@@ -242,34 +242,36 @@ int test_wan_manager_setup(UNUSED void** state) {
     amxp_sigmngr_emit_signal(&dm.sigmngr, "app:start", NULL);
 
     // Do no expect netmodel_openQuery_getIntfs because PhysicalReference is set for demo_wanmode.
-    expect_netmodel_openQuery_getFirstParameter("Device.Ethernet.Interface.1");
-    expect_netmodel_openQuery_getIntfs("eth_intf && upstream"); // demo_vlanmode
-    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0");
-    expect_netmodel_openQuery_getIntfs("eth_intf && upstream"); // test_mode
-    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0");
-    expect_netmodel_openQuery_getIntfs("xpon && upstream");     // demo_pppmode
-    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.xpon-cpe-EthernetUNI-1");
-    expect_netmodel_openQuery_getIntfs("eth_intf && upstream"); // demo_staticmode
-    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0");
-    expect_netmodel_openQuery_getIntfs("xpon && upstream");     // demo_ppp6mode
-    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.xpon-cpe-EthernetUNI-1");
-    expect_netmodel_openQuery_getIntfs("eth_intf && upstream"); // demo_dslite
-    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0");
-    expect_netmodel_openQuery_getIntfs("eth_intf && upstream"); // demo_link
-    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0");
-    expect_netmodel_openQuery_getIntfs("eth_intf && upstream"); // Bridge_mode
-    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0");
-    expect_netmodel_openQuery_getIntfs("eth_intf && upstream"); // Bridge_vlanmode
-    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0");
+    NM_OPEN_QUERY_GET_FIRST_PARAM_VERBOSE("Device.Ethernet.Interface.1");
+    NM_OPEN_QUERY_ISUP_VERBOSE("ipv4-up");
+    NM_OPEN_QUERY_ISUP_VERBOSE("ipv6-up");
+    NM_OPEN_QUERY_GET_INTFS_VERBOSE("eth_intf && upstream"); // demo_vlanmode
+    NM_OPEN_QUERY_GET_FIRST_PARAM_VERBOSE("NetModel.Intf.ethIntf-ETH0");
+    NM_OPEN_QUERY_GET_INTFS_VERBOSE("eth_intf && upstream"); // test_mode
+    NM_OPEN_QUERY_GET_FIRST_PARAM_VERBOSE("NetModel.Intf.ethIntf-ETH0");
+    NM_OPEN_QUERY_GET_INTFS_VERBOSE("xpon && upstream");     // demo_pppmode
+    NM_OPEN_QUERY_GET_FIRST_PARAM_VERBOSE("NetModel.Intf.xpon-cpe-EthernetUNI-1");
+    NM_OPEN_QUERY_GET_INTFS_VERBOSE("eth_intf && upstream"); // demo_staticmode
+    NM_OPEN_QUERY_GET_FIRST_PARAM_VERBOSE("NetModel.Intf.ethIntf-ETH0");
+    NM_OPEN_QUERY_GET_INTFS_VERBOSE("xpon && upstream");     // demo_ppp6mode
+    NM_OPEN_QUERY_GET_FIRST_PARAM_VERBOSE("NetModel.Intf.xpon-cpe-EthernetUNI-1");
+    NM_OPEN_QUERY_GET_INTFS_VERBOSE("eth_intf && upstream"); // demo_dslite
+    NM_OPEN_QUERY_GET_FIRST_PARAM_VERBOSE("NetModel.Intf.ethIntf-ETH0");
+    NM_OPEN_QUERY_GET_INTFS_VERBOSE("eth_intf && upstream"); // demo_link
+    NM_OPEN_QUERY_GET_FIRST_PARAM_VERBOSE("NetModel.Intf.ethIntf-ETH0");
+    NM_OPEN_QUERY_GET_INTFS_VERBOSE("eth_intf && upstream"); // Bridge_mode
+    NM_OPEN_QUERY_GET_FIRST_PARAM_VERBOSE("NetModel.Intf.ethIntf-ETH0");
+    NM_OPEN_QUERY_GET_INTFS_VERBOSE("eth_intf && upstream"); // Bridge_vlanmode
+    NM_OPEN_QUERY_GET_FIRST_PARAM_VERBOSE("NetModel.Intf.ethIntf-ETH0");
     // Do no expect netmodel_openQuery_getIntfs because PhysicalReference is set for demo_cellular.
-    expect_netmodel_openQuery_getFirstParameter("Device.Cellular.Interface.1");
+    NM_OPEN_QUERY_GET_FIRST_PARAM_VERBOSE("Device.Cellular.Interface.1");
     // Do no expect netmodel_openQuery_getIntfs because PhysicalReference is set for demo_cellular_v4v6.
-    expect_netmodel_openQuery_getFirstParameter("Device.Cellular.Interface.1");
+    NM_OPEN_QUERY_GET_FIRST_PARAM_VERBOSE("Device.Cellular.Interface.1");
     // Do no expect netmodel_openQuery_getIntfs because PhysicalReference is set for demo_cellular_v6.
-    expect_netmodel_openQuery_getFirstParameter("Device.Cellular.Interface.1");
+    NM_OPEN_QUERY_GET_FIRST_PARAM_VERBOSE("Device.Cellular.Interface.1");
     // SKIP demo_SFP since there is no physical flag defined
-    expect_netmodel_openQuery_getIntfs("eth_intf && upstream"); // demo_test
-    expect_netmodel_openQuery_getFirstParameter("NetModel.Intf.ethIntf-ETH0");
+    NM_OPEN_QUERY_GET_INTFS_VERBOSE("eth_intf && upstream"); // demo_test
+    NM_OPEN_QUERY_GET_FIRST_PARAM_VERBOSE("NetModel.Intf.ethIntf-ETH0");
     test_handle_events();
 
     // After startup ApplyAtNextBoot should be disabled
@@ -355,7 +357,48 @@ exit:
     return data;
 }
 
-bool enable_wan_mode(const char* mode_to_enable, amxd_status_t expected_status) {
+static void set_expected_netmodel_queries(const char* modes_to_set, const char* file, int line) {
+    amxc_string_t wanmodes_string;
+    amxc_llist_t wanmodes_list;
+    amxd_object_t* wan_manager_obj = amxd_dm_findf(test_get_dm(), "WANManager");
+
+    amxc_string_init(&wanmodes_string, 0);
+    amxc_llist_init(&wanmodes_list);
+
+    assert_non_null(wan_manager_obj);
+
+    amxc_string_set(&wanmodes_string, modes_to_set);
+    assert_int_equal(amxc_string_split_to_llist(&wanmodes_string, &wanmodes_list, ','), 0);
+    amxc_llist_for_each(it, &wanmodes_list) {
+        const char* wan_mode = amxc_string_get(amxc_string_from_llist_it(it), 0);
+        amxd_object_t* wan_mode_inst = amxd_object_findf(wan_manager_obj, "WAN.%s", wan_mode);
+        assert_non_null(wan_mode_inst);
+
+        amxd_object_for_each(instance, it, amxd_object_findf(wan_mode_inst, ".Intf")) {
+            amxd_object_t* interface = amxc_container_of(it, amxd_object_t, it);
+            const char* ipv4_mode = NULL;
+            const char* ipv6_mode = NULL;
+            amxc_var_t parameters;
+            amxc_var_init(&parameters);
+            assert_non_null(interface);
+            assert_int_equal(amxd_object_get_params(interface, &parameters, amxd_dm_access_protected), 0);
+
+            ipv4_mode = GET_CHAR(&parameters, "IPv4Mode");
+            ipv6_mode = GET_CHAR(&parameters, "IPv6Mode");
+            if(strcmp(ipv4_mode, "none") != 0) {
+                expect_netmodel_openQuery_isUp("ipv4-up", file, line);
+            }
+            if(strcmp(ipv6_mode, "none") != 0) {
+                expect_netmodel_openQuery_isUp("ipv6-up", file, line);
+            }
+            amxc_var_clean(&parameters);
+        }
+    }
+    amxc_llist_clean(&wanmodes_list, amxc_string_list_it_free);
+    amxc_string_clean(&wanmodes_string);
+}
+
+bool enable_wan_mode(const char* mode_to_enable, amxd_status_t expected_status, const char* file, int line) {
     amxc_var_t args;
     amxc_var_t ret;
     bool rc = false;
@@ -367,6 +410,9 @@ bool enable_wan_mode(const char* mode_to_enable, amxd_status_t expected_status) 
     assert_non_null(wan_mode);
     assert_non_null(mode_to_enable);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+
+    set_expected_netmodel_queries(mode_to_enable, file, line);
+
     amxc_var_add_key(cstring_t, &args, "WANMode", mode_to_enable);
     assert_int_equal(amxd_object_invoke_function(wan_mode, "WANModeEnable", &args, &ret), expected_status);
     rc = GET_BOOL(&ret, "status");
@@ -401,25 +447,31 @@ bool disable_wan_mode(const char* mode_to_disable, amxd_status_t expected_status
     return rc;
 }
 
-bool set_wan_mode(const char* mode_to_set, amxd_status_t expected_status) {
+bool set_wan_mode_for_test(const char* modes_to_set, amxd_status_t expected_status, bool check_nm_queries, const char* file, int line) {
     amxc_var_t args;
     amxc_var_t ret;
     bool rc = false;
-    amxd_object_t* wan_mode = amxd_dm_findf(test_get_dm(), "WANManager");
+    amxd_object_t* wan_manager_obj = amxd_dm_findf(test_get_dm(), "WANManager");
 
     amxc_var_init(&args);
     amxc_var_init(&ret);
 
-    assert_non_null(wan_mode);
-    assert_non_null(mode_to_set);
+    assert_non_null(modes_to_set);
+    assert_non_null(wan_manager_obj);
+
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, &args, "WANMode", mode_to_set);
-    assert_int_equal(amxd_object_invoke_function(wan_mode, "setWANMode", &args, &ret), expected_status);
+
+    if(check_nm_queries) {
+        set_expected_netmodel_queries(modes_to_set, file, line);
+    }
+
+    amxc_var_add_key(cstring_t, &args, "WANMode", modes_to_set);
+    assert_int_equal(amxd_object_invoke_function(wan_manager_obj, "setWANMode", &args, &ret), expected_status);
     rc = GET_BOOL(&ret, "status");
 
     test_handle_events();
     if(rc) {
-        assert_active_wan_mode(mode_to_set, "Enabled");
+        assert_active_wan_mode(modes_to_set, "Enabled");
     }
 
     amxc_var_clean(&args);

@@ -110,7 +110,7 @@ void test_get_wanmode_new_mode(UNUSED void** state) {
 
     amxc_var_init(&ret);
 
-    assert_true(set_wan_mode("demo_dslite", amxd_status_ok));
+    assert_true(SET_WAN_MODE_VERBOSE("demo_dslite", amxd_status_ok, true));
 
     _getWANMode(wan_obj, NULL, NULL, &ret);
     expected_data = read_json_from_file("test_data/test_getWANMode_dslite.json");

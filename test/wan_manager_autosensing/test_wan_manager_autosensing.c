@@ -77,6 +77,7 @@
 #include "netmodel/nm_query.h"
 #include "test_wan_manager_autosensing.h"
 #include "test_utils.h"
+#include "mock_netmodel.h"
 
 #include "autosensing/autosensing.h"
 
@@ -110,29 +111,50 @@ void test_wan_manager_autosensing_set_mode(UNUSED void** state) {
     wan_mode_init();
 
     amxd_object_t* wanm_obj = get_wan_manager_obj();
-    amxd_object_t* intf_obj = amxd_object_findf(wanm_obj, "WAN.test_mode.Intf.1");
-    char* wan_mode = NULL;
+    amxd_object_t* wanmode_obj = NULL;
+    char* buffer = NULL;
 
     amxc_var_new(&ret);
 
-    wan_mode = amxd_object_get_value(cstring_t, wanm_obj, "WANMode", NULL);
-    assert_non_null(wan_mode);
-    assert_string_not_equal(wan_mode, "test_mode");
-    free(wan_mode);
+    buffer = amxd_object_get_value(cstring_t, wanm_obj, "WANMode", NULL);
+    assert_non_null(buffer);
+    assert_string_not_equal(buffer, "test_mode");
+    free(buffer);
     data = read_json_from_file("test_data/test_mode_no_name.json");
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_wanmode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_vlanmode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // test_mode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_pppmode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_ppp6mode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_dslite
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_link
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular_v4v6
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular_v6
+    // SKIP demo_SFP since there is no physical flag defined
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_test
     assert_int_equal(amxm_execute_function("self", MOD_DM_MNGR, "set-mode", data, ret), -1);
+    test_handle_events();
 
     amxc_var_delete(&data);
     data = read_json_from_file("test_data/test_mode.json");
+    NM_OPEN_QUERY_ISUP_VERBOSE("ipv4-up"); // test_mode
+    NM_OPEN_QUERY_ISUP_VERBOSE("ipv4-up"); // test_mode
     assert_int_equal(amxm_execute_function("self", MOD_DM_MNGR, "set-mode", data, ret), 0);
+    test_handle_events();
 
-    wan_mode = amxd_object_get_value(cstring_t, wanm_obj, "WANMode", NULL);
-    assert_non_null(wan_mode);
-    assert_string_equal(wan_mode, "test_mode");
-    free(wan_mode);
+    buffer = amxd_object_get_value(cstring_t, wanm_obj, "WANMode", NULL);
+    assert_non_null(buffer);
+    assert_string_equal(buffer, "test_mode");
 
-    assert_non_null(intf_obj);
-    assert_non_null(intf_obj->priv);
+    // Make sure the status of the sensed WANMode is Enabled
+    wanmode_obj = amxd_object_findf(wanm_obj, "WAN.%s", buffer);
+    assert_non_null(wanmode_obj);
+    assert_non_null(wanmode_obj->priv);
+    free(buffer);
+    buffer = amxd_object_get_value(cstring_t, wanmode_obj, "Status", NULL);
+    assert_string_equal(buffer, "Enabled");
+    free(buffer);
 
     amxc_var_delete(&data);
     amxc_var_delete(&ret);
@@ -200,6 +222,7 @@ void test_wan_manager_sensing_toggle(UNUSED void** state) {
     assert_false(GET_BOOL(ret, "running"));
     assert_true(GET_BOOL(ret, "data_ok"));
     amxc_var_delete(&data);
+    test_handle_events();
 
     data = read_json_from_file("test_data/test_start_sensing.json");
     mod_autosensing_start(true);
@@ -207,8 +230,21 @@ void test_wan_manager_sensing_toggle(UNUSED void** state) {
     assert_true(GET_BOOL(ret, "running"));
     assert_true(GET_BOOL(ret, "data_ok"));
     amxc_var_delete(&data);
+    test_handle_events();
 
     data = read_json_from_file("test_data/test_empty.json");
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_wanmode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_vlanmode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // test_mode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_pppmode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_ppp6mode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_dslite
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_link
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular_v4v6
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular_v6
+    // SKIP demo_SFP since there is no physical flag defined
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_test
     mod_autosensing_stop();
     assert_int_equal(amxm_execute_function("mod-autosensing", MOD_AUTOSENSING_CTRL, "is-autosensing-running", data, ret), 0);
     assert_false(GET_BOOL(ret, "running"));
@@ -246,8 +282,8 @@ void test_query_double_call_cleanup(UNUSED void** state) {
         amxd_object_get_params(intf_obj, &intf_params, amxd_dm_access_protected);
 
         // Call once to create the queries
-        nm_query_mode_active(wan_mode_obj, true);
         NM_OPEN_QUERY_ISUP_VERBOSE("ipv4-up"); // demo_wanmode
+        nm_query_mode_active(wan_mode_obj, true);
         nm_queries = (intf_isup_queries_t*) intf_obj->priv;
         assert_non_null(nm_queries);
         if(strcmp(GET_CHAR(&intf_params, "IPv4Mode"), "none") != 0) {
@@ -258,8 +294,8 @@ void test_query_double_call_cleanup(UNUSED void** state) {
         }
 
         // Call again to make sure the old queries are cleanup
-        nm_query_mode_active(wan_mode_obj, true);
         NM_OPEN_QUERY_ISUP_VERBOSE("ipv4-up"); // demo_wanmode
+        nm_query_mode_active(wan_mode_obj, true);
         nm_queries = (intf_isup_queries_t*) intf_obj->priv;
         assert_non_null(nm_queries);
         if(strcmp(GET_CHAR(&intf_params, "IPv4Mode"), "none") != 0) {
@@ -304,8 +340,8 @@ void test_query_intf_del_cleanup(UNUSED void** state) {
         amxd_object_get_params(intf_obj, &intf_params, amxd_dm_access_protected);
 
         // Call once to create the queries
-        nm_query_mode_active(wan_mode_obj, true);
         NM_OPEN_QUERY_ISUP_VERBOSE("ipv4-up"); // demo_wanmode
+        nm_query_mode_active(wan_mode_obj, true);
         nm_queries = (intf_isup_queries_t*) intf_obj->priv;
         assert_non_null(nm_queries);
         if(strcmp(GET_CHAR(&intf_params, "IPv4Mode"), "none") != 0) {

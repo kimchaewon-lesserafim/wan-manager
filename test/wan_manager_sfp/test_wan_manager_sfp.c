@@ -77,6 +77,7 @@
 #include "netmodel/nm_query.h"
 #include "test_wan_manager_sfp.h"
 #include "test_utils.h"
+#include "mock_netmodel.h"
 
 #include "sfp/sfp.h"
 
@@ -118,6 +119,19 @@ void test_wan_manager_sfp_update_sfp_type(UNUSED void** state) {
     data = read_json_from_file("test_data/test_mode_no_name.json");
     assert_int_equal(amxm_execute_function("self", MOD_DM_MNGR, "update-sfp-type", data, ret), -1);
     amxc_var_delete(&data);
+
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_wanmode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_vlanmode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // test_mode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_pppmode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_ppp6mode
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_dslite
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_link
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular_v4v6
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular_v6
+    // SKIP demo_SFP since there is no physical flag defined
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_test
 
     // Incase for positive case test
     data = read_json_from_file("test_data/test_mode.json");

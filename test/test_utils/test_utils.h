@@ -74,6 +74,7 @@
 #include <amxd/amxd_action.h>
 #include <amxo/amxo.h>
 
+#define SET_WAN_MODE_VERBOSE(mode_to_set, expected_status, check_nm_queries) set_wan_mode_for_test(mode_to_set, expected_status, check_nm_queries, __FILE__, __LINE__)
 
 int test_wan_manager_setup(void** state);
 int test_wan_manager_teardown(void** state);
@@ -84,9 +85,9 @@ amxd_dm_t* test_get_dm(void);
 amxo_parser_t* test_get_parser(void);
 void test_handle_events(void);
 amxc_var_t* read_json_from_file(const char* fname);
-bool enable_wan_mode(const char* mode_to_set, amxd_status_t expected_status);
+bool enable_wan_mode(const char* mode_to_set, amxd_status_t expected_status, const char* file, int line);
 bool disable_wan_mode(const char* mode_to_set, amxd_status_t expected_status);
-bool set_wan_mode(const char* mode_to_set, amxd_status_t expected_status);
+bool set_wan_mode_for_test(const char* mode_to_set, amxd_status_t expected_status, bool check_nm_queries, const char* file, int line);
 
 void assert_active_wan_mode(const char* wan_mode, const char* status);
 
