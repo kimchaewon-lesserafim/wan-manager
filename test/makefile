@@ -8,7 +8,7 @@ COVERREPORT = report
 run: $(OBJDIR)/
 	@for dir in $(MODDIRS); do make -C $$dir || exit -1; done
 	@for dir in $(SUBDIRS); do make -C $$dir $@  || exit -1; done
-	@rm -rf $(OBJDIR)/test_*
+	@rm -rf $(OBJDIR)/test_* $(OBJDIR)/mock* $(OBJDIR)/dummy*
 	@for dir in $(MODDIRS); do make -C $$dir clean || exit -1; done
 
 executables: $(OBJDIR)/
@@ -25,7 +25,7 @@ coverage: $(OBJDIR)/$(COVERREPORT)/
 	@cd $(OBJDIR) && \
 	for i in $$(find . -type f -iname "*.o" ! -iname "lex.*.o" ! -name "*.tab.o"); do \
 		gcov -c -b -f --long-file-names --preserve-paths $$i > /dev/null; \
-    done
+	done
 	@cd $(OBJDIR) && for i in $$(find . -name "*.h.gcov"); do rm $$i > /dev/null; done
 	cd $(OBJDIR) && gcovr -k -p -r ../../.. -s -g --html --html-details -o ./$(COVERREPORT)/index.html
 	cd $(OBJDIR) && gcovr -k -p -r ../../.. -s -g | tee ./$(COVERREPORT)/gcovr_summary.txt
