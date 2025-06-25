@@ -246,7 +246,7 @@ void test_query_double_call_cleanup(UNUSED void** state) {
         amxd_object_get_params(intf_obj, &intf_params, amxd_dm_access_protected);
 
         // Call once to create the queries
-        nm_query_mode_active();
+        nm_query_mode_active(wan_mode_obj);
         nm_queries = (intf_isup_queries_t*) intf_obj->priv;
         assert_non_null(nm_queries);
         if(strcmp(GET_CHAR(&intf_params, "IPv4Mode"), "none") != 0) {
@@ -257,7 +257,7 @@ void test_query_double_call_cleanup(UNUSED void** state) {
         }
 
         // Call again to make sure the old queries are cleanup
-        nm_query_mode_active();
+        nm_query_mode_active(wan_mode_obj);
         nm_queries = (intf_isup_queries_t*) intf_obj->priv;
         assert_non_null(nm_queries);
         if(strcmp(GET_CHAR(&intf_params, "IPv4Mode"), "none") != 0) {
@@ -302,7 +302,7 @@ void test_query_intf_del_cleanup(UNUSED void** state) {
         amxd_object_get_params(intf_obj, &intf_params, amxd_dm_access_protected);
 
         // Call once to create the queries
-        nm_query_mode_active();
+        nm_query_mode_active(wan_mode_obj);
         nm_queries = (intf_isup_queries_t*) intf_obj->priv;
         assert_non_null(nm_queries);
         if(strcmp(GET_CHAR(&intf_params, "IPv4Mode"), "none") != 0) {

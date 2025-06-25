@@ -334,19 +334,47 @@ void wan_manager_found_ll(physical_type_t found_phys_type) {
         goto exit;
     }
 
-    /*
-       Apply at boot is not set, this means we do not need to set the WANMode again.
-       However we still need to set the netmodel queries for autosensing.
-     */
-    if(apply == false) {
-        nm_query_mode_active();
-        SAH_TRACEZ_INFO(ME, "Not applying WANMode since ApplyAtNextBoot is not set");
-        goto exit;
-    }
     when_str_empty_trace(current_wanmodes, exit, ERROR, "Current wan mode objects could not be found");
 
     amxc_string_set(&current_wan_modes_str, current_wanmodes);
     amxc_string_split_to_llist(&current_wan_modes_str, &current_list, ',');
+
+    // Apply at boot is not set
+    if(apply == false) {
+        // Go over the currently set WANModes
+        amxc_llist_for_each(it, &current_list) {
+            const char* wan_mode = amxc_string_get(amxc_string_from_llist_it(it), 0);
+            amxd_object_t* wan_mode_obj = get_wan_mode(wan_mode);
+
+            when_null_trace(wan_mode_obj, exit, ERROR, "Cannot get WANMode object");
+
+            // If The found lower layer is used in currently configured WANModes
+            current_phys_type = get_physical_type(wan_mode_obj);
+            if(found_phys_type == current_phys_type) {
+                // Set the status to Enabled
+                wan_mode_set_status(get_wan_mode(wan_mode), WAN_Mode_Enabled);
+
+                /*
+                   Check whether there are netmodel queries set for autosensing.
+                   Since multiple wanmodes can have the same physical reference a lower layer can be found multiple times,
+                   we only want to set the queries once.
+                 */
+                amxd_object_for_each(instance, intf_it, amxd_object_findf(wan_mode_obj, ".Intf")) {
+                    // Loop over all Intf objects of this WANMode
+                    amxd_object_t* interface = amxc_container_of(intf_it, amxd_object_t, it);
+                    if(interface->priv == NULL) {
+                        // Only open queries when non are set.
+                        nm_query_mode_active(wan_mode_obj);
+                        break;     // nm_query_mode_active loops over all Intf objects so no need to call this for all Intfs seperately.
+                    }
+                }
+            }
+        }
+
+        SAH_TRACEZ_INFO(ME, "Not applying WANMode since ApplyAtNextBoot is not set");
+        goto exit;
+    }
+
     amxc_llist_for_each(it, &current_list) {
         const char* wan_mode = amxc_string_get(amxc_string_from_llist_it(it), 0);
         amxd_object_t* wan_mode_obj = get_wan_mode(wan_mode);
@@ -803,7 +831,7 @@ amxd_status_t wan_mode_enable(amxd_object_t* wan_mode, bool enable) {
 
     if(enable) {
         rc = dns_mode_set(wan_mode);
-        nm_query_mode_active();
+        nm_query_mode_active(wan_mode);
     } else {
         rc = dns_mode_unset();
         nm_close_sensing_queries();

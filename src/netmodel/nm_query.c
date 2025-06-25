@@ -466,61 +466,47 @@ exit:
  * @brief Create a netmodel query that will monitor if the modes is functional
  * @return Returns 0 is all queries where created successful, -1 otherwise
  */
-int nm_query_mode_active(void) {
+int nm_query_mode_active(amxd_object_t* wan_mode_obj) {
     SAH_TRACEZ_IN(ME);
     int rv = -1;
-    const char* wan_mode_str = get_current_wan_mode_str();
-    amxc_string_t current_wan_modes_str;
-    amxc_llist_t current_list;
 
-    amxc_string_init(&current_wan_modes_str, 0);
-    amxc_llist_init(&current_list);
+    when_null_trace(wan_mode_obj, exit, ERROR, "Failed to start query, no wan mode found");
 
-    amxc_string_set(&current_wan_modes_str, wan_mode_str);
-    amxc_string_split_to_llist(&current_wan_modes_str, &current_list, ',');
-    amxc_llist_for_each(mode_it, &current_list) {
-        // Loop over all active WANModes
-        const char* wan_mode = amxc_string_get(amxc_string_from_llist_it(mode_it), 0);
-        amxd_object_t* wan_mode_obj = get_wan_mode(wan_mode);
-        when_null_trace(wan_mode_obj, exit, ERROR, "Failed to start query, no wan mode found");
+    amxd_object_for_each(instance, it, amxd_object_findf(wan_mode_obj, ".Intf")) {
+        // Loop over all Intf objects of an active WANMode
+        amxd_object_t* interface = amxc_container_of(it, amxd_object_t, it);
+        intf_isup_queries_t* nm_queries = NULL;
 
-        amxd_object_for_each(instance, it, amxd_object_findf(wan_mode_obj, ".Intf")) {
-            // Loop over all Intf objects of an active WANMode
-            amxd_object_t* interface = amxc_container_of(it, amxd_object_t, it);
-            intf_isup_queries_t* nm_queries = NULL;
+        when_null_trace(interface, exit_loop, ERROR, "No interface found to open query");
 
-            when_null_trace(interface, exit_loop, ERROR, "No interface found to open query");
+        if(interface->priv != NULL) {
+            SAH_TRACEZ_ERROR(ME, "Interface already has a query, closing old query");
+            intf_isup_queries_t* old_nm_queries = (intf_isup_queries_t*) interface->priv;
+            intf_isup_queries_clean(&old_nm_queries);
+            interface->priv = NULL;
+        }
 
-            if(interface->priv != NULL) {
-                SAH_TRACEZ_ERROR(ME, "Interface already has a query, closing old query");
-                intf_isup_queries_t* old_nm_queries = (intf_isup_queries_t*) interface->priv;
-                intf_isup_queries_clean(&old_nm_queries);
-                interface->priv = NULL;
-            }
+        SAH_TRACEZ_INFO(ME, "Adding queries for '%s'", interface->name);
+        nm_queries = (intf_isup_queries_t*) calloc(1, sizeof(intf_isup_queries_t));
+        when_null_trace(nm_queries, exit_loop, ERROR, "Failed to allocate memory for queries");
+        interface->priv = nm_queries;
+        init_intf_isup_query(interface, nm_queries, IPv4);
+        init_intf_isup_query(interface, nm_queries, IPv6);
 
-            SAH_TRACEZ_INFO(ME, "Adding queries for '%s'", interface->name);
-            nm_queries = (intf_isup_queries_t*) calloc(1, sizeof(intf_isup_queries_t));
-            when_null_trace(nm_queries, exit_loop, ERROR, "Failed to allocate memory for queries");
-            interface->priv = nm_queries;
-            init_intf_isup_query(interface, nm_queries, IPv4);
-            init_intf_isup_query(interface, nm_queries, IPv6);
-
-            // The queries cannot be opened in "init_intf_isup_query" itself!
-            // We need to know the values of nm_queries->ipv4_needed and nm_queries->ipv6_needed first since they are used in the callback functions of the queries!
-            if((open_intf_isup_query(interface, nm_query_mode_active_cb, IPv4) != 0) || (open_intf_isup_query(interface, nm_query_mode6_active_cb, IPv6) != 0)) {
-                intf_isup_queries_clean(&nm_queries);
-                interface->priv = NULL;
-            }
+        // The queries cannot be opened in "init_intf_isup_query" itself!
+        // We need to know the values of nm_queries->ipv4_needed and nm_queries->ipv6_needed first since they are used in the callback functions of the queries!
+        if((open_intf_isup_query(interface, nm_query_mode_active_cb, IPv4) != 0) || (open_intf_isup_query(interface, nm_query_mode6_active_cb, IPv6) != 0)) {
+            intf_isup_queries_clean(&nm_queries);
+            interface->priv = NULL;
+        }
 
 exit_loop:
-            (void) 0;
-        }
+        (void) 0;
     }
+
     rv = 0;
 
 exit:
-    amxc_llist_clean(&current_list, amxc_string_list_it_free);
-    amxc_string_clean(&current_wan_modes_str);
     SAH_TRACEZ_OUT(ME);
     return rv;
 }
