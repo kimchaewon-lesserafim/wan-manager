@@ -105,7 +105,7 @@ static char* get_interface_ref(hooktype_t hook_type, amxd_object_t* wan_mode, am
     amxd_object_get_params(wan_mode_intf_obj, &intf_params, amxd_dm_access_protected);
 
     if(is_equal(hook_type, PRE_LOGICAL_HOOK) || is_equal(hook_type, POST_LOGICAL_HOOK)) {
-        result_str = create_logical_path(GET_CHAR(&intf_params, "Name"));
+        result_str = get_logical_path(&intf_params);
     } else if(is_equal(hook_type, PRE_DHCPv4_HOOK) || is_equal(hook_type, POST_DHCPv4_HOOK)) {
         buffer = GET_CHAR(&intf_params, DHCPV4_REFERENCE_PATH);
     } else if(is_equal(hook_type, PRE_DHCPv6_HOOK) || is_equal(hook_type, POST_DHCPv6_HOOK)) {

@@ -82,11 +82,10 @@ static amxd_status_t bridge_mode_none_enable(const amxc_var_t* const parameters)
     amxd_status_t rc = amxd_status_unknown_error;
     const char* intf_path = get_ip_path(parameters, IPv4);
     const char* lower_layer = GET_CHAR(parameters, "LowerLayer");
-    const char* name = GET_CHAR(parameters, "Name");
-    char* logical_path = NULL;
+    char* logical_path = get_logical_path(parameters);
 
     when_str_empty_trace(intf_path, exit, ERROR, "No IP interface path found");
-    when_str_empty_trace(name, exit, ERROR, "No IP interface name found");
+    when_str_empty_trace(logical_path, exit, ERROR, "No Logical reference found");
 
     // Set IP-manager LowerLayers parameter for the interface in the IPv4Reference parameter
     rc = component_set_str_param(intf_path, ip_get_context(), "LowerLayers", lower_layer);
@@ -97,7 +96,6 @@ static amxd_status_t bridge_mode_none_enable(const amxc_var_t* const parameters)
     when_failed_trace(rc, exit, ERROR, "Failed to enable IP interface '%s'", intf_path);
 
     // Add the IPReference to the Logical Interface
-    logical_path = create_logical_path(name);
     rc = component_add_string_to_csv(logical_path, logical_get_context(), "LowerLayers", intf_path);
     when_failed_trace(rc, exit, ERROR, "Failed to add '%s' to '%s'", intf_path, logical_path);
 
@@ -111,14 +109,12 @@ static amxd_status_t bridge_mode_none_disable(const amxc_var_t* const parameters
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
     const char* intf_path = get_ip_path(parameters, IPv4);
-    const char* name = GET_CHAR(parameters, "Name");
-    char* logical_path = NULL;
+    char* logical_path = get_logical_path(parameters);
 
     when_str_empty(intf_path, exit);
-    when_str_empty_trace(name, exit, ERROR, "Name parameter of %s is empty", intf_path);
+    when_str_empty_trace(logical_path, exit, ERROR, "No Logical reference found");
 
     //Remove the IPReference from the Logical Interface
-    logical_path = create_logical_path(name);
     rc = component_remove_string_from_csv(logical_path, logical_get_context(), "LowerLayers", intf_path);
     when_failed_trace(rc, exit, ERROR, "Failed to remove '%s' from '%s.LowerLayers'", intf_path, logical_path);
 

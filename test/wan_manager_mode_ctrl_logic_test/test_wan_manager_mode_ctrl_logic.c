@@ -734,8 +734,8 @@ void test_wan_manager_set_ppp_mode(UNUSED void** state) {
 void test_wan_manager_set_link_mode(UNUSED void** state) {
     amxc_var_t logical_parameters;
     amxd_object_t* logical_dm = amxd_dm_findf(test_get_dm(), "Logical");
-    amxd_object_t* logical_inst_voip = amxd_object_findf(logical_dm, "Interface.2");
-    amxd_object_t* logical_inst_mgmt = amxd_object_findf(logical_dm, "Interface.3");
+    amxd_object_t* logical_inst_voip = amxd_object_findf(logical_dm, "Interface.voip");
+    amxd_object_t* logical_inst_mgmt = amxd_object_findf(logical_dm, "Interface.mgmt");
     amxc_var_init(&logical_parameters);
 
     /* Initial state: wan_mode = demo_wanmode */

@@ -2,6 +2,7 @@
     object Logical {
         object Interface[] {
             string LowerLayers;
+            string Name;
         }
     }
 }
@@ -10,24 +11,49 @@
     object Logical.Interface {
         instance add(1, "wan") {
             parameter LowerLayers = "";
+            parameter Name = "wan";
         }
     }
 
     object Logical.Interface {
-        instance add(2, "mgmt") {
+        instance add(2, "lan") {
             parameter LowerLayers = "";
+            parameter Name = "lan";
         }
     }
 
     object Logical.Interface {
-        instance add(3, "voip") {
+        instance add(3, "guest") {
             parameter LowerLayers = "";
+            parameter Name = "guest";
         }
     }
 
     object Logical.Interface {
-        instance add(4, "iptv") {
+        instance add(4, "lcm") {
             parameter LowerLayers = "";
+            parameter Name = "lcm";
+        }
+    }
+
+    object Logical.Interface {
+        instance add(5, "voip") {
+            parameter LowerLayers = "";
+            parameter Name = "voip";
+        }
+    }
+
+    object Logical.Interface {
+        instance add(6, "mgmt") {
+            parameter LowerLayers = "";
+            parameter Name = "mgmt";
+        }
+    }
+
+    object Logical.Interface {
+        instance add(7, "iptv") {
+            parameter LowerLayers = "";
+            parameter Name = "iptv";
         }
     }
 }

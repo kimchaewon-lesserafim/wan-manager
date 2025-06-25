@@ -87,24 +87,6 @@
 
 static uint32_t dns_relay_forwarding_index = 0;
 
-static char* get_logical_iface_path(amxd_object_t* interface) {
-    SAH_TRACEZ_IN(ME);
-    const char* name = NULL;
-    char* logical_intf_named = NULL;
-    char* logical_intf = NULL;
-
-    name = object_const_string(interface, "Name");
-    when_str_empty_trace(name, exit, ERROR, "Failed to get name of interface %s", amxd_object_get_name(interface, AMXD_OBJECT_INDEXED));
-    logical_intf_named = create_logical_path(name);
-    logical_intf = component_get_path_instance(logical_get_context(), logical_intf_named);
-    when_str_empty_trace(logical_intf, exit, ERROR, "Failed to get Logical interface belonging to %s", name);
-
-exit:
-    free(logical_intf_named);
-    SAH_TRACEZ_OUT(ME);
-    return logical_intf;
-}
-
 static amxd_status_t remove_static_dnsservers(void) {
     amxc_string_t alias;
     amxd_status_t rc = amxd_status_unknown_error;
@@ -196,6 +178,10 @@ static amxd_status_t add_static_dnsservers(amxd_object_t* iface_obj) {
     char* iface = NULL;
     amxb_bus_ctx_t* bus_ctx = NULL;
     amxd_status_t rc = amxd_status_ok;
+    amxc_var_t parameters;
+
+    amxc_var_init(&parameters);
+    when_failed(amxd_object_get_params(iface_obj, &parameters, amxd_dm_access_private), exit);
 
     bus_ctx = dns_get_context();
 
@@ -204,7 +190,7 @@ static amxd_status_t add_static_dnsservers(amxd_object_t* iface_obj) {
         remove_static_dnsservers(); // best effort, ignores fails
     }
 
-    iface = get_logical_iface_path(iface_obj);
+    iface = get_logical_path(&parameters);
     when_str_empty(iface, exit);
 
     amxd_object_for_each(instance, it, amxd_object_findf(iface_obj, "IPv4Address")) {
@@ -220,6 +206,7 @@ static amxd_status_t add_static_dnsservers(amxd_object_t* iface_obj) {
     }
 
 exit:
+    amxc_var_clean(&parameters);
     free(iface);
     return rc;
 }

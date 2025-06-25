@@ -106,6 +106,7 @@ extern "C" {
 #define DSLITE_REFERENCE_PATH "DSLiteReference"
 #define PCP_REFERENCE_PATH "PCPReference"
 #define NEIGH_REFERENCE_PATH "NeighborDiscoveryReference"
+#define LOGICAL_REFERENCE_PATH "LogicalReference"
 
 #define STATIC_CONF_INTF_ALIAS "lan"
 #define STATIC_CONF_PREFIX_ALIAS "GUA_STATIC"
@@ -140,6 +141,7 @@ const char* get_dhcp_path(const amxc_var_t* const parameters, const ipversion_t 
 const char* get_nd_path(const amxc_var_t* const parameters);
 const char* get_dslite_path(const amxc_var_t* const parameters);
 const char* get_pcp_path(const amxc_var_t* const parameters);
+char* get_logical_path(const amxc_var_t* const parameters);
 
 amxd_status_t ipv6_addr_toggle(const char* intf_path, amxc_var_t* ip_addr, bool enable);
 amxd_status_t ipv4_addr_toggle(const char* intf_path, amxc_var_t* ip_addr, const char* addr_type, bool enable);
@@ -152,7 +154,6 @@ amxd_status_t routing_add_static_blackhole_route(const char* prefix);
 amxd_status_t routing_del_static_blackhole_route(void);
 void add_str_to_list(amxc_var_t* list, const char* str);
 void remove_str_from_list(amxc_var_t* list, const char* str);
-char* create_logical_path(const char* intf_name);
 
 const char* object_const_string(amxd_object_t* object, const char* name);
 char* trim_final_dot(const char* path);

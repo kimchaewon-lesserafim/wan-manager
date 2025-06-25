@@ -24,6 +24,7 @@
             parameter VlanPriority = 0;
             parameter IPv4Reference = "${ip_intf_failover}";
             parameter IPv6Reference = "${ip_intf_failover}";
+            parameter LogicalReference = "Device.Logical.Interface.1";
         }
     }
 
@@ -36,6 +37,7 @@
             parameter VlanPriority = 0;
             parameter IPv4Reference = "${ip_intf_failover}";
             parameter IPv6Reference = "${ip_intf_failover}";
+            parameter LogicalReference = "Device.Logical.Interface.1";
         }
     }
 }

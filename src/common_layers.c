@@ -299,7 +299,7 @@ amxd_status_t ipv4_layer(mode_ctrl_t mode,
                          bool enable) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    execute_callbacks_for(PRE_IPv4_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
+    execute_callbacks_for(PRE_IPv4_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Alias"));
 
     if(enable) {
         rc = ipv4_set_config(mode, parameters);
@@ -307,7 +307,7 @@ amxd_status_t ipv4_layer(mode_ctrl_t mode,
         rc = ipv4_clear_config(mode, parameters);
     }
 
-    execute_callbacks_for(POST_IPv4_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
+    execute_callbacks_for(POST_IPv4_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Alias"));
     SAH_TRACEZ_OUT(ME);
     return rc;
 }
@@ -324,7 +324,7 @@ amxd_status_t ipv6_layer(UNUSED mode_ctrl_t mode,
                          bool enable) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
-    execute_callbacks_for(PRE_IPv6_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
+    execute_callbacks_for(PRE_IPv6_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Alias"));
 
     if(enable) {
         rc = ipv6_set_config(mode, parameters);
@@ -332,7 +332,7 @@ amxd_status_t ipv6_layer(UNUSED mode_ctrl_t mode,
         rc = ipv6_clear_config(mode, parameters);
     }
 
-    execute_callbacks_for(POST_IPv6_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
+    execute_callbacks_for(POST_IPv6_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Alias"));
     SAH_TRACEZ_OUT(ME);
     return rc;
 }
@@ -377,13 +377,12 @@ amxd_status_t logical_layer(mode_ctrl_t mode,
     amxd_status_t rc = amxd_status_unknown_error;
     const ipversion_t ip_version = get_ipversion(mode & (MASK_IPv4 | MASK_IPv6));
     amxc_var_t* ipv4 = GET_ARG(parameters, "ipv4");
-    const char* name = GET_CHAR(parameters, "Name");
     const char* default_route_reference = GET_CHAR(parameters, "DefaultRouteReference");
     const char* default_router = GET_CHAR(ipv4, "DefaultRouter");
     const char* intf_path = get_ip_path(parameters, ip_version);
-    char* logical_path = NULL;
+    char* logical_path = get_logical_path(parameters);
 
-    execute_callbacks_for(PRE_LOGICAL_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
+    execute_callbacks_for(PRE_LOGICAL_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Alias"));
 
     when_false(ipversion_valid(ip_version), exit);
 
@@ -398,7 +397,6 @@ amxd_status_t logical_layer(mode_ctrl_t mode,
         when_failed_trace(rc, exit, ERROR, "Failed to %s default IPv4 route", enable ? "enable" : "disable");
     }
 
-    logical_path = create_logical_path(name);
     if(enable) {
         rc = component_add_string_to_csv(logical_path, logical_get_context(), "LowerLayers", intf_path);
     } else {
@@ -407,7 +405,7 @@ amxd_status_t logical_layer(mode_ctrl_t mode,
     when_failed_trace(rc, exit, ERROR, "Failed to %s IPv%dReference to '%s'", enable ? "add" : "remove", ip_version, logical_path);
 
 exit:
-    execute_callbacks_for(POST_LOGICAL_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
+    execute_callbacks_for(POST_LOGICAL_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Alias"));
     free(logical_path);
     SAH_TRACEZ_OUT(ME);
     return rc;

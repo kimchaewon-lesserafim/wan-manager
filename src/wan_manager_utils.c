@@ -86,6 +86,10 @@
 
 #define SUPPORT_OLD_PATH_IMPL
 
+static int is_dot(int c) {
+    return (c == '.') ? 1 : 0;
+}
+
 bool ipversion_valid(const ipversion_t ip_version) {
     return ip_version != IPvInvalid && (ip_version == IPv4 || ip_version == IPv6);
 }
@@ -174,7 +178,7 @@ const char* get_ppp_path(const amxc_var_t* const parameters, const ipversion_t i
     // This code is considered deprecated and should not be changed.
     // Use the PPP Reference path instead
     if(str_empty(path)) {
-        path = "Device.PPP.Interface.1";
+        path = DEVICE_PATH "PPP.Interface.1";
     }
     #endif
 
@@ -199,7 +203,7 @@ const char* get_nd_path(const amxc_var_t* const parameters) {
     // This code is considered deprecated and should not be changed.
     // Use the NeighborDiscovery reference path instead
     if(str_empty(path)) {
-        path = "Device.NeighborDiscovery.InterfaceSetting.1";
+        path = DEVICE_PATH "NeighborDiscovery.InterfaceSetting.1";
     }
     #endif
 
@@ -213,7 +217,7 @@ const char* get_dslite_path(const amxc_var_t* const parameters) {
     // This code is considered deprecated and should not be changed.
     // Use the DSLite Reference path instead
     if(str_empty(path)) {
-        path = "Device.DSLite.InterfaceSetting.1.";
+        path = DEVICE_PATH "DSLite.InterfaceSetting.1";
     }
     #endif
 
@@ -227,8 +231,48 @@ const char* get_pcp_path(const amxc_var_t* const parameters) {
     // This code is considered deprecated and should not be changed.
     // Use the PCP Reference path instead
     if(str_empty(path)) {
-        path = "Device.PCP.Client.1.";
+        path = DEVICE_PATH "PCP.Client.1";
     }
+    #endif
+
+    return path;
+}
+
+char* get_logical_path(const amxc_var_t* const parameters) {
+    char* path = str_empty(GET_CHAR(parameters, LOGICAL_REFERENCE_PATH)) ? NULL : strdup(GET_CHAR(parameters, LOGICAL_REFERENCE_PATH));
+
+    #ifdef SUPPORT_OLD_PATH_IMPL
+    if(str_empty(path)) {
+        // This code is considered deprecated and should not be changed.
+        // Use the Logical Reference path instead.
+
+        const char* name = GET_CHAR(parameters, "Name");
+        amxc_string_t logical_intf;
+        char* path_dotted = NULL;
+
+        amxc_string_init(&logical_intf, 0);
+
+        // Search for a valid instance of Logical.Interface based on the Name parameter of a WANMode Intf.
+        amxc_string_setf(&logical_intf, "Logical.Interface.[Alias == '%s']", name);
+
+        path_dotted = component_get_path_instance(logical_get_context(), amxc_string_get(&logical_intf, 0));
+        if(str_empty(path_dotted)) {
+            SAH_TRACEZ_ERROR(ME, "Could not find the logical interface based on Name parameter '%s'", name);
+            amxc_string_clean(&logical_intf);
+            goto exit;
+        }
+
+        // Reuse amxc_string to append the Device. prefix and remove the dot termination.
+        amxc_string_reset(&logical_intf);
+        amxc_string_setf(&logical_intf, DEVICE_PATH "%s", path_dotted);
+        amxc_string_trimr(&logical_intf, is_dot);
+
+        free(path);
+        path = amxc_string_take_buffer(&logical_intf);
+        amxc_string_clean(&logical_intf);
+        free(path_dotted);
+    }
+exit:
     #endif
 
     return path;
@@ -751,27 +795,9 @@ exit:
     return;
 }
 
-char* create_logical_path(const char* intf_name) {
-    SAH_TRACEZ_IN(ME);
-    char* path = NULL;
-    amxc_string_t logical_intf;
-
-    amxc_string_init(&logical_intf, 0);
-    amxc_string_setf(&logical_intf, DEVICE_PATH "Logical.Interface.%s.", intf_name);
-    path = amxc_string_take_buffer(&logical_intf);
-    amxc_string_clean(&logical_intf);
-
-    SAH_TRACEZ_OUT(ME);
-    return path;
-}
-
 const char* object_const_string(amxd_object_t* object, const char* name) {
     const char* value = GET_CHAR(amxd_object_get_param_value(object, name), NULL);
     return value != NULL ? value : "";
-}
-
-static int is_dot(int c) {
-    return (c == '.') ? 1 : 0;
 }
 
 /**

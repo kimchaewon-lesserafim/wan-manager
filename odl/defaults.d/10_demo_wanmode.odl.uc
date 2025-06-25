@@ -23,6 +23,7 @@
             parameter DHCPv4Reference = "Device.DHCPv4.Client.1";
             parameter DHCPv6Reference = "Device.DHCPv6.Client.1";
             parameter DeferredIPv6Instances = "${ip_intf_lan},${ip_intf_guest},${ip_intf_lcm}";
+            parameter LogicalReference = "Device.Logical.Interface.1";
         }
     }
 }

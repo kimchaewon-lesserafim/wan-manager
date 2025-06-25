@@ -486,43 +486,6 @@ exit:
     return rc;
 }
 
-amxd_status_t _interface_already_configured(amxd_object_t* object,
-                                            UNUSED amxd_param_t* param,
-                                            amxd_action_t reason,
-                                            const amxc_var_t* const args,
-                                            UNUSED amxc_var_t* const retval,
-                                            UNUSED void* priv) {
-    SAH_TRACEZ_IN(ME);
-    amxd_status_t rc = amxd_status_invalid_value;
-    amxd_object_t* root = amxd_object_get_parent(object);
-    const char* value = GET_CHAR(args, NULL);
-
-    when_true_status(reason != action_param_validate, exit,
-                     rc = amxd_status_function_not_implemented);
-    when_null(root, exit);
-    when_null(value, exit);
-
-    amxd_object_for_each(instance, it, root) {
-        amxd_object_t* obj = amxc_llist_it_get_data(it, amxd_object_t, it);
-        const amxc_var_t* name = NULL;
-        const char* child_name = NULL;
-        if(obj == object) {
-            continue;
-        }
-
-        name = amxd_object_get_param_value(obj, "Name");
-        when_null_status(name, exit, rc = amxd_status_unknown_error);
-        child_name = GET_CHAR(name, NULL);
-        when_true((NULL != child_name) && (strcmp(value, child_name) == 0), exit);
-
-    }
-    rc = amxd_status_ok;
-
-exit:
-    SAH_TRACEZ_OUT(ME);
-    return rc;
-}
-
 amxd_status_t is_valid_mode_list(const char* new_wan_mode) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_invalid_attr;

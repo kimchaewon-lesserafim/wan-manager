@@ -132,7 +132,7 @@ amxd_status_t dhcp4_layer(mode_ctrl_t mode,
                           amxc_var_t* const parameters,
                           bool enable) {
     amxd_status_t rc = amxd_status_unknown_error;
-    execute_callbacks_for(PRE_DHCPv4_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
+    execute_callbacks_for(PRE_DHCPv4_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Alias"));
 
     if(enable) {
         rc = dhcpc4_enable(mode, parameters);
@@ -140,7 +140,7 @@ amxd_status_t dhcp4_layer(mode_ctrl_t mode,
         rc = dhcpc4_disable(mode, parameters);
     }
 
-    execute_callbacks_for(POST_DHCPv4_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
+    execute_callbacks_for(POST_DHCPv4_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Alias"));
     return rc;
 }
 
@@ -152,12 +152,10 @@ static amxd_status_t dhcpc6_enable(UNUSED mode_ctrl_t mode,
     const char* dhcpv6_path = get_dhcp_path(parameters, IPv6);
     const char* intf_path = get_ip_path(parameters, IPv6);
     const char* neigh_disc_path = NULL;
-    const char* name = GET_CHAR(parameters, "Name");
 
     SAH_TRACEZ_INFO(ME, "Enabling DHCPv6");
     when_str_empty(intf_alias, exit);
     when_str_empty(intf_path, exit);
-    when_str_empty_trace(name, exit, ERROR, "Name parameter of %s is empty", intf_path);
 
     // Enable the DHCPv6 Client
     if(dhcpv6_path != NULL) {
@@ -186,11 +184,9 @@ static amxd_status_t dhcpc6_disable(UNUSED mode_ctrl_t mode,
     const char* intf_path = get_ip_path(parameters, IPv6);
     const char* dhcpv6_path = get_dhcp_path(parameters, IPv6);
     const char* neigh_disc_path = get_nd_path(parameters);
-    const char* name = GET_CHAR(parameters, "Name");
 
     SAH_TRACEZ_INFO(ME, "Disabling DHCPv6");
     when_str_empty_trace(intf_path, exit, ERROR, "Interface path is empty");
-    when_str_empty_trace(name, exit, ERROR, "Name parameter of %s is empty", intf_path);
 
     // Disable NeighborDiscovery for the wan
     rc = component_set_enable(neigh_disc_path, neighbor_discovery_get_context(), false);
@@ -216,7 +212,7 @@ amxd_status_t dhcp6_layer(UNUSED mode_ctrl_t mode,
                           amxc_var_t* const parameters,
                           bool enable) {
     amxd_status_t rc = amxd_status_unknown_error;
-    execute_callbacks_for(PRE_DHCPv6_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
+    execute_callbacks_for(PRE_DHCPv6_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Alias"));
 
     if(enable) {
         rc = dhcpc6_enable(mode, parameters);
@@ -224,6 +220,6 @@ amxd_status_t dhcp6_layer(UNUSED mode_ctrl_t mode,
         rc = dhcpc6_disable(mode, parameters);
     }
 
-    execute_callbacks_for(POST_DHCPv6_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
+    execute_callbacks_for(POST_DHCPv6_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Alias"));
     return rc;
 }

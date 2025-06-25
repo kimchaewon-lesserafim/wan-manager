@@ -20,6 +20,7 @@
                 "PPPv6Reference" : "",
                 "DSLiteReference" : "Device.DSLite.InterfaceSetting.1",
                 "PCPReference" : "Device.PCP.Client.1",
+                "LogicalReference" : "Device.Logical.Interface.1",
                 "DefaultRouteReference" : "Device.Routing.Router.1.IPv4Forwarding.1",
                 "DeferredIPv6Instances" : "Device.IP.Interface.3,Device.IP.Interface.4,Device.IP.Interface.5",
                 "IPv4Addresses" : {

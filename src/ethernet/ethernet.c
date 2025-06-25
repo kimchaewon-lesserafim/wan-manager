@@ -138,7 +138,7 @@ amxd_status_t ethernet_vlan_set_enable(const amxc_var_t* const parameters, const
     amxd_status_t rc = amxd_status_unknown_error;
     amxc_var_t set_params;
     char* vlan_path = NULL;
-    execute_callbacks_for(PRE_VLAN_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
+    execute_callbacks_for(PRE_VLAN_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Alias"));
 
     amxc_var_init(&set_params);
     when_str_empty_trace(lower_layer, exit, ERROR, "Missing or empty LowerLayer");
@@ -170,7 +170,7 @@ amxd_status_t ethernet_vlan_set_enable(const amxc_var_t* const parameters, const
 exit:
     free(vlan_path);
     amxc_var_clean(&set_params);
-    execute_callbacks_for(POST_VLAN_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
+    execute_callbacks_for(POST_VLAN_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Alias"));
     SAH_TRACEZ_OUT(ME);
     return rc;
 }

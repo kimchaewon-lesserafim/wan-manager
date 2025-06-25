@@ -257,13 +257,20 @@ static void nm_query_mode_active_handle_flags(const amxc_var_t* data, amxd_objec
     bool wan_mode_active = false;
     bool intf_was_up_before = false;
     bool active = GET_BOOL(data, NULL);
-    const char* intf_name = object_const_string(intf_obj, "Name");
+    char* logical_path = NULL;
+    amxc_var_t intf_params;
     nm_query_ll_info_t* info = NULL;
     intf_isup_queries_t* nm_queries = NULL;
     amxd_object_t* wan_mode_obj = NULL;
 
+    amxc_var_init(&intf_params);
+
     when_null_trace(intf_obj, exit, ERROR, "Failed to get interface object");
-    when_str_empty_trace(intf_name, exit, ERROR, "Failed to get interface name");
+
+    amxc_var_set_type(&intf_params, AMXC_VAR_ID_HTABLE);
+    amxd_object_get_params(intf_obj, &intf_params, amxd_dm_access_protected);
+    logical_path = get_logical_path(&intf_params);
+    when_str_empty_trace(logical_path, exit, ERROR, "Failed to get logical interface path");
 
     wan_mode_obj = amxd_object_get_parent(amxd_object_get_parent(intf_obj));
     when_null_trace(wan_mode_obj, exit, ERROR, "Could not get the wanmode object");
@@ -280,11 +287,11 @@ static void nm_query_mode_active_handle_flags(const amxc_var_t* data, amxd_objec
     }
 
     if(active) {
-        SAH_TRACEZ_INFO(ME, "Setting flag '%s' on interface '%s'", flag, intf_name);
-        netmodel_setFlag(intf_name, flag, NULL, netmodel_traverse_this);
+        SAH_TRACEZ_INFO(ME, "Setting flag '%s' on interface '%s'", flag, logical_path);
+        netmodel_setFlag(logical_path, flag, NULL, netmodel_traverse_this);
     } else {
-        SAH_TRACEZ_INFO(ME, "Clearing flag '%s' from interface '%s'", flag, intf_name);
-        netmodel_clearFlag(intf_name, flag, NULL, netmodel_traverse_this);
+        SAH_TRACEZ_INFO(ME, "Clearing flag '%s' from interface '%s'", flag, logical_path);
+        netmodel_clearFlag(logical_path, flag, NULL, netmodel_traverse_this);
     }
 
     wan_mode_active = wan_mode_up(wan_mode_obj);
@@ -300,6 +307,8 @@ static void nm_query_mode_active_handle_flags(const amxc_var_t* data, amxd_objec
     }
 
 exit:
+    amxc_var_clean(&intf_params);
+    free(logical_path);
     SAH_TRACEZ_OUT(ME);
     return;
 }

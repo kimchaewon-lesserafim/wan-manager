@@ -377,12 +377,12 @@ void test_wan_manager_empty_wanmode_hooks(UNUSED void** state) {
 
 void test_wan_manager_empty_wanmodeintf_hooks(UNUSED void** state) {
     amxc_var_t* data_register = generate_register_hook_data("demo_link", "", 0, "self", MOD_DUMMY_USER, "hook-cb");
-    amxc_var_t* cb_data_enable_wan = generate_cb_data("demo_link", "Device.Logical.Interface.wan.", 0, true);
-    amxc_var_t* cb_data_enable_voip = generate_cb_data("demo_link", "Device.Logical.Interface.voip.", 0, true);
-    amxc_var_t* cb_data_enable_mgmt = generate_cb_data("demo_link", "Device.Logical.Interface.mgmt.", 0, true);
-    amxc_var_t* cb_data_disable_wan = generate_cb_data("demo_link", "Device.Logical.Interface.wan.", 0, false);
-    amxc_var_t* cb_data_disable_voip = generate_cb_data("demo_link", "Device.Logical.Interface.voip.", 0, false);
-    amxc_var_t* cb_data_disable_mgmt = generate_cb_data("demo_link", "Device.Logical.Interface.mgmt.", 0, false);
+    amxc_var_t* cb_data_enable_wan = generate_cb_data("demo_link", "Device.Logical.Interface.1", 0, true);
+    amxc_var_t* cb_data_enable_voip = generate_cb_data("demo_link", "Device.Logical.Interface.5", 0, true);
+    amxc_var_t* cb_data_enable_mgmt = generate_cb_data("demo_link", "Device.Logical.Interface.6", 0, true);
+    amxc_var_t* cb_data_disable_wan = generate_cb_data("demo_link", "Device.Logical.Interface.1", 0, false);
+    amxc_var_t* cb_data_disable_voip = generate_cb_data("demo_link", "Device.Logical.Interface.5", 0, false);
+    amxc_var_t* cb_data_disable_mgmt = generate_cb_data("demo_link", "Device.Logical.Interface.6", 0, false);
     amxc_var_t ret;
 
     amxc_var_init(&ret);

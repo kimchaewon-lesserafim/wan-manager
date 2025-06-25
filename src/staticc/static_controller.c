@@ -87,16 +87,19 @@ static amxd_status_t static_enable(const mode_ctrl_t mode,
     SAH_TRACEZ_IN(ME);
     ipversion_t ip_version = get_ipversion(mode);
     amxd_status_t rc = amxd_status_unknown_error;
-    const char* name = NULL;
+    amxc_var_t logical_if;
     const char* intf_path = NULL;
+    char* logical_path = NULL;
+
+    amxc_var_init(&logical_if);
 
     when_false(ipversion_valid(ip_version), exit);
 
     intf_path = get_ip_path(parameters, IPv6);
     when_str_empty_trace(intf_path, exit, ERROR, "No IP interface path found");
 
-    name = GET_CHAR(parameters, "Name");
-    when_str_empty_trace(name, exit, ERROR, "Name parameter of %s is empty", intf_path);
+    logical_path = get_logical_path(parameters);
+    when_str_empty_trace(logical_path, exit, ERROR, "No Logical interface path found");
 
     if(ip_version == IPv6) {
         char* prefix = NULL;
@@ -114,7 +117,8 @@ static amxd_status_t static_enable(const mode_ctrl_t mode,
         }
     }
 
-    if((strcmp(name, "wan") == 0)) {
+    component_get_param(&logical_if, logical_path, logical_get_context(), "Name");
+    if((strcmp(GETP_CHAR(&logical_if, "0.0.Name"), "wan") == 0)) {
         amxd_object_t* interface = amxd_dm_findf(wan_get_dm(), "%s", GET_CHAR(parameters, "intf_obj_path"));
         amxd_object_t* wan_mode_obj = amxd_object_findf(interface, "^.^.");
         rc = amxd_object_set_value(cstring_t, wan_mode_obj, ip_version == IPv6 ? "IPv6DNSMode" : "DNSMode", "Static");
@@ -124,6 +128,8 @@ static amxd_status_t static_enable(const mode_ctrl_t mode,
     rc = amxd_status_ok;
 
 exit:
+    free(logical_path);
+    amxc_var_clean(&logical_if);
     SAH_TRACEZ_OUT(ME);
     return rc;
 }

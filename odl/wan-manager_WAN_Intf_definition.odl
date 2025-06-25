@@ -17,12 +17,14 @@
             }
 
             /**
-            * The textual name of interface (one of wan, voip, mgmt, iptv)
+            * This parameter was deprecated and replaced by the LogicalReference parameter.
+            * When LogicalReference is filled in the Name is ignored.
+            *
+            * The textual name of interface (one of wan, voip, mgmt, iptv).
+            * Used to find a reference to a Logical Interface instance.
             * @version 1.0
             */
             %persistent string Name {
-                on action validate call check_enum ["wan", "voip", "mgmt", "iptv", "wan-cellular"];
-                on action validate call interface_already_configured;
                 default "wan";
             }
 
@@ -208,6 +210,16 @@
             %persistent string NeighborDiscoveryReference{
                 on action write call set_object_ref_simple;
                 on action validate call matches_regexp "^$|^(Device\.)?NeighborDiscovery\.InterfaceSetting\..+?";
+                default "";
+            }
+
+            /**
+            * Reference to the Logical Interface instance, required for all WAN Modes
+            * @version 1.0
+            */
+            %persistent string LogicalReference{
+                on action write call set_object_ref_simple;
+                on action validate call matches_regexp "^$|^(Device\.)?Logical\.Interface\..+?";
                 default "";
             }
 

@@ -90,7 +90,6 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
 
     object 'WANManager.WAN.demo_wanmode.Intf'{
         instance add(0,"wan"){
-            parameter Name = "wan";
             parameter Type = "untagged";
             parameter IPv4Mode = "dhcp4";
             parameter DefaultRouteReference = "Device.Routing.Router.1.IPv4Forwarding.1";
@@ -101,12 +100,12 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
             parameter NeighborDiscoveryReference = "Device.NeighborDiscovery.InterfaceSetting.1";
             parameter DHCPv4Reference = "Device.DHCPv4.Client.1";
             parameter DHCPv6Reference = "Device.DHCPv6.Client.1";
+            parameter LogicalReference = "Device.Logical.Interface.1";
         }
     }
 
     object 'WANManager.WAN.demo_vlanmode.Intf'{
         instance add(0,"wan"){
-            parameter Name = "wan";
             parameter Type = "vlan";
             parameter IPv4Mode = "dhcp4";
             parameter DefaultRouteReference = "Device.Routing.Router.1.IPv4Forwarding.1";
@@ -118,6 +117,7 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
             parameter DeferredIPv6Instances = "Device.IP.Interface.3,Device.IP.Interface.4,Device.IP.Interface.5";
             parameter DHCPv4Reference = "Device.DHCPv4.Client.1";
             parameter DHCPv6Reference = "Device.DHCPv6.Client.1";
+            parameter LogicalReference = "Device.Logical.Interface.1";
         }
     }
 
@@ -135,6 +135,7 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
             parameter NeighborDiscoveryReference = "Device.NeighborDiscovery.InterfaceSetting.1";
             parameter PPPv4Reference = "Device.PPP.Interface.1";
             parameter DHCPv6Reference = "Device.DHCPv6.Client.1";
+            parameter LogicalReference = "Device.Logical.Interface.1";
         }
     }
 
@@ -151,6 +152,7 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
             parameter DSLiteReference = "Device.DSLite.InterfaceSetting.1";
             parameter PCPReference = "Device.PCP.Client.1";
             parameter DHCPv6Reference = "Device.DHCPv6.Client.1";
+            parameter LogicalReference = "Device.Logical.Interface.1";
         }
     }
 
@@ -170,6 +172,7 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
             parameter PPPv6Reference = "Device.PPP.Interface.1";
             parameter DHCPv4Reference = "Device.DHCPv4.Client.1";
             parameter DHCPv6Reference = "Device.DHCPv6.Client.1";
+            parameter LogicalReference = "Device.Logical.Interface.1";
         }
     }
 
@@ -182,7 +185,7 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
             parameter Password = "ppp6";
             parameter VlanID = 144;
             parameter VlanPriority = 0;
-            parameter IPv4Reference = "";
+            parameter IPv4Reference = "Device.IP.Interface.8";
             parameter IPv6Reference = "Device.IP.Interface.7";
             parameter IPv6AddressDelegate="Device.IP.Interface.3";
             parameter DeferredIPv6Instances = "Device.IP.Interface.3,Device.IP.Interface.4,Device.IP.Interface.5";
@@ -191,12 +194,12 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
             parameter PCPReference = "Device.PCP.Client.1";
             parameter PPPv6Reference = "Device.PPP.Interface.1";
             parameter DHCPv6Reference = "Device.DHCPv6.Client.2";
+            parameter LogicalReference = "Device.Logical.Interface.1";
         }
     }
 
     object 'WANManager.WAN.demo_link.Intf'{
         instance add(0,"wan"){
-            parameter Name = "wan";
             parameter Type = "untagged";
             parameter IPv4Mode = "dhcp4";
             parameter IPv6Mode = "dhcp6";
@@ -206,9 +209,9 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
             parameter NeighborDiscoveryReference = "Device.NeighborDiscovery.InterfaceSetting.1";
             parameter DHCPv4Reference = "Device.DHCPv4.Client.1";
             parameter DHCPv6Reference = "Device.DHCPv6.Client.1";
+            parameter LogicalReference = "Device.Logical.Interface.1";
         }
         instance add(0,"voip"){
-            parameter Name = "voip";
             parameter Type = "untagged";
             parameter IPv4Mode = "link";
             parameter IPv6Mode = "link";
@@ -218,9 +221,9 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
             parameter NeighborDiscoveryReference = "Device.NeighborDiscovery.InterfaceSetting.1";
             parameter DHCPv4Reference = "Device.DHCPv4.Client.2";
             parameter DHCPv6Reference = "Device.DHCPv6.Client.2";
+            parameter LogicalReference = "Device.Logical.Interface.5";
         }
         instance add(0,"mgmt"){
-            parameter Name = "mgmt";
             parameter Type = "untagged";
             parameter IPv4Mode = "link";
             parameter IPv6Mode = "link";
@@ -230,6 +233,7 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
             parameter NeighborDiscoveryReference = "Device.NeighborDiscovery.InterfaceSetting.1";
             parameter DHCPv4Reference = "Device.DHCPv4.Client.3";
             parameter DHCPv6Reference = "Device.DHCPv6.Client.3";
+            parameter LogicalReference = "Device.Logical.Interface.6";
         }
     }
 
@@ -239,7 +243,6 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
            parameter PhysicalType = "SFP";
            object Intf {
                 instance add (0,"testwan"){
-                    parameter Name = "wan";
                     parameter Type = "untagged";
                     parameter IPv4Mode = "dhcp4";
                     parameter IPv6Mode= "dhcp6";
@@ -248,6 +251,7 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
                     parameter NeighborDiscoveryReference = "Device.NeighborDiscovery.InterfaceSetting.1";
                     parameter DHCPv4Reference = "Device.DHCPv4.Client.1";
                     parameter DHCPv6Reference = "Device.DHCPv6.Client.1";
+                    parameter LogicalReference = "Device.Logical.Interface.1";
                 }
             }
         }
@@ -259,7 +263,6 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
            parameter PhysicalType = "Ethernet";
            object Intf {
                 instance add (0,"testwan"){
-                    parameter Name = "wan";
                     parameter Type = "untagged";
                     parameter IPv4Mode = "dhcp4";
                     parameter DefaultRouteReference = "Device.Routing.Router.1.IPv4Forwarding.1";
@@ -269,6 +272,7 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
                     parameter NeighborDiscoveryReference = "Device.NeighborDiscovery.InterfaceSetting.1";
                     parameter DHCPv4Reference = "Device.DHCPv4.Client.1";
                     parameter DHCPv6Reference = "Device.DHCPv6.Client.1";
+                    parameter LogicalReference = "Device.Logical.Interface.1";
                 }
             }
         }
@@ -276,7 +280,6 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
 
     object 'WANManager.WAN.test_mode.Intf'{
         instance add(0,"wan"){
-            parameter Name = "wan";
             parameter Type = "untagged";
             parameter IPv4Mode = "dhcp4";
             parameter IPv6Mode = "none";
@@ -334,7 +337,6 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
             parameter Type = "untagged";
             parameter IPv4Mode = "none";
             parameter IPv6Mode = "none";
-            parameter Name = "wan";
             parameter IPv4Reference = "Device.IP.Interface.2";
             parameter IPv6Reference = "Device.IP.Interface.2";
             parameter BridgeReference = "Device.Bridging.Bridge.1";
@@ -348,7 +350,6 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
             parameter Type = "vlan";
             parameter IPv4Mode = "none";
             parameter IPv6Mode = "none";
-            parameter Name = "wan";
             parameter VlanID = 100;
             parameter VlanPriority = 3;
             parameter IPv4Reference = "Device.IP.Interface.2";
@@ -368,6 +369,7 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
             parameter VlanPriority = 0;
             parameter IPv4Reference = "Device.IP.Interface.10";
             parameter IPv6Reference = "Device.IP.Interface.10";
+            parameter LogicalReference = "Device.Logical.Interface.1";
         }
     }
 
@@ -380,6 +382,7 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
             parameter VlanPriority = 0;
             parameter IPv4Reference = "Device.IP.Interface.10";
             parameter IPv6Reference = "Device.IP.Interface.10";
+            parameter LogicalReference = "Device.Logical.Interface.1";
         }
     }
 
@@ -392,6 +395,7 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
             parameter VlanPriority = 0;
             parameter IPv4Reference = "Device.IP.Interface.10";
             parameter IPv6Reference = "Device.IP.Interface.10";
+            parameter LogicalReference = "Device.Logical.Interface.1";
         }
     }
 }

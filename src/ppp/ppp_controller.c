@@ -265,7 +265,7 @@ amxd_status_t ppp_lower_layer(mode_ctrl_t mode,
     amxd_status_t rc = amxd_status_unknown_error;
     const ipversion_t ip_version = get_ipversion(mode & MASK_PPP_IPvX);
 
-    execute_callbacks_for(ip_version == IPv4 ? PRE_PPPv4_HOOK : PRE_PPPv6_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
+    execute_callbacks_for(ip_version == IPv4 ? PRE_PPPv4_HOOK : PRE_PPPv6_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Alias"));
 
     if(enable) {
         rc = ppp_enable_lower(mode, parameters);
@@ -273,7 +273,7 @@ amxd_status_t ppp_lower_layer(mode_ctrl_t mode,
         rc = ppp_disable_lower(mode, parameters);
     }
 
-    execute_callbacks_for(ip_version == IPv4 ? POST_PPPv4_HOOK : POST_PPPv6_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Name"));
+    execute_callbacks_for(ip_version == IPv4 ? POST_PPPv4_HOOK : POST_PPPv6_HOOK, enable, GET_CHAR(parameters, "wanmode_name"), GET_CHAR(parameters, "Alias"));
     return rc;
 }
 
