@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.19.6 - 2025-06-26(10:23:46 +0000)
+
+### Other
+
+- - make unit test green on prpl foundation
+
 ## Release v1.19.5 - 2025-06-12(11:57:20 +0000)
 
 ### Other
