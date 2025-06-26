@@ -182,7 +182,7 @@ void update_sensing(void) {
     if(is_autosensing_enabled() && autosensing_can_start()) {
         mod_autosensing_stop();
         if(strcmp(sensing_policy, "Continuous") == 0) {
-            mod_autosensing_start();
+            mod_autosensing_start(true);
         }
     }
 
@@ -325,8 +325,16 @@ void wan_manager_found_ll(physical_type_t found_phys_type) {
         goto exit;
     }
 
+    /*
+       Apply at boot is not set, this means we do not need to set the WANMode again.
+       However we still need to set the netmodel queries for autosensing.
+     */
+    if(apply == false) {
+        nm_query_mode_active();
+        SAH_TRACEZ_INFO(ME, "Not applying WANMode since ApplyAtNextBoot is not set");
+        goto exit;
+    }
     when_str_empty_trace(current_wanmodes, exit, ERROR, "Current wan mode objects could not be found");
-    when_false(apply, exit);
 
     amxc_string_set(&current_wan_modes_str, current_wanmodes);
     amxc_string_split_to_llist(&current_wan_modes_str, &current_list, ',');
@@ -390,7 +398,7 @@ static void update_operation_mode(const char* new_operation_mode, const char* se
         when_false_trace(autosensing_can_start(), exit, WARNING, "Not able to start autosensing, one or more physical interfaces not known yet");
         when_true_trace(!override_boot && strcmp(sensing_policy, "AtBoot") == 0, exit, INFO, "Not starting autosensing since Policy is AtBoot");
         when_true_trace(!override_boot && strcmp(sensing_policy, "Sticky") == 0, exit, INFO, "Not starting autosensing explicitly since Policy is Sticky, waiting on NetModel events");
-        mod_autosensing_start();
+        mod_autosensing_start(true);
     } else if(0 == strcmp(new_operation_mode, "Manual")) {
         mod_autosensing_stop();
     } else {
