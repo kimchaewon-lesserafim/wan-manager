@@ -1,3 +1,9 @@
+wan-manager (1.19.7) unstable; urgency=medium
+
+  * - Impossible to switch back to original WAN mode.
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 02 Jul 2025 08:57:33 +0000
+
 wan-manager (1.19.6) unstable; urgency=medium
 
   * - make unit test green on prpl foundation

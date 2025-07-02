@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.19.7 - 2025-07-02(08:57:32 +0000)
+
+### Other
+
+- - Impossible to switch back to original WAN mode.
+
 ## Release v1.19.6 - 2025-06-26(10:23:46 +0000)
 
 ### Other
