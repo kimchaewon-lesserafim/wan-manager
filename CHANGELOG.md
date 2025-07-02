@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.19.8 - 2025-07-02(16:31:04 +0000)
+
+### Other
+
+- - IPv6 routes do not appear when ip address comes up
+
 ## Release v1.19.7 - 2025-07-02(08:57:32 +0000)
 
 ### Other
