@@ -134,6 +134,7 @@ static const char* wan_mode_status_str[WAN_Mode_Nr_] = {
 
 static amxd_object_t* wan_manager = NULL;
 static bool mod_sys_loaded = false;
+static bool mod_sfp_loaded = false;
 
 static mode_ctrl_t get_wan_mode_type(amxd_object_t* interface,
                                      bool include_type,
@@ -146,6 +147,10 @@ static void startup_wan_autosensing(void);
 
 bool system_module_loaded(void) {
     return mod_sys_loaded;
+}
+
+bool sfp_module_loaded(void) {
+    return mod_sfp_loaded;
 }
 
 static bool autosensing_can_start(void) {
@@ -223,6 +228,8 @@ void wan_mode_init(void) {
         when_failed(rv, exit);
         if(strcmp(name, MOD_WAN_SYS_NAME) == 0) {
             mod_sys_loaded = true;
+        } else if(strcmp(name, MOD_WANMGR_SFP) == 0) {
+            mod_sfp_loaded = true;
         }
     }
 
@@ -286,7 +293,7 @@ static amxd_status_t check_sfp(void) {
 
     amxc_var_init(&ret);
 
-    when_false_status(sfp_module_loaded_correctly(), exit, retval = amxd_status_ok);
+    when_false_status(sfp_module_loaded(), exit, retval = amxd_status_ok);
     amxc_var_set_type(&ret, AMXC_VAR_ID_HTABLE);
 
     retval = read_sfp_category(&ret);

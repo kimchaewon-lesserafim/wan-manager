@@ -269,10 +269,6 @@ int get_sfp_type(void) {
     return rv;
 }
 
-bool sfp_module_loaded_correctly(void) {
-    return module_loaded_correctly;
-}
-
 /**
  * @brief check_sfp_type
  *
@@ -350,17 +346,15 @@ int mod_wanmgr_sfp_init(void) {
     SAH_TRACEZ_IN(ME);
     int rv = amxd_status_unknown_error;
 
+    when_false_status(sfp_module_loaded(), exit, rv = amxd_status_ok);
+
     // Get the registered so for WANManager
     rv = wanmgr_sfp_register_core_functions();
     when_failed_trace(rv, exit, ERROR, "Failed to execute wanmgr_sfp_register_core_function [%d]", rv);
 
     // Get information of the changed SFP type
     rv = check_sfp_type();
-    if(rv != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to execute check_sfp_type function [%d]", rv);
-        module_loaded_correctly = false;
-        goto exit;
-    }
+    when_failed_trace(rv, exit, ERROR, "Failed to execute check_sfp_type function [%d]", rv);
 
 exit:
     SAH_TRACEZ_OUT(ME);
