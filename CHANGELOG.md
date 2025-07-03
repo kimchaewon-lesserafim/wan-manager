@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.19.9 - 2025-07-03(08:02:31 +0000)
+
+### Other
+
+- WAN manager reports SFP related errors
+
 ## Release v1.19.8 - 2025-07-02(16:31:04 +0000)
 
 ### Other

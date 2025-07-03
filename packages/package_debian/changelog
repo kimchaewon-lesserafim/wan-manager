@@ -1,3 +1,9 @@
+wan-manager (1.19.9) unstable; urgency=medium
+
+  * WAN manager reports SFP related errors
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 03 Jul 2025 08:02:31 +0000
+
 wan-manager (1.19.8) unstable; urgency=medium
 
   * - IPv6 routes do not appear when ip address comes up
