@@ -78,5 +78,5 @@ int main(void) {
         cmocka_unit_test(test_wan_manager_network_selector_start),
         cmocka_unit_test(test_wan_manager_network_selector_set_wan_mode)
     };
-    return cmocka_run_group_tests(tests, test_wan_manager_setup, test_wan_manager_teardown);
+    return cmocka_run_group_tests(tests, test_wan_manager_setup_apply_enabled, test_wan_manager_teardown);
 }

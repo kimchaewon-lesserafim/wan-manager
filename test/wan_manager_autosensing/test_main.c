@@ -79,5 +79,5 @@ int main(void) {
         cmocka_unit_test(test_query_double_call_cleanup),
         cmocka_unit_test(test_query_intf_del_cleanup)
     };
-    return cmocka_run_group_tests(tests, test_wan_manager_setup, test_wan_manager_teardown);
+    return cmocka_run_group_tests(tests, test_wan_manager_setup_apply_enabled, test_wan_manager_teardown);
 }

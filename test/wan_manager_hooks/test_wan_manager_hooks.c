@@ -120,7 +120,7 @@ static int register_dummy_hook_user_functions(void) {
 }
 
 int test_wan_manager_hooks_setup(void** state) {
-    test_wan_manager_setup(state);
+    test_wan_manager_setup_apply_enabled(state);
     register_dummy_hook_user_functions();
     hook_id = 0;
     return 0;

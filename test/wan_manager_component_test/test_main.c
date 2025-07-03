@@ -75,5 +75,5 @@ int main(void) {
         cmocka_unit_test(test_wan_manager_component_add_str_to_csv),
         cmocka_unit_test(test_wan_manager_component_remove_str_from_csv)
     };
-    return cmocka_run_group_tests(tests, test_wan_manager_setup, test_wan_manager_teardown);
+    return cmocka_run_group_tests(tests, test_wan_manager_setup_apply_enabled, test_wan_manager_teardown);
 }

@@ -112,6 +112,7 @@ static const char* odl_dslite_mock = "../mocks/mock_dslite.odl";
 static const char* odl_pcp_mock = "../mocks/mock_pcp.odl";
 static const char* odl_mod_mock = "../mocks/mod_mock.odl";
 static const char* odl_cellular_mock = "../mocks/mock_cellular.odl";
+static amxp_signal_t* child_signal = NULL;
 
 static amxd_status_t _AddPort(UNUSED amxd_object_t* bridge_obj, UNUSED amxd_function_t* func, amxc_var_t* args, UNUSED amxc_var_t* ret) {
     amxd_status_t status = amxd_status_unknown_error;
@@ -165,9 +166,8 @@ static amxd_status_t _dummy(UNUSED amxd_object_t* object,
     return amxd_status_ok;
 }
 
-int test_wan_manager_setup(UNUSED void** state) {
+static int test_wan_manager_setup(UNUSED void** state, bool apply_at_next_boot_initial_value) {
     amxd_object_t* root_obj = NULL;
-    amxp_signal_t* signal = NULL;
     amxb_bus_ctx_t* bus_ctx = NULL;
     amxd_object_t* wanm_obj = NULL;
     bool apply = false;
@@ -176,7 +176,7 @@ int test_wan_manager_setup(UNUSED void** state) {
     assert_int_equal(amxo_parser_init(&parser), 0);
     assert_int_equal(test_register_dummy_be(), 0);
 
-    assert_int_equal(amxp_signal_new(NULL, &signal, strsignal(SIGCHLD)), 0);
+    assert_int_equal(amxp_signal_new(NULL, &child_signal, strsignal(SIGCHLD)), 0);
 
     root_obj = amxd_dm_get_root(&dm);
     assert_non_null(root_obj);
@@ -233,10 +233,16 @@ int test_wan_manager_setup(UNUSED void** state) {
                                          "dummy:/tmp/dummy.sock", AMXO_BUS, bus_ctx), 0);
     assert_int_equal(amxb_register(bus_ctx, &dm), 0);
 
-    // Before startup, ApplyAtNextBoot should be true
+    // Before startup, ApplyAtNextBoot should be set correctly
     wanm_obj = amxd_dm_findf(&dm, "WANManager");
-    apply = amxd_object_get_value(bool, wanm_obj, "ApplyAtNextBoot", NULL);
-    assert_true(apply);
+    if(apply_at_next_boot_initial_value) {
+        // Default value is true
+        apply = amxd_object_get_value(bool, wanm_obj, "ApplyAtNextBoot", NULL);
+        assert_true(apply);
+    } else {
+        // Otherwise change it
+        assert_int_equal(amxd_object_set_value(bool, wanm_obj, "ApplyAtNextBoot", apply_at_next_boot_initial_value), 0);
+    }
 
     _wan_manager_main(0, &dm, &parser);
     amxp_sigmngr_emit_signal(&dm.sigmngr, "app:start", NULL);
@@ -281,9 +287,20 @@ int test_wan_manager_setup(UNUSED void** state) {
     return 0;
 }
 
+int test_wan_manager_setup_apply_enabled(void** state) {
+    return test_wan_manager_setup(state, true);
+}
+
+int test_wan_manager_setup_apply_disabled(void** state) {
+    return test_wan_manager_setup(state, false);
+}
+
 int test_wan_manager_teardown(UNUSED void** state) {
     _wan_manager_main(1, &dm, &parser);
     amxo_resolver_import_close_all();
+
+    assert_int_equal(amxp_signal_delete(&child_signal), 0);
+
     assert_int_equal(test_unregister_dummy_be(), 0);
 
     amxo_parser_clean(&parser);

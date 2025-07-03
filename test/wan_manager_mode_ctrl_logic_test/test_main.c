@@ -71,6 +71,8 @@
 #include "test_utils.h"
 
 int main(void) {
+    int result = 0;
+
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_wan_manager_set_multiple_valid_modes),
         cmocka_unit_test(test_wan_manager_set_multiple_invalid_modes),
@@ -92,5 +94,7 @@ int main(void) {
         cmocka_unit_test(test_wan_manager_set_bridge_vlanmode),
         cmocka_unit_test(test_wan_manager_set_cellular_mode),
     };
-    return cmocka_run_group_tests(tests, test_wan_manager_setup, test_wan_manager_teardown);
+    return cmocka_run_group_tests(tests, test_wan_manager_setup_apply_enabled, test_wan_manager_teardown);
+
+    return result;
 }

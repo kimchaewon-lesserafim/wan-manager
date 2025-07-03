@@ -76,7 +76,8 @@
 
 #define SET_WAN_MODE_VERBOSE(mode_to_set, expected_status, check_nm_queries) set_wan_mode_for_test(mode_to_set, expected_status, check_nm_queries, __FILE__, __LINE__)
 
-int test_wan_manager_setup(void** state);
+int test_wan_manager_setup_apply_enabled(void** state);
+int test_wan_manager_setup_apply_disabled(void** state);
 int test_wan_manager_teardown(void** state);
 
 char* remove_device_prefix(const char* str);

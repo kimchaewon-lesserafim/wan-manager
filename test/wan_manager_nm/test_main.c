@@ -71,8 +71,13 @@
 #include "test_utils.h"
 
 int main(void) {
+    int result = 0;
+
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_wm_nm_change_physical_type)
     };
-    return cmocka_run_group_tests(tests, test_wan_manager_setup, test_wan_manager_teardown);
+
+    result = cmocka_run_group_tests(tests, test_wan_manager_setup_apply_enabled, test_wan_manager_teardown);
+    result |= cmocka_run_group_tests(tests, test_wan_manager_setup_apply_disabled, test_wan_manager_teardown);
+    return result;
 }
