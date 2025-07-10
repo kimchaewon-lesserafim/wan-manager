@@ -83,6 +83,8 @@
 #include "wan_manager_utils.h"
 #include "mock_netmodel.h"
 
+extern bool test_deferred_interfaces;
+
 static void assert_nr_instances(const char* templ_path, uint32_t expected_nr) {
     amxd_object_t* templ_obj = amxd_dm_findf(test_get_dm(), templ_path);
     assert_non_null(templ_obj);
@@ -500,11 +502,13 @@ void test_wan_manager_set_multiple_valid_used_modes(UNUSED void** state) {
     assert_dhcp_mode(true, "Interface.2", true, true, "DHCP", "demo_wanmode", "");
     assert_dhcp_mode(true, "Interface.7", false, true, "IPCP", "demo_ppp6mode", "Device.IP.Interface.3");
 
+    test_deferred_interfaces = false; // DeferredIPv6Instances are not changed when changing wanmodes from a,b -> b. Only from a,b -> a
     assert_true(disable_wan_mode("demo_ppp6mode", amxd_status_ok));
     assert_active_wan_mode("demo_wanmode", "Enabled");
     assert_nr_active_objects("DHCPv6Client.Client", 1);
     assert_nr_active_objects("PPP.Interface", 0);
     assert_dhcp_mode(true, "Interface.2", true, true, "DHCP", "demo_wanmode", "");
+    test_deferred_interfaces = true;
 
     assert_true(SET_WAN_MODE_VERBOSE("demo_ppp6mode", amxd_status_ok, true));
     assert_ppp_mode("softathome", "ppp6", 6, false, "Interface.7", "demo_ppp6mode");
@@ -1009,10 +1013,17 @@ void test_wan_manager_set_cellular_mode(UNUSED void** state) {
     wan_mode_obj = amxd_dm_findf(test_get_dm(), "WANManager.WAN.demo_cellular_v6");
     assert_int_equal(amxd_object_set_value(bool, wan_mode_obj, "TEST_SkipDisableUpstreamIntf", true), 0);
 
+    /*
+       Since demo_cellular_v6 has no DeferredIPv6Instances defined they are not changed when switching to that wan mode.
+       Now that you change to demo_pppmode the DeferredIPv6Instances are changed based on demo_cellular_v6 but those are not set so again no changes.
+       WANManager only compares the DeferredIPv6Instances of the previous WANMode so when switching from demo_cellular_v6 to demo_pppmode it can not change the deferred instances.
+     */
+    test_deferred_interfaces = false;
     /* Change wan_mode to demo_pppmode */
     assert_true(SET_WAN_MODE_VERBOSE("demo_pppmode", amxd_status_ok, true));
     assert_active_wan_mode("demo_pppmode", "Enabled");
     assert_nr_active_objects("Cellular.Interface", 1);
+    test_deferred_interfaces = true;
 
     /* Change wan_mode to demo_cellular_v4v6 */
     assert_true(SET_WAN_MODE_VERBOSE("demo_cellular_v4v6", amxd_status_ok, true));

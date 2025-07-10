@@ -80,9 +80,6 @@ int __real_amxb_del(amxb_bus_ctx_t* const bus_ctx, const char* object, uint32_t 
 int __wrap_amxb_call(amxb_bus_ctx_t* const bus_ctx, const char* object, const char* method, amxc_var_t* args, amxc_var_t* ret, int timeout);
 int __real_amxb_call(amxb_bus_ctx_t* const bus_ctx, const char* object, const char* method, amxc_var_t* args, amxc_var_t* ret, int timeout);
 
-int __wrap_amxb_set_multiple(amxb_bus_ctx_t* const bus_ctx, uint32_t flags, amxc_var_t* req_paths, amxc_var_t* ret, int timeout);
-int __real_amxb_set_multiple(amxb_bus_ctx_t* const bus_ctx, uint32_t flags, amxc_var_t* req_paths, amxc_var_t* ret, int timeout);
-
 void __wrap_amxc_llist_it_take(amxc_llist_it_t* const it);
 void __real_amxc_llist_it_take(amxc_llist_it_t* const it);
 

@@ -23,7 +23,6 @@ MOCK_WRAP = netmodel_initialize		\
             amxc_llist_it_take \
             amxc_string_list_it_free \
             amxb_set \
-            amxb_set_multiple \
             amxb_get \
             amxb_add \
             amxb_del \

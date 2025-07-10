@@ -141,6 +141,7 @@
             /**
             * comma separated list of IP instances (typically lan interfaces)
             * WAN-manager will manage the ParentPrefixes for the IPv6Prefixes in these interfaces
+            * NOTE: When multiple WANModes are active this is only done for the first WANMode!
             * @version 1.0
             */
             %persistent csv_string DeferredIPv6Instances{

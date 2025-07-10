@@ -73,31 +73,6 @@ int __wrap_amxb_set(amxb_bus_ctx_t* const bus_ctx, const char* object, amxc_var_
     return rv;
 }
 
-
-int __wrap_amxb_set_multiple(amxb_bus_ctx_t* const bus_ctx, uint32_t flags, amxc_var_t* req_paths, amxc_var_t* ret, int timeout) {
-    int rv = -1;
-    amxc_var_t* real_paths = NULL;
-
-    amxc_var_new(&real_paths);
-    amxc_var_copy(real_paths, req_paths);
-
-    amxc_var_for_each(path, real_paths) {
-        char* real_object = remove_device_prefix(GETP_CHAR(path, "parameters.ParentPrefix"));
-        amxc_var_t real_path;
-
-        amxc_var_init(&real_path);
-        amxc_var_set(cstring_t, &real_path, real_object);
-        amxc_var_set_path(path, "parameters.ParentPrefix", &real_path, AMXC_VAR_FLAG_DEFAULT);
-        amxc_var_clean(&real_path);
-        free(real_object);
-    }
-
-    rv = __real_amxb_set_multiple(bus_ctx, flags, real_paths, ret, timeout);
-
-    amxc_var_delete(&real_paths);
-    return rv;
-}
-
 int __wrap_amxb_get(amxb_bus_ctx_t* const bus_ctx, const char* object, int32_t depth, amxc_var_t* ret, int timeout) {
     int rv = -1;
     char* real_object = remove_device_prefix(object);

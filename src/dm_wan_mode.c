@@ -371,7 +371,7 @@ void wan_manager_found_ll(physical_type_t found_phys_type) {
         current_phys_type = get_physical_type(wan_mode_obj);
         when_true_trace(current_phys_type == physical_type_last, exit, ERROR, "Failed to get the physical type for the current wan mode");
         if(found_phys_type == current_phys_type) {
-            amxd_status_t rc = wan_mode_enable(wan_mode_obj, true);
+            amxd_status_t rc = wan_mode_enable(wan_mode_obj, NULL, true);
             if(rc != amxd_status_ok) {
                 wan_mode_set_status(wan_mode_obj, WAN_Mode_Error);
                 SAH_TRACEZ_WARNING(ME, "Failed to enable current WANMode '%s', error '%d'", wan_mode_obj->name, rc);
@@ -607,7 +607,7 @@ amxd_status_t wan_mode_set(const char* wan_modes_to_set, const char* active_wan_
         active_wan_mode_obj = get_wan_mode(active_wan_mode);
         when_null_trace(active_wan_mode_obj, exit, ERROR, "Wanmode object for current WANMode '%s' could not be found", active_wan_mode);
 
-        rc = wan_mode_enable(active_wan_mode_obj, false);
+        rc = wan_mode_enable(active_wan_mode_obj, NULL, false);
         when_failed_trace(rc, exit, ERROR, "Failed to disable %s", active_wan_mode);
     }
 
@@ -618,11 +618,12 @@ amxd_status_t wan_mode_set(const char* wan_modes_to_set, const char* active_wan_
     amxc_llist_for_each(new_it, &new_list) {
         amxd_object_t* new_wan_mode_obj = NULL;
         const char* new_wan_mode = amxc_string_get(amxc_string_from_llist_it(new_it), 0);
+        amxc_llist_t* old_wan_modes_list = ((new_it == amxc_llist_get_first(&new_list)) ? &active_list : NULL);
 
         new_wan_mode_obj = get_wan_mode(new_wan_mode);
         when_null_trace(new_wan_mode_obj, exit, ERROR, "%s is not a valid WAN mode", new_wan_mode);
 
-        rc = wan_mode_enable(new_wan_mode_obj, true);
+        rc = wan_mode_enable(new_wan_mode_obj, old_wan_modes_list, true);
         if(rc != amxd_status_ok) {
             SAH_TRACEZ_WARNING(ME, "Failed to enable '%s' as WANMode", wan_modes_to_set);
             wan_mode_set_status(new_wan_mode_obj, WAN_Mode_Error);
@@ -733,6 +734,7 @@ static amxd_status_t wan_mode_intf_enable(amxd_object_t* interface,
                                           const char* wanmode_name,
                                           nm_query_ll_info_t* ll_info,
                                           bool enable,
+                                          const char* old_interfaces,
                                           const char* ipv4_mode_ovr,
                                           const char* ipv6_mode_ovr) {
     SAH_TRACEZ_IN(ME);
@@ -771,6 +773,8 @@ static amxd_status_t wan_mode_intf_enable(amxd_object_t* interface,
 
     amxd_object_get_params(ipv4_addr, ipv4_var, amxd_dm_access_private);
     amxd_object_get_params(ipv6_addr, ipv6_var, amxd_dm_access_private);
+
+    amxc_var_add_key(cstring_t, &parameters, "PreviousIPv6References", str_empty(old_interfaces) ? "" : old_interfaces);
 
     // Get mode for IPv4 & IPv6
     mode = get_wan_mode_type(interface, true, ipv4_mode_ovr, ipv6_mode_ovr);
@@ -840,13 +844,66 @@ exit:
     return rc;
 }
 
+static char* get_old_ipv6refs(amxd_object_t* interface, amxc_llist_t* old_wan_modes_list) {
+    char* refs = NULL;
+    char* logical_reference = NULL;
+    amxc_var_t parameters;
+    amxc_string_t ipv6_references_str;
+
+    amxc_var_init(&parameters);
+    amxc_string_init(&ipv6_references_str, 0);
+
+    if(old_wan_modes_list != NULL) {
+
+        when_failed(amxd_object_get_params(interface, &parameters, amxd_dm_access_private), exit);
+        logical_reference = get_logical_path(&parameters);
+
+        amxc_llist_for_each(wan_mode_it, old_wan_modes_list) {
+            amxd_object_t* wan_mode_obj = NULL;
+            amxd_object_t* old_interface = NULL;
+            const char* wan_mode = amxc_string_get(amxc_string_from_llist_it(wan_mode_it), 0);
+            if(str_empty(wan_mode)) {
+                SAH_TRACEZ_ERROR(ME, "Unexpected empty WANMode found!");
+                continue;
+            }
+
+            wan_mode_obj = get_wan_mode(wan_mode);
+            when_null_trace(wan_mode_obj, exit, ERROR, "Wanmode object for current WANMode '%s' could not be found", wan_mode);
+
+            old_interface = amxd_object_findf(wan_mode_obj, ".Intf.[LogicalReference == '%s'].", logical_reference);
+            #ifdef SUPPORT_OLD_PATH_IMPL
+            if(old_interface == NULL) {
+                old_interface = amxd_object_findf(wan_mode, ".Intf.[Name == '%s'].", object_const_string(interface, "Name"));
+            }
+            #endif
+
+            if(old_interface == NULL) {
+                SAH_TRACEZ_INFO(ME, "Could not find corresponding Intf for old WANMode %s (logical ref=%s)", wan_mode, logical_reference);
+                continue;
+            }
+
+            amxc_string_appendf(&ipv6_references_str, "%s,", object_const_string(old_interface, "IPv6Reference"));
+
+        }
+    }
+
+exit:
+    refs = amxc_string_take_buffer(&ipv6_references_str);
+
+    amxc_string_clean(&ipv6_references_str);
+    amxc_var_clean(&parameters);
+    free(logical_reference);
+    return refs;
+}
+
 /**
  * @brief Enables or disables a wan mode
  * @param wan_mode The datamodel object for the mode that should be enabled/disabled
+ * @param old_wan_modes_list List of amxc_string values containing the previous active wan modes
  * @param enable Enables the mode if set to true, otherwise it disables the mode
  * @return amxd_status_ok if the mode was enabled/disabled correctly, otherwise it returns an error
  */
-amxd_status_t wan_mode_enable(amxd_object_t* wan_mode, bool enable) {
+amxd_status_t wan_mode_enable(amxd_object_t* wan_mode, amxc_llist_t* old_wan_modes_list, bool enable) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_unknown_error;
     nm_query_ll_info_t* info = NULL;
@@ -866,7 +923,10 @@ amxd_status_t wan_mode_enable(amxd_object_t* wan_mode, bool enable) {
     amxd_object_for_each(instance, it, amxd_object_findf(wan_mode, ".Intf.")) {
         amxd_object_t* interface = amxc_container_of(it, amxd_object_t, it);
         const char* wanmode_name = amxd_object_get_name(wan_mode, AMXD_OBJECT_NAMED);
-        rc = wan_mode_intf_enable(interface, wanmode_name, info, enable, NULL, NULL);
+        char* old_interfaces = get_old_ipv6refs(interface, old_wan_modes_list);
+
+        rc = wan_mode_intf_enable(interface, wanmode_name, info, enable, old_interfaces, NULL, NULL);
+        free(old_interfaces);
         when_failed_trace(rc, exit, ERROR, "Failed to %s interface '%s' with code %d", enable ? "enable" : "disable",
                           amxd_object_get_name(interface, AMXD_OBJECT_NAMED), rc);
     }
@@ -1101,10 +1161,10 @@ static void ip_mode_toggled(const amxc_var_t* const event_data, const ipversion_
     when_null_trace(info, exit, ERROR, "No info structure found");
 
     // Disable the previous ip mode of the interface
-    rc = wan_mode_intf_enable(intf_obj, wan_mode_name, info, false, ipv4_mode_ovr, ipv6_mode_ovr);
+    rc = wan_mode_intf_enable(intf_obj, wan_mode_name, info, false, NULL, ipv4_mode_ovr, ipv6_mode_ovr);
     when_failed_trace(rc, exit, ERROR, "Failed to disable IPMode '%s' in the datamodel", GET_CHAR(ip_mode_arg, "from"));
     // Enable the current ip mode of the interface object
-    rc = wan_mode_intf_enable(intf_obj, wan_mode_name, info, true, NULL, NULL);
+    rc = wan_mode_intf_enable(intf_obj, wan_mode_name, info, true, NULL, NULL, NULL);
     when_failed_trace(rc, exit, ERROR, "Failed to enable '%s' as IPMode", new_ip_mode);
 
     (void) new_ip_mode;

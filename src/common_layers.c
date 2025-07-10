@@ -197,7 +197,7 @@ static amxd_status_t ipv6_set_config(mode_ctrl_t mode,
     amxd_status_t rc = amxd_status_unknown_error;
     const char* intf_path = get_ip_path(parameters, IPv6);
     const char* lower_layer = GET_CHAR(parameters, "LowerLayersV6Override");
-    const char* old_intf_path = GETP_CHAR(parameters, "old_interface_parameters." IPV6_REFERENCE_PATH);
+    const char* old_intf_paths = GET_CHAR(parameters, "PreviousIPv6References");
     const char* deferred_ipv6_instances = GET_CHAR(parameters, "DeferredIPv6Instances");
     const char* ipv6_address_delegate = GET_CHAR(parameters, "IPv6AddressDelegate");
 
@@ -209,7 +209,7 @@ static amxd_status_t ipv6_set_config(mode_ctrl_t mode,
     rc = component_set_str_param(intf_path, ip_get_context(), "LowerLayers", lower_layer);
     when_failed_trace(rc, exit, ERROR, "Failed to set '%s' LowerLayers to '%s'", intf_path, lower_layer);
 
-    ip_parent_prefix_toggle(deferred_ipv6_instances, old_intf_path, intf_path);
+    ip_parent_prefix_toggle(deferred_ipv6_instances, old_intf_paths, intf_path);
 
     if(!str_empty(ipv6_address_delegate)) { // Unnumbered mode
         rc = component_set_str_param(intf_path, ip_get_context(), "IPv6AddressDelegate", ipv6_address_delegate);

@@ -113,6 +113,7 @@ static const char* odl_pcp_mock = "../mocks/mock_pcp.odl";
 static const char* odl_mod_mock = "../mocks/mod_mock.odl";
 static const char* odl_cellular_mock = "../mocks/mock_cellular.odl";
 static amxp_signal_t* child_signal = NULL;
+bool test_deferred_interfaces = true;
 
 static amxd_status_t _AddPort(UNUSED amxd_object_t* bridge_obj, UNUSED amxd_function_t* func, amxc_var_t* args, UNUSED amxc_var_t* ret) {
     amxd_status_t status = amxd_status_unknown_error;
@@ -468,6 +469,7 @@ bool disable_wan_mode(const char* mode_to_disable, amxd_status_t expected_status
 }
 
 bool set_wan_mode_for_test(const char* modes_to_set, amxd_status_t expected_status, bool check_nm_queries, const char* file, int line) {
+    print_message("set_wan_mode_for_test called from %s:%d\n", file, line);
     amxc_var_t args;
     amxc_var_t ret;
     bool rc = false;
@@ -499,6 +501,59 @@ bool set_wan_mode_for_test(const char* modes_to_set, amxd_status_t expected_stat
     return rc;
 }
 
+static void verify_deferred_ipv6_instances(amxd_object_t* wan_manager_intf_inst) {
+    amxc_string_t deferred_ipv6_instances_string;
+    amxc_llist_t deferred_ipv6_instances_list;
+    amxc_var_t wan_manager_intf_inst_parameters;
+    const char* ipv6_reference_path = NULL;
+    const char* deferred_ipv6_instances = NULL;
+
+    amxc_string_init(&deferred_ipv6_instances_string, 0);
+    amxc_llist_init(&deferred_ipv6_instances_list);
+    amxc_var_init(&wan_manager_intf_inst_parameters);
+
+    when_false(test_deferred_interfaces, exit);
+
+    assert_int_equal(amxd_object_get_params(wan_manager_intf_inst, &wan_manager_intf_inst_parameters, amxd_dm_access_protected), 0);
+
+    ipv6_reference_path = GET_CHAR(&wan_manager_intf_inst_parameters, "IPv6Reference");
+    assert_non_null(ipv6_reference_path);
+
+    deferred_ipv6_instances = GET_CHAR(&wan_manager_intf_inst_parameters, "DeferredIPv6Instances");
+    assert_non_null(deferred_ipv6_instances);
+
+    amxc_string_set(&deferred_ipv6_instances_string, deferred_ipv6_instances);
+    assert_int_equal(amxc_string_split_to_llist(&deferred_ipv6_instances_string, &deferred_ipv6_instances_list, ','), 0);
+    amxc_llist_for_each(it, &deferred_ipv6_instances_list) {
+        const char* parent_prefix = NULL;
+        const char* deferred_instance_prefixed = amxc_string_get(amxc_string_from_llist_it(it), 0);
+        char* deferred_instance = remove_device_prefix(deferred_instance_prefixed);
+        amxd_object_t* ip_ipv6_prefix_inst = amxd_dm_findf(test_get_dm(), "%s.IPv6Prefix.GUA_IAPD", deferred_instance);
+        amxc_var_t value;
+
+        amxc_var_init(&value);
+
+        assert_non_null(ip_ipv6_prefix_inst);
+
+        amxd_object_get_param(ip_ipv6_prefix_inst, "ParentPrefix", &value);
+        parent_prefix = amxc_var_constcast(cstring_t, &value);
+
+        /*
+           Check if the first part of the parent prefix (e.g: Device.IP.Interface.6.IPv6Prefix.1)
+           corresponds with the ipv6_reference_path (e.g: Device.IP.Interface.6)
+         */
+        assert_true(strncmp(ipv6_reference_path, parent_prefix, strlen(ipv6_reference_path)) == 0);
+
+        amxc_var_clean(&value);
+        free(deferred_instance);
+    }
+
+exit:
+    amxc_llist_clean(&deferred_ipv6_instances_list, amxc_string_list_it_free);
+    amxc_string_clean(&deferred_ipv6_instances_string);
+    amxc_var_clean(&wan_manager_intf_inst_parameters);
+}
+
 void assert_active_wan_mode(const char* wan_modes, const char* status) {
     amxc_var_t wan_manager_parameters;
     amxc_string_t wanmodes_string;
@@ -525,6 +580,15 @@ void assert_active_wan_mode(const char* wan_modes, const char* status) {
         amxc_var_init(&wan_manager_inst_parameters);
         assert_int_equal(amxd_object_get_params(wan_manager_inst, &wan_manager_inst_parameters, amxd_dm_access_protected), 0);
         assert_string_equal(status, GET_CHAR(&wan_manager_inst_parameters, "Status"));
+
+        if(it == amxc_llist_get_first(&wanmodes_list)) {
+            // Only the first wanmode is considered for deferred ipv6 instances
+            amxd_object_for_each(instance, intf_it, amxd_object_findf(wan_manager_inst, ".Intf")) {
+                amxd_object_t* interface = amxc_container_of(intf_it, amxd_object_t, it);
+                verify_deferred_ipv6_instances(interface);
+            }
+        }
+
         amxc_var_clean(&wan_manager_inst_parameters);
     }
 

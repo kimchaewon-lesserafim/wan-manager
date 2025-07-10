@@ -22,7 +22,6 @@ MOCK_WRAP = netmodel_initialize		\
             netmodel_isUp 	\
             netmodel_clearFlag \
             amxb_set \
-            amxb_set_multiple \
             amxb_get \
             amxb_add \
             amxb_del \

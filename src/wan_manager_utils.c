@@ -548,33 +548,46 @@ exit:
     return;
 }
 
-static void convert_prefixes_data(const char* interfaces, const char* old_reference_path, const char* new_reference_path, amxc_var_t* data) {
+static void convert_prefixes_data(const char* interfaces, const char* old_reference_paths, const char* new_reference_path, amxc_var_t* data) {
     SAH_TRACEZ_IN(ME);
-    amxc_var_t ret;
     amxc_string_t new_path;
+    amxc_string_t old_paths_str;
+    amxc_llist_t old_paths_list;
+
+    amxc_string_init(&new_path, 0);
+    amxc_string_init(&old_paths_str, 0);
+    amxc_llist_init(&old_paths_list);
 
     amxc_var_set_type(data, AMXC_VAR_ID_LIST);
-    amxc_var_init(&ret);
-    amxc_string_init(&new_path, 0);
+    amxc_string_set(&old_paths_str, old_reference_paths);
+    amxc_string_split_to_llist(&old_paths_str, &old_paths_list, ',');
 
-    get_prefixes_from_interfaces(interfaces, old_reference_path, &ret);
+    amxc_llist_for_each(old_path_it, &old_paths_list) {
+        amxc_var_t ret;
+        const char* old_reference_path = amxc_string_get(amxc_string_from_llist_it(old_path_it), 0);
 
-    amxc_var_for_each(interface, &ret) {
-        amxc_var_for_each(instance, interface) {
-            amxc_var_t* new_instance_data = amxc_var_add(amxc_htable_t, data, NULL);
-            amxc_var_t* params = amxc_var_add_key(amxc_htable_t, new_instance_data, "parameters", NULL);
-            const char* prefix_path = GET_CHAR(instance, "ParentPrefix");
+        amxc_var_init(&ret);
+        get_prefixes_from_interfaces(interfaces, old_reference_path, &ret);
 
-            amxc_string_setf(&new_path, "%s", prefix_path);
-            amxc_string_replace(&new_path, old_reference_path, new_reference_path, 1);
+        amxc_var_for_each(interface, &ret) {
+            amxc_var_for_each(instance, interface) {
+                amxc_var_t* new_instance_data = amxc_var_add(amxc_htable_t, data, NULL);
+                amxc_var_t* params = amxc_var_add_key(amxc_htable_t, new_instance_data, "parameters", NULL);
+                const char* prefix_path = GET_CHAR(instance, "ParentPrefix");
 
-            amxc_var_add_key(cstring_t, new_instance_data, "path", amxc_var_key(instance));
-            amxc_var_add_key(cstring_t, params, "ParentPrefix", amxc_string_get(&new_path, 0));
+                amxc_string_setf(&new_path, "%s", prefix_path);
+                amxc_string_replace(&new_path, old_reference_path, new_reference_path, 1);
+
+                amxc_var_add_key(cstring_t, new_instance_data, "path", amxc_var_key(instance));
+                amxc_var_add_key(cstring_t, params, "ParentPrefix", amxc_string_get(&new_path, 0));
+            }
         }
+        amxc_var_clean(&ret);
     }
 
+    amxc_llist_clean(&old_paths_list, amxc_string_list_it_free);
+    amxc_string_clean(&old_paths_str);
     amxc_string_clean(&new_path);
-    amxc_var_clean(&ret);
     SAH_TRACEZ_OUT(ME);
 }
 
@@ -585,7 +598,7 @@ static void convert_prefixes_data(const char* interfaces, const char* old_refere
  * @param new_reference_path the reference path which will be set
  * @return 0 when applied correctly, an error value otherwise
  */
-int ip_parent_prefix_toggle(const char* interfaces, const char* old_reference_path, const char* new_reference_path) {
+int ip_parent_prefix_toggle(const char* interfaces, const char* old_reference_paths, const char* new_reference_path) {
     SAH_TRACEZ_IN(ME);
     amxc_var_t ret;
     int rv = -1;
@@ -593,14 +606,14 @@ int ip_parent_prefix_toggle(const char* interfaces, const char* old_reference_pa
 
     when_str_empty_trace(new_reference_path, exit, ERROR, "New " IPV6_REFERENCE_PATH " not provided");
     rv = 0;
-    when_str_empty_trace(old_reference_path, exit, INFO, "No old " IPV6_REFERENCE_PATH " provided");
+    when_str_empty_trace(old_reference_paths, exit, INFO, "No old " IPV6_REFERENCE_PATH " provided");
     when_str_empty_trace(interfaces, exit, INFO, "No deferred interfaces");
 
-    if(strcmp(old_reference_path, new_reference_path) != 0) {
+    if(strcmp(old_reference_paths, new_reference_path) != 0) {
         amxc_var_t req_paths;
         amxc_var_init(&req_paths);
 
-        convert_prefixes_data(interfaces, old_reference_path, new_reference_path, &req_paths);
+        convert_prefixes_data(interfaces, old_reference_paths, new_reference_path, &req_paths);
         rv = amxb_set_multiple(ip_get_context(), 0, &req_paths, &ret, 5);
 
         amxc_var_clean(&req_paths);

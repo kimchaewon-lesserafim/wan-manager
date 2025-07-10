@@ -93,7 +93,7 @@ void wan_mode_cleanup(void);
 amxd_status_t wan_mode_dm_set(const char* wan_mode, const char* operation_mode);
 
 amxd_status_t wan_mode_set(const char* wan_mode_to_set, const char* active_wan_mode);
-amxd_status_t wan_mode_enable(amxd_object_t* wan_mode, bool enable);
+amxd_status_t wan_mode_enable(amxd_object_t* wan_mode, amxc_llist_t* old_wan_modes_list, bool enable);
 amxd_object_t* get_wan_mode(const char* alias);
 const char* get_current_wan_mode_str(void);
 void wan_manager_found_ll(physical_type_t phys_type);
