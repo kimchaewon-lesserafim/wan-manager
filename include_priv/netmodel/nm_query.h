@@ -107,7 +107,7 @@ typedef struct _intf_isup_queries {
 int nm_query_ll_add(amxd_object_t* wan_mode);
 void ll_queries_clean(nm_query_ll_info_t** info);
 void intf_isup_queries_clean(intf_isup_queries_t** nm_queries);
-int nm_query_mode_active(amxd_object_t* wan_mode_obj);
+int nm_query_mode_active(amxd_object_t* wan_mode_obj, bool recreate);
 void nm_query_create_phys_up_query(nm_query_ll_info_t* info);
 void nm_close_sensing_queries(void);
 

@@ -466,7 +466,7 @@ exit:
  * @brief Create a netmodel query that will monitor if the modes is functional
  * @return Returns 0 is all queries where created successful, -1 otherwise
  */
-int nm_query_mode_active(amxd_object_t* wan_mode_obj) {
+int nm_query_mode_active(amxd_object_t* wan_mode_obj, bool recreate) {
     SAH_TRACEZ_IN(ME);
     int rv = -1;
 
@@ -480,6 +480,10 @@ int nm_query_mode_active(amxd_object_t* wan_mode_obj) {
         when_null_trace(interface, exit_loop, ERROR, "No interface found to open query");
 
         if(interface->priv != NULL) {
+            if(!recreate) {
+                SAH_TRACEZ_INFO(ME, "Interface already has a query, not recreating it");
+                continue;
+            }
             SAH_TRACEZ_ERROR(ME, "Interface already has a query, closing old query");
             intf_isup_queries_t* old_nm_queries = (intf_isup_queries_t*) interface->priv;
             intf_isup_queries_clean(&old_nm_queries);

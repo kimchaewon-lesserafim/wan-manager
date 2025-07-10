@@ -354,20 +354,8 @@ void wan_manager_found_ll(physical_type_t found_phys_type) {
                 // Set the status to Enabled
                 wan_mode_set_status(get_wan_mode(wan_mode), WAN_Mode_Enabled);
 
-                /*
-                   Check whether there are netmodel queries set for autosensing.
-                   Since multiple wanmodes can have the same physical reference a lower layer can be found multiple times,
-                   we only want to set the queries once.
-                 */
-                amxd_object_for_each(instance, intf_it, amxd_object_findf(wan_mode_obj, ".Intf")) {
-                    // Loop over all Intf objects of this WANMode
-                    amxd_object_t* interface = amxc_container_of(intf_it, amxd_object_t, it);
-                    if(interface->priv == NULL) {
-                        // Only open queries when non are set.
-                        nm_query_mode_active(wan_mode_obj);
-                        break;     // nm_query_mode_active loops over all Intf objects so no need to call this for all Intfs seperately.
-                    }
-                }
+                // Create netmodel queries for autosensing if not created already
+                nm_query_mode_active(wan_mode_obj, false);
             }
         }
 
@@ -831,7 +819,7 @@ amxd_status_t wan_mode_enable(amxd_object_t* wan_mode, bool enable) {
 
     if(enable) {
         rc = dns_mode_set(wan_mode);
-        nm_query_mode_active(wan_mode);
+        nm_query_mode_active(wan_mode, true);
     } else {
         rc = dns_mode_unset();
         nm_close_sensing_queries();
