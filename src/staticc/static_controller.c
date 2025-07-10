@@ -87,16 +87,17 @@ static amxd_status_t static_enable(const mode_ctrl_t mode,
     SAH_TRACEZ_IN(ME);
     ipversion_t ip_version = get_ipversion(mode);
     amxd_status_t rc = amxd_status_unknown_error;
-    amxc_var_t logical_if;
-    const char* intf_path = NULL;
+    amxc_var_t logical_intf;
+    const char* ip_intf_path = NULL;
+    const char* logical_intf_name = NULL;
     char* logical_path = NULL;
 
-    amxc_var_init(&logical_if);
+    amxc_var_init(&logical_intf);
 
     when_false(ipversion_valid(ip_version), exit);
 
-    intf_path = get_ip_path(parameters, IPv6);
-    when_str_empty_trace(intf_path, exit, ERROR, "No IP interface path found");
+    ip_intf_path = get_ip_path(parameters, IPv6);
+    when_str_empty_trace(ip_intf_path, exit, ERROR, "No IP interface path found");
 
     logical_path = get_logical_path(parameters);
     when_str_empty_trace(logical_path, exit, ERROR, "No Logical interface path found");
@@ -106,7 +107,7 @@ static amxd_status_t static_enable(const mode_ctrl_t mode,
         const char* addr = GETP_CHAR(parameters, "ipv6.IPv6Address");
         uint32_t prefix_len = GETP_UINT32(parameters, "ipv6.PrefixLength");
 
-        rc = routing_default_ipv6_route_mod_inst(ROUTING_ORIGIN_STATIC, GETP_CHAR(parameters, "ipv6.DefaultRouter"), intf_path, true);
+        rc = routing_default_ipv6_route_mod_inst(ROUTING_ORIGIN_STATIC, GETP_CHAR(parameters, "ipv6.DefaultRouter"), ip_intf_path, true);
         when_failed_trace(rc, exit, ERROR, "Failed to set the static default IPv6 route");
 
         // Add blackhole route if prefix length < 64
@@ -117,8 +118,10 @@ static amxd_status_t static_enable(const mode_ctrl_t mode,
         }
     }
 
-    component_get_param(&logical_if, logical_path, logical_get_context(), "Name");
-    if((strcmp(GETP_CHAR(&logical_if, "0.0.Name"), "wan") == 0)) {
+    component_get_param(&logical_intf, logical_path, logical_get_context(), "Name");
+    logical_intf_name = GETP_CHAR(&logical_intf, "0.0.Name");
+    when_str_empty_trace(logical_intf_name, exit, ERROR, "No name found for logical interface %s", logical_path);
+    if(strcmp(logical_intf_name, "wan") == 0) {
         amxd_object_t* interface = amxd_dm_findf(wan_get_dm(), "%s", GET_CHAR(parameters, "intf_obj_path"));
         amxd_object_t* wan_mode_obj = amxd_object_findf(interface, "^.^.");
         rc = amxd_object_set_value(cstring_t, wan_mode_obj, ip_version == IPv6 ? "IPv6DNSMode" : "DNSMode", "Static");
@@ -129,7 +132,7 @@ static amxd_status_t static_enable(const mode_ctrl_t mode,
 
 exit:
     free(logical_path);
-    amxc_var_clean(&logical_if);
+    amxc_var_clean(&logical_intf);
     SAH_TRACEZ_OUT(ME);
     return rc;
 }
