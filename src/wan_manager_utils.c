@@ -158,6 +158,10 @@ amxb_bus_ctx_t* cellular_get_context(void) {
     return amxb_be_who_has("Cellular.");
 }
 
+const char* get_cellular_accesspoint_path(const amxc_var_t* const parameters) {
+    return GET_CHAR(parameters, CELLULAR_ACCESSPOINT_REFERENCE_PATH);
+}
+
 const char* get_ip_path(const amxc_var_t* const parameters, const ipversion_t ip_version) {
     const char* path = NULL;
 

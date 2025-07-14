@@ -90,7 +90,7 @@ static const char* get_cellular_ip_type(amxc_var_t* const parameters) {
     return ip_type;
 }
 
-static char* get_cellular_accesspoint_search_path(const char* cellular_interface) {
+static char* find_cellular_accesspoint_path(const char* cellular_interface) {
     char* path = NULL;
     amxc_string_t search_path;
 
@@ -99,7 +99,7 @@ static char* get_cellular_accesspoint_search_path(const char* cellular_interface
     when_str_empty_trace(cellular_interface, exit, ERROR, "Empty cellular interface");
     amxc_string_setf(&search_path, "Cellular.AccessPoint.[Interface=='%s']", cellular_interface);
 
-    path = amxc_string_take_buffer(&search_path);
+    path = component_get_path_instance(cellular_get_context(), amxc_string_get(&search_path, 0));
 
 exit:
     amxc_string_clean(&search_path);
@@ -114,10 +114,12 @@ static amxd_status_t cellular_enable(UNUSED mode_ctrl_t mode,
     const char* current_iptype = NULL;
     const char* new_iptype = get_cellular_ip_type(parameters);
     const char* wan_mode_str = GET_CHAR(parameters, "wanmode_name");
+    const char* intf_type = GET_CHAR(parameters, "Type");
     char* accesspoint_path = NULL;
     char* iptype_parameter = get_prefixed_parameter_name("IPType");
     amxd_object_t* wan_mode = get_wan_mode(wan_mode_str);
     amxc_var_t* ip_type_param;
+    bool is_slice = !str_empty(intf_type) && strcmp(intf_type, "slice") == 0;
 
     amxc_var_new(&ip_type_param);
 
@@ -125,7 +127,14 @@ static amxd_status_t cellular_enable(UNUSED mode_ctrl_t mode,
     when_null_trace(wan_mode, exit, ERROR, "Failed to get WANMode");
     cellular_path = object_const_string(wan_mode, "PhysicalReference");
     when_str_empty_trace(cellular_path, exit, ERROR, "Failed to get Cellular interface path");
-    accesspoint_path = get_cellular_accesspoint_search_path(cellular_path);
+
+    if(is_slice) {
+        // AccessPoint must be defined in DM for slices
+        accesspoint_path = strdup(get_cellular_accesspoint_path(parameters));
+    } else {
+        // For regular Cellular connnections search the AccessPoint based on Physical Reference
+        accesspoint_path = find_cellular_accesspoint_path(cellular_path);
+    }
     when_null_trace(accesspoint_path, exit, ERROR, "Could not get Cellular Accesspoint path");
 
     component_get_param(ip_type_param, accesspoint_path, cellular_get_context(), iptype_parameter);
@@ -138,13 +147,13 @@ static amxd_status_t cellular_enable(UNUSED mode_ctrl_t mode,
         when_failed_trace(rc, exit, ERROR, "Failed to set '%s' to '%s'", iptype_parameter, new_iptype);
     }
 
-    /* Since we don't disable Device.Cellular.Interface (see cellular_disable)
-       we need to toggle Cellular interface here to have the latest data available like updated ip addresses.
-     */
+    //Disable Cellular.AccessPoint
+    rc = component_set_enable(accesspoint_path, cellular_get_context(), false);
+    when_failed_trace(rc, exit, ERROR, "Failed to disable %s", accesspoint_path);
 
-    //Disable Cellular.Interface
-    rc = component_set_enable(cellular_path, cellular_get_context(), false);
-    when_failed_trace(rc, exit, ERROR, "Failed to disable Cellular interface to apply %s", iptype_parameter);
+    //Enable Cellular.AccessPoint
+    rc = component_set_enable(accesspoint_path, cellular_get_context(), true);
+    when_failed_trace(rc, exit, ERROR, "Failed to enable %s", accesspoint_path);
 
     // Enable Cellular Interface
     rc = component_set_enable(cellular_path, cellular_get_context(), true);
@@ -164,16 +173,21 @@ static amxd_status_t cellular_disable(UNUSED mode_ctrl_t mode,
     amxd_status_t rc = amxd_status_unknown_error;
     const char* cellular_path = NULL;
     const char* wan_mode_str = GET_CHAR(parameters, "wanmode_name");
+    const char* intf_type = GET_CHAR(parameters, "Type");
     amxd_object_t* wan_mode = get_wan_mode(wan_mode_str);
+    const char* accesspoint_path = NULL;
+    bool is_slice = !str_empty(intf_type) && strcmp(intf_type, "slice") == 0;
 
     when_null_trace(wan_mode, exit, ERROR, "Failed to get WANMode");
     cellular_path = object_const_string(wan_mode, "PhysicalReference");
     when_str_empty_trace(cellular_path, exit, ERROR, "Failed to get Cellular interface path");
 
-    /* Device.Cellular.Interface is not disabled since it would not be usable for wan autosensing if it is disabled.
-       This is something that we will look at in the future to see if this can be improved.
-       When this is changed the toggle of Device.Cellular.Interface in cellular_enable has to be changed as well.
-     */
+    if(is_slice) {
+        accesspoint_path = get_cellular_accesspoint_path(parameters);
+        //Disable Cellular.AccessPoint
+        rc = component_set_enable(accesspoint_path, cellular_get_context(), false);
+        when_failed_trace(rc, exit, ERROR, "Failed to disable %s", accesspoint_path);
+    }
 
 exit:
     SAH_TRACEZ_OUT(ME);

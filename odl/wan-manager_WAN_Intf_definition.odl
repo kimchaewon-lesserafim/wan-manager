@@ -100,12 +100,23 @@
             }
 
             /**
-            * High level interface Type, one of "untagged", "vlan", "atm"
+            * High level interface Type, one of "untagged", "vlan", "atm", "slice"
             * @version 1.0
             */
             %persistent string Type{
-                on action validate call check_enum ["untagged", "vlan", "atm"];
+                on action validate call check_enum ["untagged", "vlan", "atm", "slice"];
+                on action validate call check_intf_type;
                 default "untagged";
+            }
+
+            /**
+            * Reference to the Cellular.AccessPoint instance, required if Type is set to slice
+            * @version 1.0
+            */
+            %persistent string AccessPointReference{
+                on action write call set_object_ref_simple;
+                on action validate call matches_regexp "^$|^(Device\.)?Cellular\.AccessPoint\..+?";
+                default "";
             }
 
             /**

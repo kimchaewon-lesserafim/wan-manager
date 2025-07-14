@@ -86,6 +86,11 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
             parameter PhysicalType = "";
             parameter PhysicalReference = "Device.Cellular.Interface.1";
         }
+        instance add ("demo_cellular_slices"){
+            parameter Alias = "demo_cellular_slices";
+            parameter PhysicalType = "";
+            parameter PhysicalReference = "Device.Cellular.Interface.1";
+        }
 }
 
     object 'WANManager.WAN.demo_wanmode.Intf'{
@@ -396,6 +401,31 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
             parameter IPv4Reference = "Device.IP.Interface.10";
             parameter IPv6Reference = "Device.IP.Interface.10";
             parameter LogicalReference = "Device.Logical.Interface.1";
+        }
+    }
+
+    object 'WANManager.WAN.demo_cellular_slices.Intf'{
+        instance add(0,"wan"){
+            parameter Type = "slice";
+            parameter IPv4Mode = "3gpp-nas";
+            parameter IPv6Mode = "3gpp-nas";
+            parameter DefaultRouteReference = "Device.Routing.Router.1.IPv4Forwarding.1.";
+            parameter VlanPriority = 0;
+            parameter IPv4Reference = "Device.IP.Interface.10";
+            parameter IPv6Reference = "Device.IP.Interface.10";
+            parameter LogicalReference = "Device.Logical.Interface.1";
+            parameter AccessPointReference = "Device.Cellular.AccessPoint.1";
+        }
+        instance add(0,"voip"){
+            parameter Type = "slice";
+            parameter IPv4Mode = "3gpp-nas";
+            parameter IPv6Mode = "3gpp-nas";
+            parameter DefaultRouteReference = "Device.Routing.Router.1.IPv4Forwarding.2.";
+            parameter VlanPriority = 0;
+            parameter IPv4Reference = "Device.IP.Interface.11";
+            parameter IPv6Reference = "Device.IP.Interface.11";
+            parameter LogicalReference = "Device.Logical.Interface.1";
+            parameter AccessPointReference = "Device.Cellular.AccessPoint.2";
         }
     }
 }

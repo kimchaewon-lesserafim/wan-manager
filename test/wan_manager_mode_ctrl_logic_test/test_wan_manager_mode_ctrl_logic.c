@@ -1015,3 +1015,11 @@ void test_wan_manager_set_cellular_mode(UNUSED void** state) {
     assert_cellular_mode("Interface.10", true, true, "CELLULAR0");
     assert_nr_active_objects("Cellular.Interface.", 1);
 }
+
+void test_wan_manager_set_cellular_slice_mode(UNUSED void** state) {
+    /* Change wan_mode to demo_pppmode */
+    assert_true(SET_WAN_MODE_VERBOSE("demo_cellular_slices", amxd_status_ok, true));
+    assert_active_wan_mode("demo_cellular_slices", "Enabled");
+    assert_nr_active_objects("Cellular.Interface.", 1);
+    assert_nr_active_objects("Cellular.AccessPoint.", 2);
+}

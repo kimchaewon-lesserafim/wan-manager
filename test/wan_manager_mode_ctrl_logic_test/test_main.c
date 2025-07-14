@@ -93,6 +93,7 @@ int main(void) {
         cmocka_unit_test(test_wan_manager_set_bridge_mode),
         cmocka_unit_test(test_wan_manager_set_bridge_vlanmode),
         cmocka_unit_test(test_wan_manager_set_cellular_mode),
+        cmocka_unit_test(test_wan_manager_set_cellular_slice_mode),
     };
     return cmocka_run_group_tests(tests, test_wan_manager_setup_apply_enabled, test_wan_manager_teardown);
 

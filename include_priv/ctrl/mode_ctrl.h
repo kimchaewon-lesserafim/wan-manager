@@ -97,6 +97,7 @@ typedef enum {
     TYPE_VLAN     = 0x010000,
     TYPE_UNTAGGED = 0x020000,
     TYPE_ATM      = 0x040000,
+    TYPE_SLICE    = 0x080000,
     MASK_IPv4     = 0x0000FF,
     MASK_IPv6     = 0x00FF00,
     MASK_TYPE     = 0xFF0000

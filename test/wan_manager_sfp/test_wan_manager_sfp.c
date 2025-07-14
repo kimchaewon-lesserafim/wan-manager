@@ -130,6 +130,7 @@ void test_wan_manager_sfp_update_sfp_type(UNUSED void** state) {
     NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular
     NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular_v4v6
     NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular_v6
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular_slices
     // SKIP demo_SFP since there is no physical flag defined
     NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_test
 

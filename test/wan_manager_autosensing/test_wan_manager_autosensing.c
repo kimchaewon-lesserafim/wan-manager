@@ -131,6 +131,7 @@ void test_wan_manager_autosensing_set_mode(UNUSED void** state) {
     NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular
     NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular_v4v6
     NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular_v6
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular_slices
     // SKIP demo_SFP since there is no physical flag defined
     NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_test
     assert_int_equal(amxm_execute_function("self", MOD_DM_MNGR, "set-mode", data, ret), -1);
@@ -243,6 +244,7 @@ void test_wan_manager_sensing_toggle(UNUSED void** state) {
     NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular
     NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular_v4v6
     NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular_v6
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular_slices
     // SKIP demo_SFP since there is no physical flag defined
     NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_test
     mod_autosensing_stop();

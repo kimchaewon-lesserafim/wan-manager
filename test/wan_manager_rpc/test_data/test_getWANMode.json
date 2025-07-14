@@ -21,6 +21,7 @@
                 "DSLiteReference" : "",
                 "PCPReference" : "",
                 "LogicalReference" : "Device.Logical.Interface.1",
+                "AccessPointReference" : "",
                 "DefaultRouteReference" : "Device.Routing.Router.1.IPv4Forwarding.1",
                 "DeferredIPv6Instances" : "Device.IP.Interface.3,Device.IP.Interface.4,Device.IP.Interface.5",
                 "IPv4Addresses" : {

@@ -486,6 +486,34 @@ exit:
     return rc;
 }
 
+amxd_status_t _check_intf_type(amxd_object_t* object,
+                               UNUSED amxd_param_t* param,
+                               amxd_action_t reason,
+                               const amxc_var_t* const args,
+                               UNUSED amxc_var_t* const retval,
+                               UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
+    amxd_status_t rc = amxd_status_invalid_value;
+    amxd_object_t* wan_mode = amxd_object_get_parent(amxd_object_get_parent(object));
+    const char* new_value = GET_CHAR(args, NULL);
+
+    when_true_status(reason != action_param_validate, exit, rc = amxd_status_function_not_implemented);
+    when_null(wan_mode, exit);
+    when_str_empty_status(new_value, exit, rc = amxd_status_ok);
+
+    // Early return when new interface type is not "slice"
+    when_false_status(strcmp(new_value, "slice") == 0, exit, rc = amxd_status_ok);
+
+    // When new interface type is slice we require a wwan (cellular) physical type
+    when_false(get_physical_type(wan_mode) == physical_type_wwan, exit);
+
+    rc = amxd_status_ok;
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return rc;
+}
+
 amxd_status_t is_valid_mode_list(const char* new_wan_mode) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rc = amxd_status_invalid_attr;

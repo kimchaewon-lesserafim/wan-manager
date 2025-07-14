@@ -123,6 +123,7 @@ static mode_cnv_t mode_cnv[] = {
     { TYPE_VLAN, "vlan" },
     { TYPE_UNTAGGED, "untagged" },
     { TYPE_ATM, "atm" },
+    { TYPE_SLICE, "slice"},
     { IP_None, NULL}
 };
 

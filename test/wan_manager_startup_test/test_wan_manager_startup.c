@@ -103,12 +103,54 @@ static void test_wan_manager_set_operation_mode(const char* mode) {
 }
 
 void test_wan_manager_change_wan_mode_intf_type(UNUSED void** state) {
+    amxd_object_t* cellular_wan_mode = amxd_dm_findf(test_get_dm(), "WANManager.WAN.demo_cellular.Intf.1");
+    amxd_object_t* ethernet_wan_mode = amxd_dm_findf(test_get_dm(), "WANManager.WAN.demo_wanmode.Intf.1");
+    char* eth_type = amxd_object_get_value(cstring_t, ethernet_wan_mode, "Type", NULL);
+    char* cel_type = amxd_object_get_value(cstring_t, cellular_wan_mode, "Type", NULL);
+    amxd_trans_t transaction;
+
+    assert_non_null(cellular_wan_mode);
+    assert_non_null(ethernet_wan_mode);
+
+    assert_non_null(eth_type);
+    assert_non_null(cel_type);
+    assert_string_equal(eth_type, "untagged");
+    assert_string_equal(cel_type, "untagged");
+    free(eth_type);
+    free(cel_type);
+
+    /* Slice can be set as demo_cellular.Intf.1.Type since PhysicalReference is a Cellular one */
+    amxd_trans_init(&transaction);
+    amxd_trans_select_object(&transaction, cellular_wan_mode);
+    amxd_trans_set_value(cstring_t, &transaction, "Type", "slice");
+    assert_int_equal(amxd_trans_apply(&transaction, test_get_dm()), 0);
+    amxd_trans_clean(&transaction);
+    test_handle_events();
+
+    /* Slice cannot be set as demo_wanmode.Intf.1.Type since PhysicalReference is a Ethernet one */
+    amxd_trans_init(&transaction);
+    amxd_trans_select_object(&transaction, ethernet_wan_mode);
+    amxd_trans_set_value(cstring_t, &transaction, "Type", "slice");
+    assert_int_equal(amxd_trans_apply(&transaction, test_get_dm()), 10);
+    amxd_trans_clean(&transaction);
+    test_handle_events();
+
+    /* Set demo_cellular.Intf.1.Type back to untagged */
+    amxd_trans_init(&transaction);
+    amxd_trans_select_object(&transaction, cellular_wan_mode);
+    amxd_trans_set_value(cstring_t, &transaction, "Type", "untagged");
+    assert_int_equal(amxd_trans_apply(&transaction, test_get_dm()), 0);
+    amxd_trans_clean(&transaction);
+    test_handle_events();
+}
+
+void test_wan_manager_change_wan_mode_physical_type(UNUSED void** state) {
     amxd_object_t* wan_mode = amxd_dm_findf(test_get_dm(), "WANManager.WAN.demo_SFP");
+    char* intf = amxd_object_get_value(cstring_t, wan_mode, "PhysicalType", NULL);
     amxd_trans_t transaction;
 
     assert_non_null(wan_mode);
 
-    char* intf = amxd_object_get_value(cstring_t, wan_mode, "PhysicalType", NULL);
     assert_non_null(intf);
     assert_string_equal(intf, "SFP");
     free(intf);
@@ -154,6 +196,7 @@ void test_wan_manager_automatic_mode_enable_autosensing_module(UNUSED void** sta
     NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular
     NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular_v4v6
     NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular_v6
+    NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_cellular_slices
     NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_SFP (info->upstream_intf_path is filled in the meantime so there is a call for this wanmode)
     NM_OPEN_QUERY_ISUP_VERBOSE(""); // demo_test
     test_wan_manager_set_operation_mode("Manual");

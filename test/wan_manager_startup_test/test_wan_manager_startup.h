@@ -79,6 +79,7 @@
 #include <amxo/amxo_save.h>
 
 void test_wan_manager_change_wan_mode_intf_type(void** state);
+void test_wan_manager_change_wan_mode_physical_type(void** state);
 void test_wan_manager_automatic_mode_enable_autosensing_module(void** state);
 void test_apply_at_next_boot(void** state);
 

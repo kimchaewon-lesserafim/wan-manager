@@ -191,6 +191,7 @@ static int test_wan_manager_setup(UNUSED void** state, bool apply_at_next_boot_i
     assert_int_equal(amxo_resolver_ftab_add(&parser, "wan_sensing_toggled", AMXO_FUNC(_wan_sensing_toggled)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "set_wan_mode", AMXO_FUNC(_set_wan_mode)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "check_wan_mode", AMXO_FUNC(_check_wan_mode)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "check_intf_type", AMXO_FUNC(_check_intf_type)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "dm_wan_manager_physical_type_changed", AMXO_FUNC(_dm_wan_manager_physical_type_changed)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "dm_wan_manager_wan_added", AMXO_FUNC(_dm_wan_manager_wan_added)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "wan_destroy", AMXO_FUNC(_wan_destroy)), 0);
@@ -274,6 +275,8 @@ static int test_wan_manager_setup(UNUSED void** state, bool apply_at_next_boot_i
     // Do no expect netmodel_openQuery_getIntfs because PhysicalReference is set for demo_cellular_v4v6.
     NM_OPEN_QUERY_GET_FIRST_PARAM_VERBOSE("Device.Cellular.Interface.1");
     // Do no expect netmodel_openQuery_getIntfs because PhysicalReference is set for demo_cellular_v6.
+    NM_OPEN_QUERY_GET_FIRST_PARAM_VERBOSE("Device.Cellular.Interface.1");
+    // Do no expect netmodel_openQuery_getIntfs because PhysicalReference is set for demo_cellular_slices.
     NM_OPEN_QUERY_GET_FIRST_PARAM_VERBOSE("Device.Cellular.Interface.1");
     // SKIP demo_SFP since there is no physical flag defined
     NM_OPEN_QUERY_GET_INTFS_VERBOSE("eth_intf && upstream"); // demo_test

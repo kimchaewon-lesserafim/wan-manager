@@ -107,6 +107,7 @@ extern "C" {
 #define PCP_REFERENCE_PATH "PCPReference"
 #define NEIGH_REFERENCE_PATH "NeighborDiscoveryReference"
 #define LOGICAL_REFERENCE_PATH "LogicalReference"
+#define CELLULAR_ACCESSPOINT_REFERENCE_PATH "AccessPointReference"
 
 #define STATIC_CONF_INTF_ALIAS "lan"
 #define STATIC_CONF_PREFIX_ALIAS "GUA_STATIC"
@@ -135,6 +136,7 @@ amxb_bus_ctx_t* pcp_get_context(void);
 amxb_bus_ctx_t* xpon_get_context(void);
 amxb_bus_ctx_t* cellular_get_context(void);
 
+const char* get_cellular_accesspoint_path(const amxc_var_t* const parameters);
 const char* get_ip_path(const amxc_var_t* const parameters, const ipversion_t ip_version);
 const char* get_ppp_path(const amxc_var_t* const parameters, const ipversion_t ip_version);
 const char* get_dhcp_path(const amxc_var_t* const parameters, const ipversion_t ip_version);

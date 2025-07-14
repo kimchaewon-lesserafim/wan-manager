@@ -29,6 +29,12 @@
             instance add('AP0') {
                 parameter Interface = "Device.Cellular.Interface.1";
                 parameter '${global_vendor_prefix_}IPType' = "ipv4v6";
+                parameter Enable = false;
+            }
+            instance add('AP1') {
+                parameter Interface = "Device.Cellular.Interface.2"; // TODO SMAES check with Jimi
+                parameter '${global_vendor_prefix_}IPType' = "ipv4v6";
+                parameter Enable = false;
             }
         }
     }
