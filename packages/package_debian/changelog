@@ -1,3 +1,9 @@
+wan-manager (2.0.0) unstable; urgency=medium
+
+  * - WANManager plugin not found after reboot when using static wan
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 14 Jul 2025 11:24:06 +0000
+
 wan-manager (1.19.9) unstable; urgency=medium
 
   * WAN manager reports SFP related errors

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.0.0 - 2025-07-14(11:24:06 +0000)
+
+### Other
+
+- - WANManager plugin not found after reboot when using static wan
+
 ## Release v1.19.9 - 2025-07-03(08:02:31 +0000)
 
 ### Other
