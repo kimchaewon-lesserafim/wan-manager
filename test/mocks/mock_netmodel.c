@@ -370,6 +370,9 @@ amxc_var_t* __wrap_netmodel_getFirstParameter(const char* intf, const char* name
     } else if(strcmp(intf, "Bridging.Bridge.1.Port.1.") == 0) { // Result coming from amxb_get is dot ended
         assert_string_equal(traverse, netmodel_traverse_one_level_up);
         amxc_var_set(cstring_t, data, "Device.Ethernet.Link.3");
+    } else if(strncmp(intf, "Device.Cellular.AccessPoint.", strlen("Device.Cellular.AccessPoint.")) == 0) {
+        assert_string_equal(traverse, netmodel_traverse_one_level_up);
+        amxc_var_set(cstring_t, data, "Device.Cellular.Interface.1");
     } else {
         // If this error is triggered, add a case to handle the calling interface
         assert_string_equal(intf, "unknown interface");

@@ -673,6 +673,52 @@ exit:
 
 /**
  * @brief
+ * Function to check if a mode is a cellular slice.
+ *
+ * @param mode The mode
+ * @return true if mode represents a cellular slice, otherwise false.
+ */
+static inline bool wan_mode_is_cellular_slice(mode_ctrl_t mode) {
+    return (mode & (IPv4_CELLULAR | IPv6_CELLULAR) && mode & TYPE_SLICE);
+}
+
+/**
+ * @brief
+ * Function returns the LowerLayers interface for an AccessPointReference one level up.
+ *
+ * @param parameters The parameters for a WANManager.WAN.{i}.Intf.{j} instance.
+ *
+ * @return The LowerLayer interface. The caller must free the pointer.
+ */
+static char* wan_mode_get_cellular_slice_lower_layer(amxc_var_t* parameters) {
+    char* lower_layer = NULL;
+    const char* accesspoint_reference = NULL;
+    amxc_var_t* nm_interface_path = NULL;
+
+    when_null_trace(parameters, exit, ERROR, "parameters is NULL");
+
+    accesspoint_reference = get_cellular_accesspoint_path(parameters);
+    when_str_empty_trace(accesspoint_reference, exit, ERROR, "AccessPointReference is empty!");
+
+    SAH_TRACEZ_INFO(ME, "AccessPointReference: %s", accesspoint_reference);
+    nm_interface_path = netmodel_getFirstParameter(accesspoint_reference,
+                                                   "InterfacePath",
+                                                   "",
+                                                   netmodel_traverse_one_level_up);
+
+    when_null_trace(nm_interface_path, exit, ERROR, "InterfacePath for %s not found!", accesspoint_reference);
+
+    lower_layer = trim_final_dot(GET_CHAR(nm_interface_path, NULL));
+    when_str_empty_trace(lower_layer, exit, ERROR, "LowerLayer for %s not found!", accesspoint_reference);
+    SAH_TRACEZ_INFO(ME, "LowerLayer found for %s: %s", accesspoint_reference, lower_layer);
+
+exit:
+    amxc_var_delete(&nm_interface_path);
+    return lower_layer;
+}
+
+/**
+ * @brief
  * Function that enables or disables the interface of the wan-mode.
  *
  * @param interface Interface to be enabled/disabled
@@ -762,6 +808,13 @@ static amxd_status_t wan_mode_intf_enable(amxd_object_t* interface,
         SAH_TRACEZ_INFO(ME, "Enable VLAN interface");
         ethernet_vlan_set_enable(&parameters, ll_info->lower_layer, GET_UINT32(&parameters, "VlanID"), GET_INT32(&parameters, "VlanPriority"), true, wan_mode_alias);
         amxc_var_add_key(cstring_t, &parameters, "LowerLayer", GET_CHAR(&parameters, "VLANTermination"));
+    } else if(wan_mode_is_cellular_slice(mode)) {
+        char* lower_layer = wan_mode_get_cellular_slice_lower_layer(&parameters);
+        if(!str_empty(lower_layer)) {
+            amxc_var_add_key(cstring_t, &parameters, "LowerLayer", lower_layer);
+        }
+        free(lower_layer);
+
     } else {
         amxc_var_add_key(cstring_t, &parameters, "LowerLayer", ll_info->lower_layer);
     }
