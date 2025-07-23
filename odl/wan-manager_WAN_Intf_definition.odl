@@ -5,7 +5,7 @@
          * WAN mode definition
          * @version 1.0
          */
-        %persistent object Intf[4] {
+        %persistent object Intf[] {
             on action destroy call interface_destroy;
 
             /**
