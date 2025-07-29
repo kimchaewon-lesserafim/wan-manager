@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.1.0 - 2025-07-29(10:17:32 +0000)
+
+### Other
+
+- - [Cellular][WAN] - Bring up multiple Cellular AccessPoint interfaces
+- - WanManager must be able to support multiple (Virtual) Cellular Interfaces
+
 ## Release v2.0.0 - 2025-07-14(11:24:06 +0000)
 
 ### Other

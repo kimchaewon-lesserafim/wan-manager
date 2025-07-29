@@ -1,3 +1,10 @@
+wan-manager (2.1.0) unstable; urgency=medium
+
+  * - [Cellular][WAN] - Bring up multiple Cellular AccessPoint interfaces
+  * - WanManager must be able to support multiple (Virtual) Cellular Interfaces
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 29 Jul 2025 10:17:33 +0000
+
 wan-manager (2.0.0) unstable; urgency=medium
 
   * - WANManager plugin not found after reboot when using static wan
