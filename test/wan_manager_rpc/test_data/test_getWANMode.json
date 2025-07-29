@@ -3,12 +3,14 @@
     "SensingPolicy" : "AtBoot",
     "SensingTimeout" : 8,
     "WANMode" : "demo_wanmode",
+    "WANNumberOfEntries" : 1,
     "WANModeConfig" : {
         "Alias" : "demo_wanmode",
         "DNSMode" : "Dynamic",
         "EnableSensing" : true,
         "SensingPriority": 0,
         "IPv6DNSMode" : "Dynamic",
+        "IntfNumberOfEntries" : 1,
         "SFPType" : "",
         "Interfaces" : {
             "wan" : {
@@ -24,11 +26,13 @@
                 "DeferredIPv6Instances" : "Device.IP.Interface.3.,Device.IP.Interface.4.,Device.IP.Interface.5.",
                 "IPv4Addresses" : {
                 },
+                "IPv4AddressNumberOfEntries" : 0,
                 "IPv4Mode" : "dhcp4",
                 "IPv4Reference" : "Device.IP.Interface.2.",
                 "IPv6AddressDelegate" : "",
                 "IPv6Addresses" : {
                 },
+                "IPv6AddressNumberOfEntries" : 0,
                 "IPv6Mode" : "dhcp6",
                 "IPv6Reference" : "Device.IP.Interface.2.",
                 "Name" : "wan",
