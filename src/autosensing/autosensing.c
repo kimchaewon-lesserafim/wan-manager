@@ -113,9 +113,9 @@ void autosensing_found_mode(void) {
     }
 }
 
-static int autosensing_set_wan_mode(UNUSED const char* function_name,
-                                    amxc_var_t* args,
-                                    UNUSED amxc_var_t* ret) {
+int autosensing_set_wan_mode(UNUSED const char* function_name,
+                             amxc_var_t* args,
+                             UNUSED amxc_var_t* ret) {
     SAH_TRACEZ_IN(ME);
     int rv = -1;
     const char* next_wan_mode_str = GET_CHAR(args, "Alias");
@@ -136,9 +136,9 @@ exit:
     return rv;
 }
 
-static int autosensing_is_up_query_stop(UNUSED const char* function_name,
-                                        UNUSED amxc_var_t* args,
-                                        UNUSED amxc_var_t* ret) {
+int autosensing_is_up_query_stop(UNUSED const char* function_name,
+                                 UNUSED amxc_var_t* args,
+                                 UNUSED amxc_var_t* ret) {
     SAH_TRACEZ_IN(ME);
 
     SAH_TRACEZ_INFO(ME, "Autosensing, stop sensing query");
@@ -146,24 +146,6 @@ static int autosensing_is_up_query_stop(UNUSED const char* function_name,
 
     SAH_TRACEZ_OUT(ME);
     return 0;
-}
-
-static int register_core_functions(void) {
-    SAH_TRACEZ_IN(ME);
-    int rv = -1;
-    amxm_shared_object_t* so = amxm_get_so("self");
-    amxm_module_t* mod = NULL;
-
-    when_null(so, exit);
-    when_failed(amxm_module_register(&mod, so, MOD_DM_MNGR), exit);
-    rv = amxm_module_add_function(mod, "set-mode", autosensing_set_wan_mode);
-    when_failed_trace(rv, exit, ERROR, "Failed to register function set-mode");
-    rv = amxm_module_add_function(mod, "isup-sensing-stop", autosensing_is_up_query_stop);
-    when_failed_trace(rv, exit, ERROR, "Failed to register function isup-sensing-stop");
-
-exit:
-    SAH_TRACEZ_OUT(ME);
-    return rv;
 }
 
 int autosensing_init(void) {
@@ -192,7 +174,6 @@ int autosensing_init(void) {
         when_failed(rv, exit);
     }
 
-    register_core_functions();
     rv = 0;
 
 exit:

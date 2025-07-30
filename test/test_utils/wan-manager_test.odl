@@ -3,7 +3,7 @@
     import-dbg = false;
     extension_modules = "";
 
-    ip_intf_lo = "Device.IP.Interface.1.";
+    ip_intf_lo = "Device.IP.Interface.1";
     global_vendor_prefix_ = "TEST_";
 }
 
@@ -170,7 +170,7 @@ include "../../odl/${name}_WAN_Intf_definition.odl";
     object 'WANManager.WAN.demo_ppp6mode.Intf'{
         instance add(0,"wan"){
             parameter Type = "vlan";
-            parameter IPv4Mode = "none";
+            parameter IPv4Mode = "dslite";
             parameter IPv6Mode = "ppp6";
             parameter UserName = "softathome";
             parameter Password = "ppp6";

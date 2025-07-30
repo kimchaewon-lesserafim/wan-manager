@@ -891,3 +891,23 @@ char* get_prefixed_parameter_name(const char* parameter_name) {
     amxc_string_clean(&prefixed_parameter);
     return result;
 }
+
+const char* get_physical_reference(amxd_object_t* wan_mode_obj) {
+    const char* result = NULL;
+    nm_query_ll_info_t* info = NULL;
+    const char* physical_ref = NULL;
+
+    when_null(wan_mode_obj, exit);
+
+    physical_ref = object_const_string(wan_mode_obj, "PhysicalReference");
+    info = (nm_query_ll_info_t*) wan_mode_obj->priv;
+
+    when_false_status(str_empty(physical_ref), exit, result = physical_ref);
+    when_null(info, exit);
+    when_str_empty(info->upstream_intf_path, exit);
+
+    result = info->upstream_intf_path;
+
+exit:
+    return result;
+}

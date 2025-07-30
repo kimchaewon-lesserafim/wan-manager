@@ -78,6 +78,7 @@
 
 #include "netmodel/nm_query.h"
 
+#include "hooks/hooks.h"
 #include "component.h"
 #include "wan_manager_utils.h"
 #include "netmodel/nm_query.h"
@@ -260,13 +261,19 @@ exit:
  * @param physical_type The physical type in string as it is stored in the "PhysicalType" parameter
  * @return 0 if successful, -1 if an error occurred
  */
-int toggle_upstream_intf(nm_query_ll_info_t* info, bool enable) {
+int toggle_upstream_intf(amxd_object_t* wan_mode, bool enable) {
     SAH_TRACEZ_IN(ME);
     int rv = -1;
+    nm_query_ll_info_t* info = NULL;
+    const char* wan_mode_name = amxd_object_get_name(wan_mode, AMXD_OBJECT_NAMED);
+
+    when_null(wan_mode, exit);
+    info = (nm_query_ll_info_t*) wan_mode->priv;
 
     when_null_trace(info, exit, ERROR, "No info structure found");
     when_true_trace(info->physical_type >= physical_type_last, exit, ERROR, "Invalid physical type");
 
+    execute_callbacks_for(PRE_PHYS_HOOK, enable, wan_mode_name, ""); // WANMode Interface not applicable for Physical hook
     if(upstream_toggle[info->physical_type] != NULL) {
         rv = upstream_toggle[info->physical_type](info, enable);
     } else {
@@ -274,6 +281,7 @@ int toggle_upstream_intf(nm_query_ll_info_t* info, bool enable) {
     }
 
 exit:
+    execute_callbacks_for(POST_PHYS_HOOK, enable, wan_mode_name, ""); // WANMode Interface not applicable for Physical hook
     SAH_TRACEZ_OUT(ME);
     return rv;
 }

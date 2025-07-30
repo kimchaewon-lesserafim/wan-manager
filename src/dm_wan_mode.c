@@ -163,7 +163,7 @@ static bool autosensing_can_start(void) {
         if(amxd_object_get_value(bool, instance, "EnableSensing", NULL)) {
             nm_query_ll_info_t* info = (nm_query_ll_info_t*) instance->priv;
             when_null(info, exit);
-            when_str_empty_trace(info->lower_layer, exit, INFO, "Waiting on WANMode %s", amxd_object_get_name(instance, AMXD_OBJECT_NAMED));
+            when_str_empty_trace(info->lower_layer, exit, WARNING, "Waiting on WANMode %s", amxd_object_get_name(instance, AMXD_OBJECT_NAMED));
         }
     }
 
@@ -193,40 +193,41 @@ exit:
 
 void wan_mode_init(void) {
     SAH_TRACEZ_IN(ME);
-    amxc_var_t lcontrollers;
+    amxc_var_t lextension_modules;
     amxc_string_t mod_path;
-    amxc_var_init(&lcontrollers);
+    const amxc_var_t* modules = NULL;
+    const char* const mod_dir = GET_CHAR(&(wan_get_parser())->config, "external-mod-dir");
+
+    amxc_var_init(&lextension_modules);
     amxc_string_init(&mod_path, 0);
-    int rv = -1;
-    const char* name = NULL;
-    amxm_shared_object_t* module_so = NULL;
 
     wan_manager = amxd_dm_findf(wan_get_dm(), "WANManager");
     when_null_trace(wan_manager, exit, ERROR, "Failed to find the WANManager instance");
-    amxd_object_t* wanm_obj = get_wan_manager_obj();
-    when_null_trace(wanm_obj, exit, ERROR, "Failed to get the WANManager object");
-    amxo_parser_t* parser = wan_get_parser();
-    const amxc_var_t* controllers = amxd_object_get_param_value(wanm_obj, "ExtensionModules");
-    when_null_trace(controllers, exit, ERROR, "Failed to get the ExtensionModules");
-    const char* const mod_dir = GET_CHAR(&parser->config, "external-mod-dir");
+
+    modules = amxd_object_get_param_value(wan_manager, "ExtensionModules");
+    when_null_trace(modules, exit, ERROR, "Failed to get the ExtensionModules");
     when_str_empty_trace(mod_dir, exit, ERROR, "'external-mod-dir' is NULL or empty");
 
-    amxc_var_convert(&lcontrollers, controllers, AMXC_VAR_ID_LIST);
-    amxc_var_for_each(controller, &lcontrollers) {
-        name = GET_CHAR(controller, NULL);
-        when_null_trace(name, exit, ERROR, "Failed to get controller name, NULL value return");
+    amxc_var_convert(&lextension_modules, modules, AMXC_VAR_ID_LIST);
+    amxc_var_for_each(module, &lextension_modules) {
+        amxm_shared_object_t* module_so = NULL;
+        const char* name = GET_CHAR(module, NULL);
+        int rv = -1;
+
+        when_null_trace(name, exit, ERROR, "Failed to get module name, NULL value return");
         amxc_string_setf(&mod_path, "%s/%s.so", mod_dir, name);
 
         rv = amxm_so_open(&module_so, name, amxc_string_get(&mod_path, 0));
-        SAH_TRACEZ_INFO(ME, "Loading controller '%s' %s", name, rv ? "failed" : "successful");
+        SAH_TRACEZ_INFO(ME, "Loading module '%s' %s", name, rv ? "failed" : "successful");
         when_failed(rv, exit);
         if(strcmp(name, MOD_WAN_SYS_NAME) == 0) {
             mod_sys_loaded = true;
         }
     }
+
 exit:
     amxc_string_clean(&mod_path);
-    amxc_var_clean(&lcontrollers);
+    amxc_var_clean(&lextension_modules);
     SAH_TRACEZ_OUT(ME);
 }
 
@@ -781,7 +782,7 @@ amxd_status_t wan_mode_enable(amxd_object_t* wan_mode, bool enable) {
     if(!enable) {
         wan_mode_set_status(wan_mode, WAN_Mode_Disabled);
     } else {
-        toggle_upstream_intf(info, true);
+        toggle_upstream_intf(wan_mode, true);
     }
 
     amxd_object_for_each(instance, it, amxd_object_findf(wan_mode, ".Intf.")) {
