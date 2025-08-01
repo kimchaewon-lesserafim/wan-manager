@@ -525,6 +525,8 @@ amxd_status_t wan_mode_set(const char* wan_modes_to_set, const char* active_wan_
     amxc_var_t ret;
     amxc_var_init(&data);
     amxc_var_init(&ret);
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+    char* sfp_type = NULL;
 
     amxc_string_init(&active_wan_modes_str, 0);
     amxc_string_init(&new_wan_modes_str, 0);
@@ -596,6 +598,15 @@ amxd_status_t wan_mode_set(const char* wan_modes_to_set, const char* active_wan_
         new_wan_mode_obj = get_wan_mode(new_wan_mode);
         when_null_trace(new_wan_mode_obj, exit, ERROR, "%s is not a valid WAN mode", new_wan_mode);
 
+        sfp_type = amxd_object_get_cstring_t(new_wan_mode_obj, "SFPType", NULL);
+        if((sfp_type != NULL) && (sfp_type[0] != '\0')) {
+            const char* data_sfp = GET_CHAR(&data, "SFPType");
+            if(data_sfp == NULL) {
+                amxc_var_add_key(cstring_t, &data, "SFPType", sfp_type);
+            }
+        }
+
+        free(sfp_type);
         rc = wan_mode_enable(new_wan_mode_obj, true);
         if(rc != amxd_status_ok) {
             SAH_TRACEZ_WARNING(ME, "Failed to enable '%s' as WANMode", wan_modes_to_set);
