@@ -285,14 +285,21 @@ int toggle_upstream_intf(amxd_object_t* wan_mode, bool enable) {
     SAH_TRACEZ_IN(ME);
     int rv = -1;
     nm_query_ll_info_t* info = NULL;
-    const char* wan_mode_name = amxd_object_get_name(wan_mode, AMXD_OBJECT_NAMED);
+    const char* wan_mode_name = NULL;
+    char* param_name = NULL;
+    bool skip_disable = NULL;
 
     when_null(wan_mode, exit);
-    info = (nm_query_ll_info_t*) wan_mode->priv;
 
+    param_name = get_prefixed_parameter_name("SkipDisableUpstreamIntf");
+    skip_disable = GET_BOOL(amxd_object_get_param_value(wan_mode, param_name), NULL);
+    when_true_status(!enable && skip_disable, exit, rv = amxd_status_ok);
+
+    info = (nm_query_ll_info_t*) wan_mode->priv;
     when_null_trace(info, exit, ERROR, "No info structure found");
     when_true_trace(info->physical_type >= physical_type_last, exit, ERROR, "Invalid physical type");
 
+    wan_mode_name = amxd_object_get_name(wan_mode, AMXD_OBJECT_NAMED);
     execute_callbacks_for(PRE_PHYS_HOOK, enable, wan_mode_name, ""); // WANMode Interface not applicable for Physical hook
     if(upstream_toggle[info->physical_type] != NULL) {
         rv = upstream_toggle[info->physical_type](info, enable);
@@ -302,6 +309,7 @@ int toggle_upstream_intf(amxd_object_t* wan_mode, bool enable) {
 
 exit:
     execute_callbacks_for(POST_PHYS_HOOK, enable, wan_mode_name, ""); // WANMode Interface not applicable for Physical hook
+    free(param_name);
     SAH_TRACEZ_OUT(ME);
     return rv;
 }
