@@ -227,6 +227,8 @@ void test_wan_manager_dhcp_hooks(UNUSED void** state) {
     amxc_var_t* cb_data_disable_dhcpv6 = generate_cb_data("demo_wanmode", "Device.DHCPv6.Client.1", 12, false);
     amxc_var_t* cb_data_enable_pre_phy = generate_cb_data("demo_pppmode", "Device.XPON.ONU.1.EthernetUNI.1", 7, true);
     amxc_var_t* cb_data_enable_post_phy = generate_cb_data("demo_pppmode", "Device.XPON.ONU.1.EthernetUNI.1", 17, true);
+    amxc_var_t* cb_data_disable_pre_phy = generate_cb_data("demo_pppmode", "Device.XPON.ONU.1.EthernetUNI.1", 7, false);
+    amxc_var_t* cb_data_disable_post_phy = generate_cb_data("demo_pppmode", "Device.XPON.ONU.1.EthernetUNI.1", 17, false);
     amxc_var_t ret;
 
     amxc_var_init(&ret);
@@ -249,6 +251,8 @@ void test_wan_manager_dhcp_hooks(UNUSED void** state) {
     assert_int_equal(GET_UINT32(&ret, "hook_id"), hook_id);
     hook_id++;
 
+    expect_check(dummy_hook_cb, args, var_equal_check, cb_data_disable_pre_phy);
+    expect_check(dummy_hook_cb, args, var_equal_check, cb_data_disable_post_phy);
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_enable_dhcpv4);
     expect_check(dummy_hook_cb, args, var_equal_check, cb_data_enable_dhcpv6);
     SET_WAN_MODE_VERBOSE("demo_wanmode", amxd_status_ok, true);
@@ -267,6 +271,8 @@ void test_wan_manager_dhcp_hooks(UNUSED void** state) {
 
     SET_WAN_MODE_VERBOSE("demo_wanmode", amxd_status_ok, true);
 
+    amxc_var_delete(&cb_data_disable_post_phy);
+    amxc_var_delete(&cb_data_disable_pre_phy);
     amxc_var_delete(&cb_data_enable_post_phy);
     amxc_var_delete(&cb_data_enable_pre_phy);
     amxc_var_delete(&cb_data_disable_dhcpv6);

@@ -996,7 +996,7 @@ void test_wan_manager_set_cellular_mode(UNUSED void** state) {
     /* Change wan_mode to demo_wanmode */
     assert_true(SET_WAN_MODE_VERBOSE("demo_wanmode", amxd_status_ok, true));
     assert_active_wan_mode("demo_wanmode", "Enabled");
-    assert_nr_active_objects("Cellular.Interface", 1);
+    assert_nr_active_objects("Cellular.Interface", 0);
 
     /* Change wan_mode to demo_cellular_v6 */
     assert_true(SET_WAN_MODE_VERBOSE("demo_cellular_v6", amxd_status_ok, true));
