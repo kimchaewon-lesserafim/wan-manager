@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.1.1 - 2025-08-11(12:41:58 +0000)
+
+### Other
+
+- - Cellular Interface should be disabled when not used
+
 ## Release v2.1.0 - 2025-07-29(10:17:32 +0000)
 
 ### Other

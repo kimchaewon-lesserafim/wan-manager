@@ -1,3 +1,9 @@
+wan-manager (2.1.1) unstable; urgency=medium
+
+  * - Cellular Interface should be disabled when not used
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 11 Aug 2025 12:41:58 +0000
+
 wan-manager (2.1.0) unstable; urgency=medium
 
   * - [Cellular][WAN] - Bring up multiple Cellular AccessPoint interfaces
