@@ -7,10 +7,10 @@
     global_vendor_prefix_ = "TEST_";
 }
 
-include "../../odl/extensions";
 include "../../odl/${name}_definition.odl";
 include "../../odl/${name}_WAN_definition.odl";
 include "../../odl/${name}_WAN_Intf_definition.odl";
+include "../../odl/extensions";
 
 %define{
     object 'WANAutoSensing'{}

@@ -16,7 +16,7 @@
         *
         * @version 1.0
         */
-        %protected %read-only csv_string ExtensionModules = "${extension_modules}";
+        %protected %read-only csv_string ExtensionModules;
 
         /**
         * Configures the module that should be used for autosensing.
