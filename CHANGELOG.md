@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.1.2 - 2025-08-19(09:16:52 +0000)
+
+### Other
+
+- - DeferredIPv6Instances no longer working
+
 ## Release v2.1.1 - 2025-08-11(12:41:58 +0000)
 
 ### Other

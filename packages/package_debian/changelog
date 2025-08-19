@@ -1,3 +1,9 @@
+wan-manager (2.1.2) unstable; urgency=medium
+
+  * - DeferredIPv6Instances no longer working
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 19 Aug 2025 09:16:52 +0000
+
 wan-manager (2.1.1) unstable; urgency=medium
 
   * - Cellular Interface should be disabled when not used
